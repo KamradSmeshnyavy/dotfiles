@@ -126,6 +126,22 @@ def pick(col, *keys, default):
     return default
 
 
+def neutral(c):
+    """Цвет для Dark Reader без «скрытой» насыщенности. Dark Reader берёт оттенок и насыщенность HSL цвета текста и
+    меняет только светлоту: у почти белого #fafbf6 насыщенность HSL 45 % (сам цвет почти серый), а на светлоте 40–70 %
+    рамки и вкладки становятся оливковыми. Оставляем ту же цветность (chroma) — на крайней светлоте цвет тот же,
+    а посередине почти серый. Цвета с заметным оттенком не меняются."""
+    import colorsys
+    r, g, b = (int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+    chroma = (1 - abs(2 * l - 1)) * s
+    if chroma >= 0.06:  # заметный задуманный оттенок (лавандовый текст Catppuccin и т.п.) — не трогаем
+        return c
+    s = chroma
+    r, g, b = colorsys.hls_to_rgb(h, l, s)
+    return "#%02x%02x%02x" % tuple(round(x * 255) for x in (r, g, b))
+
+
 def generate(colors_path):
     data, col = load_colors(colors_path)
     bg = pick(col, "background", default="#1e1e2e")
@@ -138,12 +154,13 @@ def generate(colors_path):
     # Меняются только цвета; у Efterklang выделение — синий палитры.
     theme["mode"] = 0 if light else 1
     theme["darkSchemeBackgroundColor"] = bg
-    theme["darkSchemeTextColor"] = fg
+    # текст — без скрытой насыщенности (иначе серые рамки и подписи сайтов окрашиваются); фон тёмной темы точный
+    theme["darkSchemeTextColor"] = neutral(fg)
     theme["selectionColor"] = blue
     theme["darkColorScheme"] = "Default"
     if light:
-        theme["lightSchemeBackgroundColor"] = bg
-        theme["lightSchemeTextColor"] = fg
+        theme["lightSchemeBackgroundColor"] = neutral(bg)
+        theme["lightSchemeTextColor"] = neutral(fg)
         theme["lightColorScheme"] = "Default"
     settings[GENERATED_MARK] = True
     return settings
