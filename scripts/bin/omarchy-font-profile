@@ -61,6 +61,7 @@
 #                 kamradsmeshnyavy.customizer/fonts/quest). quest-dungeon — заголовки готическим Jacquard 12 Hell
 #                 (Jacquard — The Soft Type Project Authors, OFL; кириллица — сборка AngelOS, MixaDoDs).
 #   handheld    — система как stock; заголовки Press Start 2P, оболочка, терминал и код — Departure Mono (райс Handheld).
+#   fantasy     — система как stock; заголовки Press Start 2P, оболочка, терминал и код — Departure Mono (райс Fantasy).
 #   room        — система как stock; Pixelify Sans в оболочке, Departure Mono в терминале и коде (райс Cozy Room).
 #   crt         — система как stock; Terminess Nerd Font Mono в оболочке, терминале и коде, как у Retro (elifouts).
 #   modern      — система как stock; Code New Roman Nerd Font в оболочке, терминале и коде, как у Modern (elifouts).
@@ -139,6 +140,7 @@ PROFILES=(
   "quest-dungeon|quest|$STOCK_FONT|Departure Mono|Jacquard 12 Hell|As quest, but the shell titles in the gothic pixel Jacquard 12 Hell — Quest Dungeon"
   "room|room|$STOCK_FONT|Departure Mono|Pixelify Sans|System as stock; the soft pixel Pixelify Sans in the shell and Departure Mono in the terminal and code — the Cozy Room rice"
   "handheld|handheld|$STOCK_FONT|Departure Mono|Press Start 2P|System as stock; Press Start 2P titles and Departure Mono in the shell, the terminal and code — the Handheld rice"
+  "fantasy|fantasy|$STOCK_FONT|Departure Mono|Press Start 2P|System as stock; Press Start 2P titles and Departure Mono in the shell, the terminal and code — the Fantasy rice"
 )
 
 # Запасной шрифт sans-serif для знаков, которых нет в шрифте профиля (кириллица у Ndot / NType).

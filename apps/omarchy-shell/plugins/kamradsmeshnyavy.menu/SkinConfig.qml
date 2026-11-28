@@ -64,6 +64,8 @@ Item {
     "room": "RoomView.qml",
     // Райс Handheld (свой): экран консоли «ИГРЫ» — строки со ▶, выбранная перевёрнута, значки в четыре тона.
     "handheld": "HhView.qml",
+    // Райс Fantasy (свой): обозреватель картриджей фэнтези-консоли — сетка картриджей с наклейками цветами палитры.
+    "fantasy": "FxView.qml",
     "drum": "DrumView.qml",
     "tarot": "TarotView.qml",
     "metro": "MetroView.qml",

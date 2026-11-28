@@ -188,6 +188,10 @@
     ~/.local/bin/omarchy-handheld-colors:
       path: omarchy-themes/rices/handheld/colors.py
       if: "[ `uname` = Linux ]"
+    # свои 16 цветов пиксельного райса Fantasy (сабмодуль omarchy-rices)
+    ~/.local/bin/omarchy-fantasy-colors:
+      path: omarchy-themes/rices/fantasy/colors.py
+      if: "[ `uname` = Linux ]"
     # скрипты райсов elifouts (Space, Retro CRT, Modern) из сабмодуля omarchy-rices
     ~/.local/bin/omarchy-crt-colors:
       path: omarchy-themes/rices/crt/colors.py
@@ -410,6 +414,43 @@
       if: "[ `uname` = Linux ]"
     ~/.config/omarchy/themes/handheld-wish:
       path: omarchy-themes/rices/handheld/wish
+      if: "[ `uname` = Linux ]"
+    # темы пиксельного райса Fantasy (сабмодуль omarchy-rices); fantasy-custom собирает omarchy-fantasy-colors
+    ~/.config/omarchy/themes/fantasy-aap16:
+      path: omarchy-themes/rices/fantasy/aap16
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/fantasy-arne16:
+      path: omarchy-themes/rices/fantasy/arne16
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/fantasy-bubblegum16:
+      path: omarchy-themes/rices/fantasy/bubblegum16
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/fantasy-c64:
+      path: omarchy-themes/rices/fantasy/c64
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/fantasy-cga:
+      path: omarchy-themes/rices/fantasy/cga
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/fantasy-db16:
+      path: omarchy-themes/rices/fantasy/db16
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/fantasy-endesga16:
+      path: omarchy-themes/rices/fantasy/endesga16
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/fantasy-islandjoy16:
+      path: omarchy-themes/rices/fantasy/islandjoy16
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/fantasy-na16:
+      path: omarchy-themes/rices/fantasy/na16
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/fantasy-pico8:
+      path: omarchy-themes/rices/fantasy/pico8
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/fantasy-steamlords:
+      path: omarchy-themes/rices/fantasy/steamlords
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/fantasy-sweetie16:
+      path: omarchy-themes/rices/fantasy/sweetie16
       if: "[ `uname` = Linux ]"
     # темы райсов elifouts: Space, Retro CRT, Modern (сабмодуль omarchy-rices)
     ~/.config/omarchy/themes/crt-amber:
