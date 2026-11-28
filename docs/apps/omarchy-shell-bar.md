@@ -128,6 +128,9 @@ under the module in `ModuleSlot`):
 | Cozytile | icons and text in the accent, a slash on the right |
 | Unit-3 | a thin line on the left, like between its right modules |
 | Space | a 2 px accent line under it on hover, like its own modules |
+| Quest | its own dialogue window (QuestWin) under the module; the frame turns cursor gold on hover |
+| Cozy Room | nothing under it on the shelf; warm lamp light on hover |
+| Handheld · Fantasy | a cell on hover: the screen background at 25 % / the editor strip's text colour at 25 % |
 | yami · Vitreus · Glyph · DOT-MATRIX | a square cell / rounded backdrop / circle / thin outline on hover |
 
 The rice's own modules (its `modules/<Rice>*.qml`, the skin's workspaces, the spacer) stay as they are. A module drawn

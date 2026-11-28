@@ -86,6 +86,10 @@ confirmation.
 - `unit3` (`SheetUnit3.qml`) — the YoRHa system menu: sections as stripes on the left, a Description frame on the right for the row under the cursor.
 - `dotmatrix` (`SheetDots.qml`) — an instrument service menu: a dot display with the section name, LED section buttons, dot bars; colours only from `dotmatrix/Palette.qml`.
 - `glyph` (`SheetGlyph.qml`) — Nothing OS settings: a dot heading that types itself, capsule tabs, round toggles with a red dot.
+- `quest` (`SheetQuest.qml`) — the CONFIG screen of a role-playing game: dialogue windows, tabs as commands with the pointing hand.
+- `room` (`SheetRoom.qml`) — a wooden sign, book tabs on a rack and a big note with the page.
+- `handheld` (`SheetHh.qml`) — the OPTIONS screen of a handheld console with an LCD grid; on the right your own four colours, the wallpaper settings (pixel, LCD grid, dithering, mapping, rebuild, defaults) and the status line (inverted or like the screen).
+- `fantasy` (`SheetFx.qml`) — an OPTIONS.P8 editor window; on the right your own 16 colours (a 4×4 grid, a `#rrggbb` field, the rice's 12 palettes as a base) and the wallpaper settings.
 
 The shared core of these skins: `SkinWindow.qml` (window, keys, open / close), `SkPage.qml` (pages), `SkToggle` / `SkSlider` / `SkPick` / `SkTitle` (controls drawn from the skin's tokens in the `Sk` singleton), `SheetCore.qml` (data).
 
