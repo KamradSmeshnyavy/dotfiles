@@ -184,6 +184,10 @@
     ~/.local/bin/omarchy-rice-dynamic:
       path: omarchy-themes/rices/scripts/omarchy-rice-dynamic
       if: "[ `uname` = Linux ]"
+    # свои четыре цвета пиксельного райса Handheld (сабмодуль omarchy-rices)
+    ~/.local/bin/omarchy-handheld-colors:
+      path: omarchy-themes/rices/handheld/colors.py
+      if: "[ `uname` = Linux ]"
     # скрипты райсов elifouts (Space, Retro CRT, Modern) из сабмодуля omarchy-rices
     ~/.local/bin/omarchy-crt-colors:
       path: omarchy-themes/rices/crt/colors.py
@@ -324,6 +328,88 @@
       if: "[ `uname` = Linux ]"
     ~/.config/omarchy/themes/room-sakura:
       path: omarchy-themes/rices/room/sakura
+      if: "[ `uname` = Linux ]"
+    # темы пиксельного райса Handheld (сабмодуль omarchy-rices); handheld-custom собирает omarchy-handheld-colors
+    ~/.config/omarchy/themes/handheld-amber:
+      path: omarchy-themes/rices/handheld/amber
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-andrade:
+      path: omarchy-themes/rices/handheld/andrade
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-ayy4:
+      path: omarchy-themes/rices/handheld/ayy4
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-bgb:
+      path: omarchy-themes/rices/handheld/bgb
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-blkaqu4:
+      path: omarchy-themes/rices/handheld/blkaqu4
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-coldfire:
+      path: omarchy-themes/rices/handheld/coldfire
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-dmg:
+      path: omarchy-themes/rices/handheld/dmg
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-gold:
+      path: omarchy-themes/rices/handheld/gold
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-grapefruit:
+      path: omarchy-themes/rices/handheld/grapefruit
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-hollow:
+      path: omarchy-themes/rices/handheld/hollow
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-icecream:
+      path: omarchy-themes/rices/handheld/icecream
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-kirokaze:
+      path: omarchy-themes/rices/handheld/kirokaze
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-lava:
+      path: omarchy-themes/rices/handheld/lava
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-links:
+      path: omarchy-themes/rices/handheld/links
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-mist:
+      path: omarchy-themes/rices/handheld/mist
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-moonlight:
+      path: omarchy-themes/rices/handheld/moonlight
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-nostalgia:
+      path: omarchy-themes/rices/handheld/nostalgia
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-nso:
+      path: omarchy-themes/rices/handheld/nso
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-nymph:
+      path: omarchy-themes/rices/handheld/nymph
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-pocket:
+      path: omarchy-themes/rices/handheld/pocket
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-pumpkin:
+      path: omarchy-themes/rices/handheld/pumpkin
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-redisdead:
+      path: omarchy-themes/rices/handheld/redisdead
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-rustic:
+      path: omarchy-themes/rices/handheld/rustic
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-spacehaze:
+      path: omarchy-themes/rices/handheld/spacehaze
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-velvet:
+      path: omarchy-themes/rices/handheld/velvet
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-virtual:
+      path: omarchy-themes/rices/handheld/virtual
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/handheld-wish:
+      path: omarchy-themes/rices/handheld/wish
       if: "[ `uname` = Linux ]"
     # темы райсов elifouts: Space, Retro CRT, Modern (сабмодуль omarchy-rices)
     ~/.config/omarchy/themes/crt-amber:

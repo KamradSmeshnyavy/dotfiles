@@ -54,5 +54,6 @@ QtObject {
   readonly property var bookColors: [red, grn, lamp, cyan, pink, text, wood]
 
   // спрайты есть только у тем room-*; у другой темы — пусто
-  function sprite(name) { return ok ? "file://" + themeDir + "/room/" + name + ".png" : "" }
+  // «?вариант» — у каждой темы свой адрес: иначе кэш картинок QML держит спрайты прежнего варианта
+  function sprite(name) { return ok ? "file://" + themeDir + "/room/" + name + ".png?" + t.variant : "" }
 }

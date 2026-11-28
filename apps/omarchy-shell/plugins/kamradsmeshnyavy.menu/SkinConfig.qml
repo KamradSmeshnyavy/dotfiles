@@ -62,6 +62,8 @@ Item {
     "quest": "QuestView.qml",
     // Райс Cozy Room (свой): записка в линейку на деревянной доске, выбранное — маркером цвета лампы.
     "room": "RoomView.qml",
+    // Райс Handheld (свой): экран консоли «ИГРЫ» — строки со ▶, выбранная перевёрнута, значки в четыре тона.
+    "handheld": "HhView.qml",
     "drum": "DrumView.qml",
     "tarot": "TarotView.qml",
     "metro": "MetroView.qml",

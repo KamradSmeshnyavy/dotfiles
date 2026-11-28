@@ -51,5 +51,6 @@ QtObject {
   function size(n) { return gothic ? (n < 16 ? Math.round(n * 1.75) : Math.round(n * 1.5)) : n }
 
   // спрайты есть только у тем quest-*; у другой темы — пусто (скрытые части Quest не ищут файлы)
-  function sprite(name) { return ok ? "file://" + themeDir + "/quest/" + name + ".png" : "" }
+  // «?вариант» — у каждой темы свой адрес: иначе кэш картинок QML держит спрайты прежнего варианта
+  function sprite(name) { return ok ? "file://" + themeDir + "/quest/" + name + ".png?" + t.variant : "" }
 }

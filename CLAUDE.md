@@ -97,6 +97,8 @@ omarchy-desktop-widgets (виджеты, дашборд, меню выключе
 правку переносить во все; цвета окон — из `quest.json` темы.
 Так же райс Cozy Room (`rices/room`, id `room`): `RoomPal.qml`, `RoomWood.qml`, `RoomNote.qml` одинаковые в тех же
 плагинах (image-picker — только Pal); цвета — из `room.json` темы.
+И райс Handheld (`rices/handheld`, id `handheld`, 27 палитр + свои цвета `omarchy-handheld-colors`): `HhPal.qml`, `HhBox.qml`,
+`HhGrid.qml` одинаковые в тех же плагинах (image-picker — только Pal); цвета — из `handheld.json` темы.
 Клоны стоковых виджетов бара в стиле DOT-MATRIX — `kamradsmeshnyavy.{tray,network,bluetooth,audio,monitor,agents}` —
 тоже сабмодули, репо `omarchy-dotmatrix-<имя>` (правки помечены `// dotmatrix:`, у каждого своя копия `dotmatrix/Palette.qml`). Лаунчер `kamradsmeshnyavy.menu` остаётся в dotfiles (в нём порты без
 лицензии); публичная копия без портов — `just publish-launcher` в клон `~/src/omarchy-launcher-skins`.
