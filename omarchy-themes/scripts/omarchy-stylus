@@ -98,6 +98,16 @@ def hex_rgb(value):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
+def contrast_ratio(a, b):
+    """Контраст двух цветов по WCAG (1 — одинаковые, 21 — чёрный/белый)."""
+    def lum(c):
+        ch = [x / 255 for x in hex_rgb(c)]
+        ch = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in ch]
+        return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
 def mix(a, b, amount):
     ra, rb = hex_rgb(a), hex_rgb(b)
     return "#" + "".join(f"{round(x * (1 - amount) + y * amount):02x}" for x, y in zip(ra, rb))
@@ -345,6 +355,51 @@ def override_block(pal, flt):
     return "\n".join(lines)
 
 
+# Клетки шахматной доски должны различаться и в монохромной теме: стили chess.com и lichess берут их из
+# text/accent/surface0, а у монохромных тем (Nothing Steel White) text и accent совпадают — доска сплошная.
+BOARD_MIN_CONTRAST = 1.8
+
+
+def chroma(c):
+    rgb = hex_rgb(c)
+    return (max(rgb) - min(rgb)) / 255
+
+
+def board_blends(a, b):
+    """Клетки сливаются: мало контраста и оба цвета почти серые. Цветные пары (лавандовый на светлом у
+    Catppuccin) различаются оттенком — их не трогаем."""
+    return contrast_ratio(a, b) < BOARD_MIN_CONTRAST and max(chroma(a), chroma(b)) < 0.15
+
+
+def board_gray(pal, light):
+    """Серый темы для тёмных клеток, заметно отличающийся от светлых."""
+    for c in (pal["surface2"], pal["overlay0"], mix(pal["base"], pal["text"], 0.4)):
+        if contrast_ratio(c, light) >= BOARD_MIN_CONTRAST:
+            return c
+    return mix(pal["base"], pal["text"], 0.3)
+
+
+def fix_board(name, code, pal):
+    if name == "chess-com-catppuccin":
+        # светлые клетки — text, тёмные — акцент (lavender = accent темы)
+        if not board_blends(pal["text"], pal["lavender"]):
+            return code
+        old = "@dark-cell: @catppuccin[@mocha][@@accentColor];"
+        new = f"@dark-cell: {board_gray(pal, pal['text'])};"
+    elif name == "lichess-catppuccin":
+        # клетки — accent и surface0; при тёмном акценте светлые клетки берут text
+        if not board_blends(pal["lavender"], pal["surface0"]):
+            return code
+        old = "@light-cell: if(@flavor = latte, @surface0, @accent);\n    @dark-cell: if(@flavor = latte, @accent, @surface0);"
+        new = "@light-cell: if(@flavor = latte, @surface0, @text);\n    @dark-cell: if(@flavor = latte, @text, @surface0);"
+    else:
+        return code
+    if old not in code:
+        log(f"{name}: строка клеток доски не найдена (стиль изменился?), контраст не исправлен")
+        return code
+    return code.replace(old, new)
+
+
 def stub(name, url):
     return (f"/* ==UserStyle==\n@name {name}\n@namespace omarchy/stylus/{slug(name)}\n@version 0.0.0\n"
             f"@description Removed by omarchy-stylus: not in the current style set\n"
@@ -467,6 +522,7 @@ def build():
             name += "-1"
         url = style_url(name)
         code = code[:m.start()] + lib + "\n" + block + code[m.end():]
+        code = fix_board(name, code, pal)
         code = set_update_url(code, url)
         write_atomic(WWW / f"{name}.user.css", code)
         used[name] = item.get("name", name)

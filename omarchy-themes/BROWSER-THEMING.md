@@ -50,6 +50,10 @@ The browsers themselves follow the theme too, so pages look the same in both:
 - The **DOT-MATRIX fonts** userstyle gets a new `@version` whenever its rules change; Stylus skips updates that
   are not newer. In the `stock` profile it stays installed with no font rules instead of becoming a
   stub, because a stub's `0.0.0` version would never replace it.
+- **Chess boards.** The chess.com and lichess styles paint squares from `text`/`accent`/`surface0`. In
+  monochrome themes these can be the same grey (Nothing Steel White: `text` = `accent`), so `fix_board()` swaps
+  in the theme's `muted` grey when both cells are near-grey and their WCAG contrast is below 1.8. Tinted pairs
+  (Catppuccin lavender) are left alone.
 
 ## Firefox
 
