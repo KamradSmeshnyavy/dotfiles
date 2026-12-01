@@ -494,6 +494,31 @@
     ~/.config/omarchy/themes/angelos-hell-treachery:
       path: omarchy-themes/rices/angelos/hell-treachery
       if: "[ `uname` = Linux ]"
+    # свои пары маскотов AngelOS: свет ↔ тьма
+    ~/.config/omarchy/themes/angelos-kitsune:
+      path: omarchy-themes/rices/angelos/kitsune
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/angelos-onryo:
+      path: omarchy-themes/rices/angelos/onryo
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/angelos-witch:
+      path: omarchy-themes/rices/angelos/witch
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/angelos-curse:
+      path: omarchy-themes/rices/angelos/curse
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/angelos-android:
+      path: omarchy-themes/rices/angelos/android
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/angelos-virus:
+      path: omarchy-themes/rices/angelos/virus
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/angelos-mermaid:
+      path: omarchy-themes/rices/angelos/mermaid
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/angelos-siren:
+      path: omarchy-themes/rices/angelos/siren
+      if: "[ `uname` = Linux ]"
     # темы райсов elifouts: Space, Retro CRT, Modern (сабмодуль omarchy-rices)
     ~/.config/omarchy/themes/crt-amber:
       path: omarchy-themes/rices/crt/amber
