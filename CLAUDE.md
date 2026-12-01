@@ -76,6 +76,9 @@ dotfiles/
 `omarchy-rice-dynamic` (+ Iris) — сабмодуль `omarchy-themes/rices` = публичный репо omarchy-rices (GPL-3.0; у него свой
 `install.sh`, ставит Customizer компаньоном `rices`). Правка темы райса = коммит и пуш в сабмодуле, затем указатель.
 Оригинальные обои райсов (`0-original.*`, `0r-*`) в его git не входят — скачиваются при сборке.
+Райс AngelOS (`rices/angelos`, порт angelOS by MixaDoDs, MIT) — на его же коде: `vendor.py` копирует его оболочку в
+`angelos/shell/` (не править руками — правки в `adapters/` или `vendor.json`, затем `python3 vendor.py`), плагины грузят её
+из `~/.local/share/omarchy-angelos/shell` (`Ang*.qml`); проверка — `test/compile`, `test/host`, IPC `angelos`.
 
 Свои плагины omarchy-shell — тоже сабмодули, это отдельные публичные репо (правка = коммит и пуш в
 сабмодуле, затем коммит нового указателя в dotfiles): `kamradsmeshnyavy.bar` → omarchy-bar-skins,
