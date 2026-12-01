@@ -66,6 +66,8 @@ Item {
     "handheld": "HhView.qml",
     // Райс Fantasy (свой): обозреватель картриджей фэнтези-консоли — сетка картриджей с наклейками цветами палитры.
     "fantasy": "FxView.qml",
+    // Райс AngelOS (порт angelOS by MixaDoDs, MIT): его «Пуск» Win98 — окно с эмблемой-сердцем, поиском и строками.
+    "angelos": "AngView.qml",
     "drum": "DrumView.qml",
     "tarot": "TarotView.qml",
     "metro": "MetroView.qml",
