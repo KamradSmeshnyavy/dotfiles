@@ -69,9 +69,15 @@ hypr-plugins:
     src="$HOME/src/hyprland-plugins"
     [ -d "$src" ] || git clone -q https://github.com/hyprwm/hyprland-plugins "$src"
     git -C "$src" fetch -q origin
-    # коммит плагинов под текущий Hyprland — из hyprpm.toml (commit_pins), иначе свежий main
+    # коммит плагинов под текущий Hyprland — из hyprpm.toml (commit_pins), иначе тег x.y.0 его версии
+    # (main уходит вперёд пакета Hyprland и не собирается), иначе свежий main
+    git -C "$src" fetch -q --tags origin
     hc=$(hyprctl version -j | jq -r .commit)
     pin=$(grep -o "\[\"$hc\", \"[0-9a-f]*\"\]" "$src/hyprpm.toml" | grep -o '[0-9a-f]\{40\}' | tail -1 || true)
+    if [ -z "$pin" ]; then
+        tag="v$(hyprctl version -j | jq -r .version | cut -d. -f1,2).0"
+        git -C "$src" rev-parse -q --verify "refs/tags/$tag" >/dev/null && pin="$tag"
+    fi
     git -C "$src" checkout -q --detach "${pin:-origin/main}"
     mkdir -p "$HOME/.local/lib/hypr-plugins"
     for p in borders-plus-plus hyprbars; do

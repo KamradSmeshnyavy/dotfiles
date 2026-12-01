@@ -61,17 +61,21 @@ end
 
 -- Добавочные рамки окон — плагин borders-plus-plus (hyprwm/hyprland-plugins, собирает `just hypr-plugins`).
 -- Тема просит их глобальной таблицей `omarchy_theme_borders` в своём hyprland.lua (он грузится раньше, см. rumda);
--- у остальных тем добавочных рамок нет. Нет собранного плагина — ничего не делаем. Пока плагин не загружен
--- (первый проход конфига), его ключей ещё нет — pcall глушит ошибку, Hyprland перечитает конфиг после загрузки.
+-- Без настроек рамок плагин не загружаем. После загрузки Hyprland перечитает конфиг,
+-- и настройки применятся, когда плагин зарегистрирует свои ключи.
 do
-	local so = os.getenv("HOME") .. "/.local/lib/hypr-plugins/borders-plus-plus.so"
-	local f = io.open(so, "r")
-	if f then
-		f:close()
-		hl.plugin.load(so)
-		local spec = omarchy_theme_borders or { add_borders = 0 }
-		omarchy_theme_borders = nil
-		pcall(hl.config, { plugin = { borders_plus_plus = spec } })
+	local spec = omarchy_theme_borders
+	omarchy_theme_borders = nil
+	if spec then
+		local so = os.getenv("HOME") .. "/.local/lib/hypr-plugins/borders-plus-plus.so"
+		local f = io.open(so, "r")
+		if f then
+			f:close()
+			hl.plugin.load(so)
+			if hl.get_config("plugin.borders_plus_plus.add_borders") ~= nil then
+				hl.config({ plugin = { borders_plus_plus = spec } })
+			end
+		end
 	end
 end
 
@@ -93,8 +97,9 @@ do
 		f:close()
 		if spec then
 			hl.plugin.load(so)
-			pcall(hl.config, { plugin = { hyprbars = spec.config or {} } })
-			if hl.plugin.hyprbars then
+			-- плагин не загрузился (Hyprland обновился, .so старый — «Version mismatch»): ключей нет, не трогаем
+			if hl.plugin.hyprbars and hl.get_config("plugin.hyprbars.bar_height") ~= nil then
+				hl.config({ plugin = { hyprbars = spec.config or {} } })
 				for _, b in ipairs(spec.buttons or {}) do
 					pcall(hl.plugin.hyprbars.add_button, b)
 				end
