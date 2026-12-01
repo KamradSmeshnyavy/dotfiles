@@ -62,6 +62,8 @@
 #                 (Jacquard — The Soft Type Project Authors, OFL; кириллица — сборка AngelOS, MixaDoDs).
 #   handheld    — система как stock; заголовки Press Start 2P, оболочка, терминал и код — Departure Mono (райс Handheld).
 #   fantasy     — система как stock; заголовки Press Start 2P, оболочка, терминал и код — Departure Mono (райс Fantasy).
+#   angelos     — система как stock; оболочка — Pixeloid Sans, терминал и код — Pixeloid Mono, как у angelOS (райс AngelOS;
+#                 шрифты — kamradsmeshnyavy.customizer/fonts/angelos).
 #   room        — система как stock; Pixelify Sans в оболочке, Departure Mono в терминале и коде (райс Cozy Room).
 #   crt         — система как stock; Terminess Nerd Font Mono в оболочке, терминале и коде, как у Retro (elifouts).
 #   modern      — система как stock; Code New Roman Nerd Font в оболочке, терминале и коде, как у Modern (elifouts).
@@ -141,6 +143,7 @@ PROFILES=(
   "room|room|$STOCK_FONT|Departure Mono|Pixelify Sans|System as stock; the soft pixel Pixelify Sans in the shell and Departure Mono in the terminal and code — the Cozy Room rice"
   "handheld|handheld|$STOCK_FONT|Departure Mono|Press Start 2P|System as stock; Press Start 2P titles and Departure Mono in the shell, the terminal and code — the Handheld rice"
   "fantasy|fantasy|$STOCK_FONT|Departure Mono|Press Start 2P|System as stock; Press Start 2P titles and Departure Mono in the shell, the terminal and code — the Fantasy rice"
+  "angelos|angelos|$STOCK_FONT|Pixeloid Mono|Pixeloid Sans|System as stock; Pixeloid Sans in the shell and Pixeloid Mono in the terminal and code, as in angelOS (MixaDoDs) — the AngelOS rice"
 )
 
 # Запасной шрифт sans-serif для знаков, которых нет в шрифте профиля (кириллица у Ndot / NType).

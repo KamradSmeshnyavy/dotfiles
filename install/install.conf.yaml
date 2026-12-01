@@ -192,6 +192,14 @@
     ~/.local/bin/omarchy-fantasy-colors:
       path: omarchy-themes/rices/fantasy/colors.py
       if: "[ `uname` = Linux ]"
+    # райс AngelOS (порт angelOS by MixaDoDs, MIT; сабмодуль omarchy-rices): мост реалма и его код оболочки —
+    # плагины грузят его из одного пути, чтобы его синглтоны были общими
+    ~/.local/bin/omarchy-angelos:
+      path: omarchy-themes/rices/angelos/scripts/omarchy-angelos
+      if: "[ `uname` = Linux ]"
+    ~/.local/share/omarchy-angelos/shell:
+      path: omarchy-themes/rices/angelos/shell
+      if: "[ `uname` = Linux ]"
     # скрипты райсов elifouts (Space, Retro CRT, Modern) из сабмодуля omarchy-rices
     ~/.local/bin/omarchy-crt-colors:
       path: omarchy-themes/rices/crt/colors.py
@@ -451,6 +459,40 @@
       if: "[ `uname` = Linux ]"
     ~/.config/omarchy/themes/fantasy-sweetie16:
       path: omarchy-themes/rices/fantasy/sweetie16
+      if: "[ `uname` = Linux ]"
+    # темы райса AngelOS (сабмодуль omarchy-rices): день, ночь и девять кругов Ада
+    ~/.config/omarchy/themes/angelos-angel:
+      path: omarchy-themes/rices/angelos/angel
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/angelos-overdose:
+      path: omarchy-themes/rices/angelos/overdose
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/angelos-hell-limbo:
+      path: omarchy-themes/rices/angelos/hell-limbo
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/angelos-hell-lust:
+      path: omarchy-themes/rices/angelos/hell-lust
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/angelos-hell-gluttony:
+      path: omarchy-themes/rices/angelos/hell-gluttony
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/angelos-hell-greed:
+      path: omarchy-themes/rices/angelos/hell-greed
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/angelos-hell-wrath:
+      path: omarchy-themes/rices/angelos/hell-wrath
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/angelos-hell-heresy:
+      path: omarchy-themes/rices/angelos/hell-heresy
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/angelos-hell-violence:
+      path: omarchy-themes/rices/angelos/hell-violence
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/angelos-hell-fraud:
+      path: omarchy-themes/rices/angelos/hell-fraud
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/angelos-hell-treachery:
+      path: omarchy-themes/rices/angelos/hell-treachery
       if: "[ `uname` = Linux ]"
     # темы райсов elifouts: Space, Retro CRT, Modern (сабмодуль omarchy-rices)
     ~/.config/omarchy/themes/crt-amber:
