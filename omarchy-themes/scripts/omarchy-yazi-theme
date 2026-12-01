@@ -6,10 +6,13 @@
 Использование:
   omarchy-yazi-ansi-theme <путь/к/вашему/theme.toml> > ~/.config/yazi/theme.toml
 """
-import sys, re, tomllib
+import os, sys, re, tomllib
 from pathlib import Path
 
-THEME_DIR = Path.home() / ".config/omarchy/current/theme"
+# Omarchy 4.5 держит текущую тему в ~/.local/state/omarchy/current/theme, старые версии — в ~/.config
+_STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+THEME_DIR = next((d for d in (_STATE / "omarchy/current/theme", Path.home() / ".config/omarchy/current/theme")
+                  if (d / "colors.toml").is_file()), _STATE / "omarchy/current/theme")
 COLORS_TOML = THEME_DIR / "colors.toml"
 
 # 16 стандартных ANSI‑имён (порядок 0..15)
@@ -19,6 +22,14 @@ ANSI_NAMES = [
     "BrightBlue", "BrightMagenta", "BrightCyan", "BrightWhite"
 ]
 
+# имена слотов colors.toml Omarchy 4.5 для color0..15 (по порядку предпочтения)
+NAMED = [
+    ("black", "background"), ("red",), ("green",), ("yellow",), ("blue",), ("magenta",), ("cyan",),
+    ("white", "foreground"), ("bright_black", "muted", "dark_foreground"), ("bright_red", "red"),
+    ("bright_green", "green"), ("bright_yellow", "yellow"), ("bright_blue", "blue"),
+    ("bright_magenta", "magenta"), ("bright_cyan", "cyan"), ("bright_white", "bright_foreground", "foreground"),
+]
+
 def load_omarchy_palette():
     """Читает colors.toml и возвращает список из 16 HEX-строк."""
     with open(COLORS_TOML, "rb") as f:
@@ -26,11 +37,12 @@ def load_omarchy_palette():
     colors = data.get("colors", data)
     palette = []
     for i in range(16):
-        key = f"color{i}"
-        if key in colors:
-            palette.append(colors[key].lower())
+        # colorN, иначе формат Omarchy 4.5 (red, bright_red, …; чёрный/белый — фон/текст), иначе чёрный
+        for key in (f"color{i}", *NAMED[i]):
+            if isinstance(colors.get(key), str):
+                palette.append(colors[key].lower())
+                break
         else:
-            # fallback на чёрный
             palette.append("#000000")
     return palette
 
