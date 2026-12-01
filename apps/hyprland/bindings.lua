@@ -177,6 +177,8 @@ o.bind("SUPER + CTRL + W", "Edit desktop widgets", "omarchy-shell widgets toggle
 o.bind("SUPER + ALT + D", "Dashboard", "omarchy-shell widgets toggleDashboard")
 -- Панель настроек DOT-MATRIX из правого края / рамки (kamradsmeshnyavy.widgets): Wi-Fi, BT, звук, яркость.
 o.rebind("SUPER + M", "Settings", "omarchy-shell widgets toggleSettings")
+-- Super+Space: у райса AngelOS — его «Пуск» (в нём есть пункт «Omarchy»), у остальных — меню Omarchy, как в стоке
+o.rebind("SUPER + SPACE", "Omarchy menu / AngelOS Start", "omarchy-angelos space")
 
 hl.unbind("SUPER + SHIFT + ALT + Z")
 o.bind("SUPER + SHIFT + CTRL + Z", "Reset zoom", "hyprctl keyword cursor:zoom_factor 1")
