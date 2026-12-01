@@ -11,6 +11,8 @@ SkinBase {
 
   function navigate(dx, dy) { root.step(dy !== 0 ? dy : dx) }
 
+  onIconResolverChanged: if (list.item) list.item.iconFor = root.iconResolver
+
   readonly property var rows: {
     root.revision
     root.count
@@ -37,7 +39,7 @@ SkinBase {
     Binding { target: list.item; property: "current"; value: root.selectedIndex; when: !!list.item }
     Binding { target: list.item; property: "query"; value: root.query; when: !!list.item }
     Binding { target: list.item; property: "title"; value: root.title; when: !!list.item }
-    Binding { target: list.item; property: "iconFor"; value: root.iconResolver; when: !!list.item }
+    onLoaded: item.iconFor = root.iconResolver
     Connections {
       target: list.item
       ignoreUnknownSignals: true
