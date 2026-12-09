@@ -50,6 +50,9 @@ END = "// <<< omarchy surfingkeys theme"
 TEMPLATE_FONTS = ("JetBrains Mono NL", "Maple Mono NF CN")
 FONTS_JSON = HOME / ".config/omarchy/fonts.json"
 FIREFOX_ROOT = HOME / ".config/mozilla/firefox"
+# Zen — тот же Gecko и те же хранилища расширения, свой каталог профилей
+ZEN_ROOT = HOME / ".config/zen"
+GECKO = {"root": FIREFOX_ROOT}
 FIREFOX_EXT_ID = "{a8332c60-5b6d-41ee-bfc8-e9bb331d34ad}"
 
 # Цвета шаблона Rosé Pine → роль в colors.toml (или смесь фона и текста).
@@ -176,7 +179,7 @@ def resolve():
 # --- Helium: LevelDB Local Extension Settings -------------------------------
 
 def running(browser):
-    for proc in {"helium": ["helium"], "firefox": ["firefox", "firefox-bin"]}[browser]:
+    for proc in {"helium": ["helium"], "firefox": ["firefox", "firefox-bin"], "zen": ["zen-bin", "zen"]}[browser]:
         r = subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", proc],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if r.returncode == 0:
@@ -236,11 +239,12 @@ def apply_helium(block):
 def firefox_profile():
     import configparser
     ini = configparser.ConfigParser()
-    if not ini.read(FIREFOX_ROOT / "profiles.ini"):
+    ini.optionxform = str
+    if not ini.read(GECKO["root"] / "profiles.ini"):
         return None
     for sec in ini.sections():
         if sec.startswith("Install") and ini[sec].get("Default"):
-            return FIREFOX_ROOT / ini[sec]["Default"]
+            return GECKO["root"] / ini[sec]["Default"]
     return None
 
 
@@ -313,7 +317,16 @@ def apply_firefox(block):
     return True
 
 
-APPLY = {"helium": apply_helium, "firefox": apply_firefox}
+def apply_zen(block):
+    old = GECKO["root"]
+    GECKO["root"] = ZEN_ROOT
+    try:
+        return apply_firefox(block)
+    finally:
+        GECKO["root"] = old
+
+
+APPLY = {"helium": apply_helium, "firefox": apply_firefox, "zen": apply_zen}
 
 
 def apply(browsers=None):

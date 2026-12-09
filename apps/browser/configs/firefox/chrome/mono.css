@@ -52,6 +52,11 @@
   max-height: 200px !important;
   background: rgba(30, 30, 32, 0.72) !important;
 }
+/* свёрнутая полоска — пустая: с горизонтальными вкладками в неё иначе попадал срез вкладок и значков */
+#navigator-toolbox:not(:hover):not(:focus-within):not([customizing]) > * {
+  opacity: 0 !important;
+  transition: opacity 120ms ease !important;
+}
 
 /* всплывающие панели и меню — тёмные карточки, как его Control Station */
 *|*:root {

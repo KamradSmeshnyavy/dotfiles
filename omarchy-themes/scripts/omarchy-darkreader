@@ -89,9 +89,12 @@ BROWSERS = {
     # browser.sessionstore.resume_session_once, см. relaunch).
     "helium": {"name": "Helium", "processes": ["helium"], "restart": ["helium-browser", "--restore-last-session"]},
     "firefox": {"name": "Firefox", "processes": ["firefox", "firefox-bin"], "restart": ["firefox"]},
+    # Zen — тот же Gecko, что Firefox: те же базы и prefs.js, свой каталог профилей (omarchy-zen)
+    "zen": {"name": "Zen", "processes": ["zen-bin", "zen"], "restart": ["zen-browser"]},
 }
 SCRIPTS = Path(__file__).resolve().parent
 FIREFOX_ROOT = HOME / ".config/mozilla/firefox"
+ZEN_ROOT = HOME / ".config/zen"
 FIREFOX_EXT_ID = "addon@darkreader.org"
 
 
@@ -315,19 +318,21 @@ def helium_prefs(prefs):
 # Dark Reader в Firefox держит настройки в storage.sync (syncSettings: true) — это обычная
 # SQLite-база с JSON, писать её можно, пока Firefox закрыт.
 
-def firefox_profile():
-    """Профиль по умолчанию из profiles.ini (секция Install… → Default, иначе Default=1)."""
+def firefox_profile(root=None):
+    """Профиль по умолчанию из profiles.ini (секция Install… → Default, иначе Default=1); root — Firefox или Zen."""
     import configparser
+    root = root or FIREFOX_ROOT
     ini = configparser.ConfigParser()
-    if not ini.read(FIREFOX_ROOT / "profiles.ini"):
+    ini.optionxform = str
+    if not ini.read(root / "profiles.ini"):
         return None
     for sec in ini.sections():
         if sec.startswith("Install") and ini[sec].get("Default"):
-            return FIREFOX_ROOT / ini[sec]["Default"]
+            return root / ini[sec]["Default"]
     for sec in ini.sections():
         if ini[sec].get("Default") == "1" and ini[sec].get("Path"):
             rel = ini[sec].get("IsRelative", "1") == "1"
-            return (FIREFOX_ROOT / ini[sec]["Path"]) if rel else Path(ini[sec]["Path"])
+            return (root / ini[sec]["Path"]) if rel else Path(ini[sec]["Path"])
     return None
 
 
@@ -359,24 +364,25 @@ def set_user_prefs(prefs_js, values):
     os.replace(tmp, prefs_js)
 
 
-def firefox_prefs(profile, prefs):
+def firefox_prefs(profile, prefs, tag="firefox"):
     """Светлые или тёмные сайты — по теме, как в Helium (0 — тёмные, 1 — светлые), и шрифты страниц."""
     if not prefs:
         return True
     values = {"layout.css.prefers-color-scheme.content-override": 1 if prefs["light"] else 0}
-    # райс Mono — как его Zen: прозрачное окно, вертикальные вкладки, компактно; уходя из Mono — вернуть как было
+    # райс Mono — как его Zen: прозрачное окно, компактно; уходя из Mono — вернуть как было
     rice = ""
     try:
         rice = str(json.loads((Path.home() / ".config/omarchy/style.json").read_text()).get("rice") or "")
     except (OSError, ValueError):
         pass
     current0 = (profile / "prefs.js").read_text() if (profile / "prefs.js").is_file() else ""
-    if rice == "mono":
-        values.update({"browser.tabs.allow_transparent_browser": True, "sidebar.revamp": True, "sidebar.verticalTabs": True,
-                       "browser.uidensity": 1, "omarchy.mono.prefs": True})
+    if tag != "firefox":
+        pass
+    elif rice == "mono":
+        # вертикальные вкладки — по выбору пользователя (не трогаем)
+        values.update({"browser.tabs.allow_transparent_browser": True, "browser.uidensity": 1, "omarchy.mono.prefs": True})
     elif 'user_pref("omarchy.mono.prefs", true);' in current0:
-        values.update({"browser.tabs.allow_transparent_browser": False, "sidebar.verticalTabs": False,
-                       "browser.uidensity": 0, "omarchy.mono.prefs": False})
+        values.update({"browser.tabs.allow_transparent_browser": False, "browser.uidensity": 0, "omarchy.mono.prefs": False})
     for lang in ("x-western", "x-cyrillic"):
         values[f"font.name.sans-serif.{lang}"] = prefs["sans"]
         values[f"font.name.serif.{lang}"] = prefs["sans"]
@@ -387,33 +393,33 @@ def firefox_prefs(profile, prefs):
         return True
     try:
         if prefs_js.is_file():
-            shutil.copy2(prefs_js, backup_dir("firefox-prefs").with_suffix(".js"))
+            shutil.copy2(prefs_js, backup_dir(f"{tag}-prefs").with_suffix(".js"))
         set_user_prefs(prefs_js, values)
     except OSError as e:
-        log(f"firefox: prefs.js не записан ({e})")
+        log(f"{tag}: prefs.js не записан ({e})")
         return False
-    log(f"firefox: сайты {'светлые' if prefs['light'] else 'тёмные'}, шрифты {prefs['sans']} / {prefs['mono']}")
+    log(f"{tag}: сайты {'светлые' if prefs['light'] else 'тёмные'}, шрифты {prefs['sans']} / {prefs['mono']}")
     return True
 
 
-def apply_firefox(pending):
+def apply_firefox(pending, root=None, tag="firefox"):
     import sqlite3
-    profile = firefox_profile()
-    if profile and not firefox_prefs(profile, pending.get("browser")):
+    profile = firefox_profile(root)
+    if profile and not firefox_prefs(profile, pending.get("browser"), tag):
         return False
     db_path = profile / "storage-sync-v2.sqlite" if profile else None
     if not db_path or not db_path.is_file():
-        log("firefox: профиль или storage-sync-v2.sqlite не найдены, пропуск")
+        log(f"{tag}: профиль или storage-sync-v2.sqlite не найдены, пропуск")
         return True
     try:
         con = sqlite3.connect(db_path, timeout=5)
         row = con.execute("SELECT data FROM storage_sync_data WHERE ext_id = ?", (FIREFOX_EXT_ID,)).fetchone()
     except sqlite3.Error as e:
-        log(f"firefox: база занята ({e})")
+        log(f"{tag}: база занята ({e})")
         return False
     if not row or not row[0]:
         con.close()
-        log("firefox: настройки Dark Reader не найдены, пропуск")
+        log(f"{tag}: настройки Dark Reader не найдены, пропуск")
         return True
     data = json.loads(row[0])
     updates = updates_for(_JsonStore(data), pending["settings"], pending["full"], True)
@@ -421,20 +427,24 @@ def apply_firefox(pending):
         con.close()
         return True
     con.close()
-    shutil.copy2(db_path, backup_dir("firefox-sync").with_suffix(".sqlite"))
+    shutil.copy2(db_path, backup_dir(f"{tag}-sync").with_suffix(".sqlite"))
     data.update(updates)
     try:
         with sqlite3.connect(db_path, timeout=5) as con:
             con.execute("UPDATE storage_sync_data SET data = ?, sync_change_counter = sync_change_counter + 1 "
                         "WHERE ext_id = ?", (json.dumps(data, ensure_ascii=False, separators=(",", ":")), FIREFOX_EXT_ID))
     except sqlite3.Error as e:
-        log(f"firefox: запись не удалась ({e})")
+        log(f"{tag}: запись не удалась ({e})")
         return False
-    log(f"firefox: применено ({len(updates)} ключей)")
+    log(f"{tag}: применено ({len(updates)} ключей)")
     return True
 
 
-APPLY = {"helium": apply_helium, "firefox": apply_firefox}
+def apply_zen(pending):
+    return apply_firefox(pending, ZEN_ROOT, "zen")
+
+
+APPLY = {"helium": apply_helium, "firefox": apply_firefox, "zen": apply_zen}
 
 
 # --- команды ----------------------------------------------------------------
@@ -525,8 +535,8 @@ def apply_others(browser):
 
 
 def relaunch(browser):
-    if browser == "firefox":
-        profile = firefox_profile()
+    if browser in ("firefox", "zen"):
+        profile = firefox_profile(ZEN_ROOT if browser == "zen" else None)
         if profile:
             set_user_prefs(profile / "prefs.js", {"browser.sessionstore.resume_session_once": True})
     subprocess.Popen(["uwsm-app", "--"] + BROWSERS[browser]["restart"], stdin=subprocess.DEVNULL,

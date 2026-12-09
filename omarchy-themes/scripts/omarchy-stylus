@@ -570,8 +570,22 @@ def build():
         + (f", без библиотеки Catppuccin (пропущены): {skipped}" if skipped else ""))
 
 
-BROWSER_PROCS = {"helium": ["helium"], "firefox": ["firefox", "firefox-bin"]}
+BROWSER_PROCS = {"helium": ["helium"], "firefox": ["firefox", "firefox-bin"], "zen": ["zen-bin", "zen"]}
 FIREFOX_ROOT = HOME / ".config/mozilla/firefox"
+# Zen — тот же Gecko и та же база Stylus, свой каталог профилей; функции Firefox работают с ним через GECKO
+ZEN_ROOT = HOME / ".config/zen"
+GECKO = {"root": FIREFOX_ROOT, "tag": "firefox"}
+
+
+def as_zen(fn):
+    def run(*a, **kw):
+        old = dict(GECKO)
+        GECKO.update(root=ZEN_ROOT, tag="zen")
+        try:
+            return fn(*a, **kw)
+        finally:
+            GECKO.update(old)
+    return run
 FIREFOX_STYLUS_ID = "{7a7a4a92-a2a0-41d1-9fd7-1e92480d612d}"
 
 
@@ -587,7 +601,7 @@ def firefox_profile_locked():
 
 def running(browser):
     import subprocess
-    if browser == "firefox" and firefox_profile_locked():
+    if browser in ("firefox", "zen") and (as_zen(firefox_profile_locked)() if browser == "zen" else firefox_profile_locked()):
         return True
     for proc in BROWSER_PROCS[browser]:
         r = subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", proc],
@@ -617,12 +631,14 @@ def prime_helium():
 
 def firefox_profile():
     import configparser
+    root = GECKO["root"]
     ini = configparser.ConfigParser()
-    if not ini.read(FIREFOX_ROOT / "profiles.ini"):
+    ini.optionxform = str
+    if not ini.read(root / "profiles.ini"):
         return None
     for sec in ini.sections():
         if sec.startswith("Install") and ini[sec].get("Default"):
-            return FIREFOX_ROOT / ini[sec]["Default"]
+            return root / ini[sec]["Default"]
     return None
 
 
@@ -700,10 +716,10 @@ def restore_firefox_db(db_path, prefer=None):
     перед каждой записью); повреждённая остаётся в backups/*-malformed. True — восстановлено."""
     import shutil
     name = db_path.name
-    candidates = ([prefer] if prefer else []) + sorted((STATE / "backups").glob("*-firefox-idb"), reverse=True)
+    candidates = ([prefer] if prefer else []) + sorted((STATE / "backups").glob(f"*-{GECKO['tag']}-idb"), reverse=True)
     for d in candidates:
         if d and (d / name).is_file() and db_ok(d / name):
-            keep = STATE / "backups" / f"{time.strftime('%Y%m%d-%H%M%S')}-firefox-idb-malformed"
+            keep = STATE / "backups" / f"{time.strftime('%Y%m%d-%H%M%S')}-{GECKO['tag']}-idb-malformed"
             keep.mkdir(parents=True, exist_ok=True)
             files = db_path.with_suffix(".files")
             for f in (db_path, db_path.with_name(name + "-wal"), db_path.with_name(name + "-shm"), files):
@@ -800,7 +816,7 @@ def install_firefox():
         log(f"install firefox: сборка не удалась ({e})")
         return prime_firefox() and None
 
-    backup = STATE / "backups" / f"{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}-firefox-idb"
+    backup = STATE / "backups" / f"{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}-{GECKO['tag']}-idb"
     shutil.copytree(idb, backup)
     now = float(int(time.time() * 1000))
     done, failed = 0, []
@@ -835,7 +851,7 @@ def install_firefox():
     return True
 
 
-PRIMERS = {"helium": prime_helium, "firefox": install_firefox}
+PRIMERS = {"helium": prime_helium, "firefox": install_firefox, "zen": as_zen(install_firefox)}
 
 # --- Helium: проверка обновлений сразу при запуске через CDP по pipe ---------
 # Обёртка helium-browser запускает Helium через `omarchy-stylus helium-launch`. Если набор
@@ -982,7 +998,7 @@ def prime_one(browser):
     if "digest" in primed:  # старый формат: одна отметка для Helium
         primed = {"helium": primed["digest"]}
     # Firefox: отметка о записи стилей прямо в базу (старая «firefox» значила только prime).
-    key = {"firefox": "firefox-db"}.get(browser, browser)
+    key = {"firefox": "firefox-db", "zen": "zen-db"}.get(browser, browser)
     if not build or primed.get(key) == build:
         return "done"
     import fcntl
