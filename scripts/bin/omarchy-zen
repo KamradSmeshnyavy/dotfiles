@@ -94,6 +94,12 @@ USER_CHROME = """/* omarchy-zen: райс Mono — подложка страни
    Zen = обои × 0.20 (замерено по кадрам, без серой добавки): KDE затемняет сильнее. У нас под окном размытие с яркостью
    0.55 и прозрачность окон 0.88, поэтому та же темнота — чёрная подложка 0.72: 0.55 × (1 − 0.88 × 0.72) ≈ 0.20. */
 #browser { background-color: rgba(0, 0, 0, 0.72) !important; }
+/* страница — без своей карточки: прозрачный фон, без тени и обводки, чтобы панель вкладок и сайт были одним целым */
+#tabbrowser-tabpanels, .browserSidebarContainer, .browserContainer, .browserStack {
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
 :root, #navigator-toolbox, #zen-sidebar-top-buttons, #tabbrowser-tabs, #urlbar {
   font-family: "JetBrainsMono Nerd Font", monospace !important;
 }
@@ -102,6 +108,11 @@ USER_CONTENT = """/* omarchy-zen: райс Mono — новая вкладка и
 @-moz-document url("about:newtab"), url("about:home"), url("about:blank"), url("about:privatebrowsing") {
   html, body, .outer-wrapper, main { background: transparent !important; }
   body { font-family: "JetBrainsMono Nerd Font", monospace !important; color: #e8e8e9 !important; }
+}
+/* сайты: корень прозрачный, как у Zen Internet. Dark Reader заливает html/body своим фоном с !important (YouTube и др.
+   выходили светлой карточкой #1e1e20); правило пользователя с !important по каскаду сильнее любых стилей сайта. */
+@-moz-document regexp("https?://.*") {
+  html, body, ytd-app, ytd-page-manager, ytd-watch-flexy, ytd-browse { background-color: transparent !important; }
 }
 @-moz-document regexp("^moz-extension://[^/]+/(src/)?index\\\\.html.*") {
   html, body { background: transparent !important; }
