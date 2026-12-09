@@ -1,0 +1,309 @@
+#!/usr/bin/python3 -I
+"""omarchy-zen — Zen Browser: перенос всего из Firefox, вид райса Mono (как его Zen в agridyne/dotfiles-dt) и
+оптимизация. Оба браузера при работе должны быть закрыты; перед изменениями — полный бэкап профиля Zen в
+~/.local/state/omarchy/zen-backups/<время>/.
+
+  omarchy-zen migrate   из профиля Firefox: закладки и история, иконки, пароли, куки, формы, разрешения, настройки
+                        сайтов, поисковики, контейнеры, расширения с их данными (UUID расширений — тоже), данные сайтов
+  omarchy-zen mono      его вид: моды Transparent Zen, Animations Plus, Audio Indicator Enhanced, Better Find Bar,
+                        Floating History, Floating Status Bar, Load Bar (Zen сам скачает их файлы при запуске),
+                        прозрачность, его userChrome `#browser { background-color: #40404066 }`, JetBrains Mono,
+                        прозрачные новая вкладка и Bonjourr; плюс оптимизация (user.js)
+  omarchy-zen plain     убрать вид Mono (моды выключить, прозрачность и userChrome снять; оптимизация остаётся)
+  omarchy-zen status    профили и что применено
+"""
+import configparser
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+HOME = Path.home()
+ZEN_ROOT = HOME / ".config/zen"
+FF_ROOT = HOME / ".config/mozilla/firefox"
+BACKUPS = HOME / ".local/state/omarchy/zen-backups"
+STORE = "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/{}/theme.json"
+
+# его моды (README agridyne/dotfiles-dt → Zen mods used); id — из zen-browser/theme-store (MIT)
+MODS = {
+    "642854b5-88b4-4c40-b256-e035532109df": "Transparent Zen",
+    "f4866f39-cfd6-4498-ab92-54213b8279dc": "Animations Plus",
+    "2317fd93-c3ed-4f37-b55a-304c1816819e": "Audio Indicator Enhanced",
+    "a6335949-4465-4b71-926c-4a52d34bc9c0": "Better Find Bar",
+    "253a3a74-0cc4-47b7-8b82-996a64f030d5": "Floating History",
+    "906c6915-5677-48ff-9bfc-096a02a72379": "Floating Status Bar",
+    "ae7868dc-1fa1-469e-8b89-a5edf7ab1f24": "Load Bar",
+}
+
+# что переносится из Firefox (Gecko у Zen 1.25 и Firefox 161 один — 161, схема баз совпадает)
+FILES = ["places.sqlite", "favicons.sqlite", "logins.json", "key4.db", "cert9.db", "cookies.sqlite",
+         "formhistory.sqlite", "permissions.sqlite", "content-prefs.sqlite", "storage-sync-v2.sqlite",
+         "handlers.json", "search.json.mozlz4", "containers.json", "extensions.json", "extension-settings.json",
+         "extension-preferences.json", "protections.sqlite"]
+DIRS = ["extensions", "browser-extension-data", "storage"]
+PREF_COPY = re.compile(r'^user_pref\("(extensions\.webextensions\.(uuids|ExtensionStorageIDB\.migrated\.[^"]+))",')
+
+BEGIN, END = "// >>> omarchy-zen", "// <<< omarchy-zen"
+
+OPTIMIZE = {
+    # видео — на видеокарте (VA-API), рендер WebRender
+    "media.ffmpeg.vaapi.enabled": True,
+    "media.hardware-video-decoding.force-enabled": True,
+    "gfx.webrender.all": True,
+    # без телеметрии, исследований и рекламы на новой вкладке
+    "toolkit.telemetry.enabled": False,
+    "toolkit.telemetry.unified": False,
+    "toolkit.telemetry.archive.enabled": False,
+    "datareporting.healthreport.uploadEnabled": False,
+    "datareporting.policy.dataSubmissionEnabled": False,
+    "app.shield.optoutstudies.enabled": False,
+    "app.normandy.enabled": False,
+    "browser.discovery.enabled": False,
+    "browser.newtabpage.activity-stream.feeds.telemetry": False,
+    "browser.newtabpage.activity-stream.telemetry": False,
+    "browser.newtabpage.activity-stream.showSponsored": False,
+    "browser.newtabpage.activity-stream.showSponsoredTopSites": False,
+    # реже писать сессию на диск, выгружать давно неактивные вкладки (Zen)
+    "browser.sessionstore.interval": 60000,
+    "zen.tab-unloader.enabled": True,
+    "zen.tab-unloader.timeout-minutes": 20,
+    "toolkit.legacyUserProfileCustomizations.stylesheets": True,
+}
+MONO = {
+    "browser.tabs.allow_transparent_browser": True,
+    "zen.widget.linux.transparency": True,
+    "zen.view.grey-out-inactive-windows": False,
+    "mod.sameerasw.zen_transparent_sidebar_enabled": True,
+    "mod.sameerasw.zen_transparent_glance_enabled": True,
+    "mod.sameerasw.zen_tab_switch_anim": True,
+    "layout.css.prefers-color-scheme.content-override": 0,
+}
+
+USER_CHROME = """/* omarchy-zen: райс Mono — его userChrome (agridyne/dotfiles-dt, Zen Browser/userChrome.css) и JetBrains Mono. */
+#browser { background-color: #40404066 !important; }
+:root, #navigator-toolbox, #zen-sidebar-top-buttons, #tabbrowser-tabs, #urlbar {
+  font-family: "JetBrainsMono Nerd Font", monospace !important;
+}
+"""
+USER_CONTENT = """/* omarchy-zen: райс Mono — новая вкладка и Bonjourr прозрачные (сквозь них видны размытые обои), JetBrains Mono. */
+@-moz-document url("about:newtab"), url("about:home"), url("about:blank"), url("about:privatebrowsing") {
+  html, body, .outer-wrapper, main { background: transparent !important; }
+  body { font-family: "JetBrainsMono Nerd Font", monospace !important; color: #e8e8e9 !important; }
+}
+@-moz-document regexp("^moz-extension://[^/]+/(src/)?index\\\\.html.*") {
+  html, body { background: transparent !important; }
+  #background-wrapper, #background-media, #background-color, #background-texture, #credit-container { display: none !important; }
+}
+"""
+
+
+def die(msg):
+    print(f"omarchy-zen: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def default_profile(root):
+    ini = configparser.RawConfigParser()
+    ini.optionxform = str
+    ini.read(root / "profiles.ini")
+    for sec in ini.sections():
+        if sec.startswith("Install") and ini.has_option(sec, "Default"):
+            return root / ini[sec]["Default"]
+    for sec in ini.sections():
+        if ini.has_option(sec, "Default") and ini[sec].get("Default") == "1" and ini.has_option(sec, "Path"):
+            return root / ini[sec]["Path"]
+    return None
+
+
+def running(names):
+    """По имени процесса (-x), не по командной строке: иначе находится и сама команда, где упомянут браузер."""
+    return any(subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", n], capture_output=True).returncode == 0 for n in names)
+
+
+def need_closed(*which):
+    for name, pat in (("Zen", ("zen-bin", "zen")), ("Firefox", ("firefox", "firefox-bin"))):
+        if name in which and running(pat):
+            die(f"{name} открыт — закройте его и повторите")
+
+
+def backup(zen):
+    dst = BACKUPS / time.strftime("%Y%m%d-%H%M%S")
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(zen, dst, symlinks=True, ignore=shutil.ignore_patterns("cache2", "lock", ".parentlock"))
+    print(f"бэкап профиля Zen: {dst}")
+    # хранить три последних: только папки-даты внутри BACKUPS
+    olds = sorted(d for d in BACKUPS.iterdir() if d.is_dir() and re.fullmatch(r"\d{8}-\d{6}", d.name))[:-3]
+    for d in olds:
+        shutil.rmtree(d)
+
+
+def read_prefs(path):
+    return path.read_text(errors="replace").splitlines() if path.is_file() else []
+
+
+def set_prefs(prefs_js, values):
+    """Заменить или дописать user_pref(...) в prefs.js (браузер закрыт)."""
+    lines, seen, out = read_prefs(prefs_js), set(), []
+    for line in lines:
+        m = re.match(r'user_pref\("([^"]+)",', line)
+        if m and m.group(1) in values:
+            seen.add(m.group(1))
+            line = f'user_pref("{m.group(1)}", {json.dumps(values[m.group(1)], ensure_ascii=False)});'
+        out.append(line)
+    out += [f'user_pref("{k}", {json.dumps(v, ensure_ascii=False)});' for k, v in values.items() if k not in seen]
+    prefs_js.write_text("\n".join(out) + "\n")
+
+
+def write_block(path, body, comment="//"):
+    """Наш блок в файле между метками — остальное содержимое не трогается."""
+    text = path.read_text() if path.is_file() else ""
+    begin, end = (BEGIN, END) if comment == "//" else ("/* >>> omarchy-zen */", "/* <<< omarchy-zen */")
+    text = re.sub(re.escape(begin) + r".*?" + re.escape(end) + r"\n?", "", text, flags=re.S)
+    if body:
+        text = text.rstrip("\n") + ("\n\n" if text.strip() else "") + f"{begin}\n{body.rstrip()}\n{end}\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+
+
+def user_js(values):
+    return "\n".join(f'user_pref("{k}", {json.dumps(v, ensure_ascii=False)});' for k, v in values.items())
+
+
+def migrate():
+    need_closed("Zen", "Firefox")
+    zen, ff = default_profile(ZEN_ROOT), default_profile(FF_ROOT)
+    if not zen or not ff or not zen.is_dir() or not ff.is_dir():
+        die(f"профиль не найден (Zen: {zen}, Firefox: {ff})")
+    backup(zen)
+    for name in FILES:
+        src = ff / name
+        if not src.is_file():
+            continue
+        for suf in ("", "-wal", "-shm"):
+            (zen / (name + suf)).unlink(missing_ok=True)
+        shutil.copy2(src, zen / name)
+    for name in DIRS:
+        src = ff / name
+        if src.is_dir():
+            shutil.rmtree(zen / name, ignore_errors=True)
+            shutil.copytree(src, zen / name, symlinks=True)
+    # пути к расширениям — на профиль Zen; кэш запуска расширений Zen соберёт заново
+    ext = zen / "extensions.json"
+    if ext.is_file():
+        t = ext.read_text()
+        for a, b in ((str(ff), str(zen)), (urllib.parse.quote(str(ff), safe="/()"), urllib.parse.quote(str(zen), safe="/()")),
+                     (urllib.parse.quote(str(ff)), urllib.parse.quote(str(zen)))):
+            t = t.replace(a, b)
+        ext.write_text(t)
+    (zen / "addonStartup.json.lz4").unlink(missing_ok=True)
+    # UUID расширений: по ним лежат их данные (storage/default/moz-extension+++<uuid>)
+    vals = {}
+    for line in read_prefs(ff / "prefs.js"):
+        m = PREF_COPY.match(line)
+        if m:
+            vals[m.group(1)] = json.loads(line[line.index(",") + 1:line.rindex(")")].strip())
+    set_prefs(zen / "prefs.js", vals)
+    print(f"перенесено из {ff.name} в {zen.name}: {len(FILES)} баз и файлов, расширения, данные сайтов, {len(vals)} настроек расширений")
+
+
+RAW = "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/{}/{}"
+HEADER = ("/* Zen Mods - Generated by ZenMods.\n* FILE GENERATED AT: {}\n* DO NOT EDIT THIS FILE DIRECTLY!\n"
+          "* Your changes will be overwritten.\n* Instead, go to the preferences and edit the mods there.\n*/\n")
+
+
+def fetch(url):
+    with urllib.request.urlopen(url, timeout=30) as r:
+        return r.read()
+
+
+def mods(enable):
+    """Моды так же, как ставит их Zen: zen-themes.json, chrome/zen-themes/<id>/{chrome.css,readme.md,preferences.json}
+    и собранный chrome/zen-themes.css (сам Zen пересобирает его только при изменении модов в настройках).
+    Возвращает умолчания настроек модов (preferences.json) — их Zen задаёт при сборке, здесь они идут в user.js."""
+    zen = default_profile(ZEN_ROOT)
+    f = zen / "zen-themes.json"
+    try:
+        cur = json.loads(f.read_text()) if f.is_file() else {}
+    except ValueError:
+        cur = {}
+    defaults = {}
+    for mid in MODS:
+        if enable:
+            if mid not in cur:
+                cur[mid] = json.loads(fetch(STORE.format(mid)))
+            cur[mid]["enabled"] = True
+            d = zen / "chrome/zen-themes" / mid
+            d.mkdir(parents=True, exist_ok=True)
+            for name in ("chrome.css", "readme.md") + (("preferences.json",) if cur[mid].get("preferences") else ()):
+                if not (d / name).is_file():
+                    (d / name).write_bytes(fetch(RAW.format(mid, name)))
+            if (d / "preferences.json").is_file():
+                for pr in json.loads((d / "preferences.json").read_text()):
+                    k, v = pr.get("property"), pr.get("defaultValue")
+                    if k and v is not None and pr.get("type") != "string" or (k and isinstance(v, str)):
+                        defaults[k] = v
+        elif mid in cur:
+            cur[mid]["enabled"] = False
+    f.write_text(json.dumps(cur, indent=2, ensure_ascii=False))
+    css = HEADER.format(time.strftime("%A, %B %d, %Y at %H:%M:%S"))
+    for mid, m in cur.items():
+        if m.get("enabled") is False:
+            continue
+        p = zen / "chrome/zen-themes" / mid / "chrome.css"
+        if p.is_file():
+            css += f"\n/* Name: {m.get('name')} */\n/* Description: {m.get('description')} */\n/* Author: @{m.get('author')} */\n"
+            css += p.read_text(errors="replace")
+    css += "\n/* End of Zen Mods */\n"
+    (zen / "chrome/zen-themes.css").write_text(css)
+    return defaults
+
+
+def mono():
+    need_closed("Zen")
+    zen = default_profile(ZEN_ROOT)
+    backup(zen)
+    defaults = mods(True)
+    write_block(zen / "user.js", "// вид райса Mono и оптимизация (omarchy-zen mono)\n" + user_js({**defaults, **OPTIMIZE, **MONO}))
+    write_block(zen / "chrome/userChrome.css", USER_CHROME, "/*")
+    write_block(zen / "chrome/userContent.css", USER_CONTENT, "/*")
+    print("Zen: вид Mono (7 модов), прозрачность, userChrome, оптимизация")
+
+
+def plain():
+    need_closed("Zen")
+    zen = default_profile(ZEN_ROOT)
+    backup(zen)
+    mods(False)
+    off = {k: False for k in ("browser.tabs.allow_transparent_browser", "zen.widget.linux.transparency")}
+    write_block(zen / "user.js", "// оптимизация (omarchy-zen)\n" + user_js({**OPTIMIZE, **off}))
+    write_block(zen / "chrome/userChrome.css", "", "/*")
+    write_block(zen / "chrome/userContent.css", "", "/*")
+    print("Zen: вид Mono снят, оптимизация оставлена")
+
+
+def status():
+    zen, ff = default_profile(ZEN_ROOT), default_profile(FF_ROOT)
+    print(f"Zen:     {zen}\nFirefox: {ff}")
+    if zen:
+        uj = (zen / "user.js").read_text() if (zen / "user.js").is_file() else ""
+        print("вид Mono:", "да" if "zen.widget.linux.transparency\", true" in uj else "нет")
+        try:
+            m = json.loads((zen / "zen-themes.json").read_text())
+            print("моды:", ", ".join(v.get("name", k) + ("" if v.get("enabled", True) else " (выкл)") for k, v in m.items()) or "нет")
+        except (OSError, ValueError):
+            print("моды: нет")
+
+
+def main(argv):
+    cmd = argv[1] if len(argv) > 1 else "status"
+    {"migrate": migrate, "mono": mono, "plain": plain, "status": status}.get(cmd, lambda: (print(__doc__.strip()), sys.exit(1)))()
+
+
+if __name__ == "__main__":
+    main(sys.argv)

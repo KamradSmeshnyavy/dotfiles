@@ -143,8 +143,8 @@ MONO_CONTENT = """/* omarchy-firefox-chrome: райс Mono — как его Zen
 }
 /* Bonjourr (страница расширения): прозрачный фон вместо картинки — как у него с Zen Internet */
 @-moz-document regexp("^moz-extension://[^/]+/(src/)?index\\.html.*") {
-  html, body, #background_overlay, #background-wrapper { background: transparent !important; }
-  #background, #background_overlay > *, .background-image { opacity: 0 !important; }
+  html, body { background: transparent !important; }
+  #background-wrapper, #background-media, #background-color, #background-texture, #credit-container { display: none !important; }
 }
 """
 

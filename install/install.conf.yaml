@@ -284,6 +284,9 @@
     ~/.local/bin/omarchy-qconsole-return:
       path: scripts/bin/omarchy-qconsole-return
       if: "[ `uname` = Linux ]"
+    ~/.local/bin/omarchy-zen:
+      path: scripts/bin/omarchy-zen
+      if: "[ `uname` = Linux ]"
     ~/.local/bin/omasnap:
       path: scripts/bin/omasnap
       if: "[ `uname` = Linux ]"
