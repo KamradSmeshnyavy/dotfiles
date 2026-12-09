@@ -77,8 +77,8 @@ dotfiles/
 `install.sh`, ставит Customizer компаньоном `rices`). Правка темы райса = коммит и пуш в сабмодуле, затем указатель.
 Оригинальные обои райсов (`0-original.*`, `0r-*`) в его git не входят — скачиваются при сборке.
 Райс Mono (`rices/mono`, id `mono`, по мотивам agridyne/dotfiles-dt — KDE без лицензии и кода, всё своё): его видео-обои
-скачиваются и обесцвечиваются в `build.py`; части — `Mono*.qml` в bar / widgets / osd / lock / menu, острова — плитка
-`#1e1e20` со стальными полосами `#1f4163`.
+скачиваются и обесцвечиваются в `build.py`; части — `Mono*.qml` в bar / widgets / osd / lock / menu; облик — с его видео на r/unixporn (бар —
+прозрачный с пилюлями `#1e1e20`, Super+M — его Control Station), а не со скриншота режима редактирования из репо.
 Райс AngelOS (`rices/angelos`, порт angelOS by MixaDoDs, MIT) — на его же коде: `vendor.py` копирует его оболочку в
 `angelos/shell/` (не править руками — правки в `adapters/` или `vendor.json`, затем `python3 vendor.py`), плагины грузят её
 из `~/.local/share/omarchy-angelos/shell` (`Ang*.qml`); проверка — `test/compile`, `test/host`, IPC `angelos`.
