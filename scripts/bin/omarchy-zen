@@ -8,7 +8,7 @@
   omarchy-zen mono      его вид: моды Transparent Zen, Animations Plus, Audio Indicator Enhanced, Better Find Bar,
                         Floating History, Floating Status Bar, Load Bar (Zen сам скачает их файлы при запуске),
                         прозрачность, его userChrome `#browser { background-color: #40404066 }`, JetBrains Mono,
-                        прозрачные новая вкладка и Bonjourr; плюс оптимизация (user.js)
+                        прозрачные новая вкладка и Bonjourr, настройки Bonjourr как у него; плюс оптимизация (user.js)
   omarchy-zen plain     убрать вид Mono (моды выключить, прозрачность и userChrome снять; оптимизация остаётся)
   omarchy-zen status    профили и что применено
 """
@@ -82,11 +82,18 @@ MONO = {
     "mod.sameerasw.zen_transparent_sidebar_enabled": True,
     "mod.sameerasw.zen_transparent_glance_enabled": True,
     "mod.sameerasw.zen_tab_switch_anim": True,
+    # его скриншот настроек Transparent Zen (My Rice/transparent-zen-settings.png): без тени у страницы, зум адресной строки
+    "mod.sameerasw.zen_no_shadow": True,
+    "mod.sameerasw.zen_urlbar_zoom_anim": True,
+    # поиск из закреплённой вкладки Bonjourr на чужой сайт открывается в Glance (как у него в видео)
+    "zen.glance.open-essential-external-links": True,
     "layout.css.prefers-color-scheme.content-override": 0,
 }
 
-USER_CHROME = """/* omarchy-zen: райс Mono — его userChrome (agridyne/dotfiles-dt, Zen Browser/userChrome.css) и JetBrains Mono. */
-#browser { background-color: #40404066 !important; }
+USER_CHROME = """/* omarchy-zen: райс Mono — подложка страниц и JetBrains Mono. В его userChrome — #40404066, но на его видео страницы
+   Zen = обои × 0.20 (замерено по кадрам, без серой добавки): KDE затемняет сильнее. У нас под окном размытие с яркостью
+   0.55 и прозрачность окон 0.88, поэтому та же темнота — чёрная подложка 0.72: 0.55 × (1 − 0.88 × 0.72) ≈ 0.20. */
+#browser { background-color: rgba(0, 0, 0, 0.72) !important; }
 :root, #navigator-toolbox, #zen-sidebar-top-buttons, #tabbrowser-tabs, #urlbar {
   font-family: "JetBrainsMono Nerd Font", monospace !important;
 }
@@ -264,6 +271,48 @@ def mods(enable):
     return defaults
 
 
+BONJOURR_ID = "{4f391a9e-8717-4ba6-a5b1-488a34931fcb}"
+# новая вкладка как на его видео: приветствие с именем, погода текстом и значком, строка поиска по центру, цитата
+# с автором внизу; без часов, даты и быстрых ссылок; JetBrains Mono. Имя, город и язык — свои (не трогаются).
+# Поиск — в новой вкладке через конкретный поисковик: из закреплённой вкладки Zen откроет его в Glance
+# (с поисковиком «default» Bonjourr отдаёт запрос браузеру, и Glance не срабатывает).
+BONJOURR = {
+    "time": False,
+    "main": True,
+    "hide": {"clock": True, "date": True},
+    "quicklinks": False,
+    "textShadow": 0,
+    "greetingsize": "3",
+    "font": {"family": "JetBrains Mono", "system": True, "size": "14", "weight": "400", "weightlist": [],
+             "color": "#ffffff"},
+    "quotes": {"on": True, "author": True, "type": "classic", "frequency": "day"},
+    "searchbar": {"on": True, "opacity": 0.1, "newtab": True, "suggestions": True, "engine": "google",
+                  "request": "", "placeholder": "Search ..."},
+}
+
+
+def bonjourr(zen):
+    import sqlite3
+    db = zen / "storage-sync-v2.sqlite"
+    try:
+        con = sqlite3.connect(db, timeout=5)
+        row = con.execute("SELECT data FROM storage_sync_data WHERE ext_id = ?", (BONJOURR_ID,)).fetchone()
+    except sqlite3.Error as e:
+        print(f"Bonjourr: база не прочитана ({e})")
+        return
+    if not row or not row[0]:
+        print("Bonjourr: настроек нет (откройте новую вкладку один раз), пропуск")
+        return
+    data = json.loads(row[0])
+    for k, v in BONJOURR.items():
+        data[k] = {**data[k], **v} if isinstance(v, dict) and isinstance(data.get(k), dict) else v
+    with con:
+        con.execute("UPDATE storage_sync_data SET data = ?, sync_change_counter = sync_change_counter + 1 "
+                    "WHERE ext_id = ?", (json.dumps(data, ensure_ascii=False, separators=(",", ":")), BONJOURR_ID))
+    con.close()
+    print("Bonjourr: настройки как у него")
+
+
 def mono():
     need_closed("Zen")
     zen = default_profile(ZEN_ROOT)
@@ -272,6 +321,7 @@ def mono():
     write_block(zen / "user.js", "// вид райса Mono и оптимизация (omarchy-zen mono)\n" + user_js({**defaults, **OPTIMIZE, **MONO}))
     write_block(zen / "chrome/userChrome.css", USER_CHROME, "/*")
     write_block(zen / "chrome/userContent.css", USER_CONTENT, "/*")
+    bonjourr(zen)
     print("Zen: вид Mono (7 модов), прозрачность, userChrome, оптимизация")
 
 

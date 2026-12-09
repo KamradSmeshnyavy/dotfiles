@@ -26,7 +26,8 @@
   font-family: "JetBrainsMono Nerd Font", var(--om-font-mono) !important;
 }
 
-/* окно, панели, боковая панель и область страниц — прозрачные; под страницами — его #40404066 */
+/* окно, панели, боковая панель и область страниц — прозрачные; под страницами — тёмная подложка: на его видео страницы
+   = обои × 0.20; с нашими яркостью размытия 0.55 и прозрачностью окон 0.88 это чёрный 0.72 (его #40404066 в KDE темнее) */
 #main-window, #navigator-toolbox, #titlebar, #TabsToolbar, #nav-bar, #PersonalToolbar,
 #sidebar-main, #sidebar-box, #sidebar-launcher-splitter, #tabbrowser-tabbox, #tabbrowser-tabpanels,
 .browserContainer, .browserStack, #appcontent, #browser {
@@ -34,7 +35,7 @@
   border: none !important;
   box-shadow: none !important;
 }
-#browser { background-color: #40404066 !important; }
+#browser { background-color: rgba(0, 0, 0, 0.72) !important; }
 #tabbrowser-tabpanels { background-color: transparent !important; }
 
 /* вертикальные вкладки: строки как у Zen — скругление 6, выбранная — светлее */
