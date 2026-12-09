@@ -364,6 +364,19 @@ def firefox_prefs(profile, prefs):
     if not prefs:
         return True
     values = {"layout.css.prefers-color-scheme.content-override": 1 if prefs["light"] else 0}
+    # райс Mono — как его Zen: прозрачное окно, вертикальные вкладки, компактно; уходя из Mono — вернуть как было
+    rice = ""
+    try:
+        rice = str(json.loads((Path.home() / ".config/omarchy/style.json").read_text()).get("rice") or "")
+    except (OSError, ValueError):
+        pass
+    current0 = (profile / "prefs.js").read_text() if (profile / "prefs.js").is_file() else ""
+    if rice == "mono":
+        values.update({"browser.tabs.allow_transparent_browser": True, "sidebar.revamp": True, "sidebar.verticalTabs": True,
+                       "browser.uidensity": 1, "omarchy.mono.prefs": True})
+    elif 'user_pref("omarchy.mono.prefs", true);' in current0:
+        values.update({"browser.tabs.allow_transparent_browser": False, "sidebar.verticalTabs": False,
+                       "browser.uidensity": 0, "omarchy.mono.prefs": False})
     for lang in ("x-western", "x-cyrillic"):
         values[f"font.name.sans-serif.{lang}"] = prefs["sans"]
         values[f"font.name.serif.{lang}"] = prefs["sans"]

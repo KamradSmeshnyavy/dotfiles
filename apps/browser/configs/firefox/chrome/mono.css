@@ -1,0 +1,61 @@
+/* Вид «Mono» — Firefox в райсе Mono, как его Zen (agridyne/dotfiles-dt: «Transparent Zen» + userChrome
+   `#browser { background-color: #40404066 }`, облик — с его видео на r/unixporn; код свой). Прозрачное окно поверх
+   размытых обоев (Hyprland размывает всё, что просвечивает; нужна pref browser.tabs.allow_transparent_browser — её
+   включает omarchy-darkreader, пока активен райс Mono), вертикальные вкладки слева, верхняя панель спрятана в полоску
+   4 px и выезжает при наведении, всё — JetBrains Mono, только серый. Выбор вида — omarchy-firefox-chrome по style.json. */
+@import "base.css";
+
+*|*:root {
+  --mono-glass: rgba(30, 30, 32, 0.38);
+  --mono-card: rgba(255, 255, 255, 0.07);
+  --mono-card-hi: rgba(255, 255, 255, 0.13);
+  --toolbox-bgcolor: transparent !important;
+  --toolbox-bgcolor-inactive: transparent !important;
+  --toolbar-bgcolor: transparent !important;
+  --tab-selected-bgcolor: var(--mono-card-hi) !important;
+  --tab-hover-background-color: var(--mono-card) !important;
+  --toolbar-field-background-color: var(--mono-card) !important;
+  --toolbar-field-focus-background-color: rgba(30, 30, 32, 0.85) !important;
+  --toolbar-field-border-color: transparent !important;
+  --toolbar-field-focus-border-color: rgba(255, 255, 255, 0.25) !important;
+  --sidebar-background-color: transparent !important;
+  --tab-border-radius: 6px !important;
+  --toolbarbutton-border-radius: 6px !important;
+  --toolbar-field-border-radius: 6px !important;
+  background: transparent !important;
+  font-family: "JetBrainsMono Nerd Font", var(--om-font-mono) !important;
+}
+
+/* окно, панели, боковая панель и область страниц — прозрачные; под страницами — его #40404066 */
+#main-window, #navigator-toolbox, #titlebar, #TabsToolbar, #nav-bar, #PersonalToolbar,
+#sidebar-main, #sidebar-box, #sidebar-launcher-splitter, #tabbrowser-tabbox, #tabbrowser-tabpanels,
+.browserContainer, .browserStack, #appcontent, #browser {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+#browser { background-color: #40404066 !important; }
+#tabbrowser-tabpanels { background-color: transparent !important; }
+
+/* вертикальные вкладки: строки как у Zen — скругление 6, выбранная — светлее */
+#vertical-tabs .tabbrowser-tab .tab-background { border-radius: 6px !important; box-shadow: none !important; }
+#vertical-tabs .tabbrowser-tab[selected] .tab-background { background: var(--mono-card-hi) !important; }
+#vertical-tabs, #sidebar-main { font-size: 12px !important; }
+
+/* верхняя панель как в Zen: спрятана в полоску 4 px, выезжает при наведении и при фокусе адресной строки */
+#navigator-toolbox {
+  max-height: 4px !important;
+  overflow: hidden !important;
+  transition: max-height 160ms ease !important;
+}
+#navigator-toolbox:hover, #navigator-toolbox:focus-within, #navigator-toolbox[customizing] {
+  max-height: 200px !important;
+  background: rgba(30, 30, 32, 0.72) !important;
+}
+
+/* всплывающие панели и меню — тёмные карточки, как его Control Station */
+*|*:root {
+  --arrowpanel-background: rgba(30, 30, 32, 0.96) !important;
+  --arrowpanel-border-color: #38383a !important;
+  --arrowpanel-border-radius: 8px !important;
+}

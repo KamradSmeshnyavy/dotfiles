@@ -3,10 +3,9 @@ import QtQuick.Effects
 import Quickshell
 import qs.Commons
 
-// mono — лаунчер райса Mono (по мотивам стола agridyne/dotfiles-dt, своё): остров его панелей по центру (тёмная плитка,
-// стальные полосы 3 px сверху и снизу), шапка HUD «PROGRAM_INDEX // <раздел>» и «QUERY : запрос▮», ниже до 10 строк —
-// обесцвеченный значок, имя капсом, описание тусклее; выбранная строка — светлая заливка #bbbbbc (как его вставки) с
-// тёмным текстом; внизу «[ ENTER: EXECUTE ]  [ ESC: ABORT ]» и «N / M». Стрелки / Enter / колесо — SkinBase.
+// mono — лаунчер райса Mono (по мотивам стола agridyne/dotfiles-dt, своё): карточка в духе его Control Station по центру (тёмная
+// #1e1e20, рамка #38383a, углы 8), шапка HUD «PROGRAM_INDEX // <раздел>» и «QUERY : запрос▮», ниже до 10 строк —
+// обесцвеченный значок, имя капсом, описание тусклее; выбранная строка — приглушённая серая подложка; внизу «[ ENTER: EXECUTE ]  [ ESC: ABORT ]» и «N / M». Стрелки / Enter / колесо — SkinBase.
 SkinBase {
   id: root
 
@@ -32,11 +31,9 @@ SkinBase {
     anchors.centerIn: parent
     MouseArea { anchors.fill: parent; onWheel: function(w) { root.wheelStep(w) } }
 
-    Rectangle { width: parent.width; height: 3; color: "#1f4163" }
-    Rectangle { y: parent.height - 3; width: parent.width; height: 3; color: "#1f4163" }
     Rectangle {
-      y: 4; width: parent.width; height: parent.height - 8; radius: 4
-      color: Qt.rgba(0.118, 0.118, 0.125, 0.96); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.1)
+      anchors.fill: parent; radius: 8
+      color: Qt.rgba(0.118, 0.118, 0.125, 0.97); border.width: 1; border.color: "#38383a"
     }
 
     Text {
@@ -71,7 +68,7 @@ SkinBase {
         required property string detail
         readonly property bool cur: root.cursorActive && index === root.selectedIndex
         width: list.width; height: root.rowH; radius: 2
-        color: cur ? "#bbbbbc" : "transparent"
+        color: cur ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
         Image {
           x: 8; anchors.verticalCenter: parent.verticalCenter
           width: 20; height: 20
@@ -84,12 +81,12 @@ SkinBase {
         Text {
           x: 40; anchors.verticalCenter: parent.verticalCenter; width: parent.width * 0.42 - 40; elide: Text.ElideRight
           text: (row.cur ? "> " : "") + row.label.toUpperCase().replace(/ /g, "_")
-          color: row.cur ? "#1e1e20" : root.ink; font.family: root.mono; font.pixelSize: 12
+          color: root.ink; font.family: root.mono; font.pixelSize: 12
         }
         Text {
           x: parent.width * 0.42 + 8; anchors.verticalCenter: parent.verticalCenter; width: parent.width * 0.58 - 16; elide: Text.ElideRight
           text: row.detail
-          color: row.cur ? "#3a3a3c" : root.dimInk; font.family: root.mono; font.pixelSize: 11
+          color: root.dimInk; font.family: root.mono; font.pixelSize: 11
         }
         MouseArea {
           anchors.fill: parent

@@ -6,7 +6,7 @@
   userChrome.css, userContent.css, userColors.css → apps/browser/configs/firefox/chrome/ (симлинки);
   omarchy/colors.css  — переменные --om-* из colors.toml темы и шрифты профиля;
   omarchy/style.css   — @import вида: по стилю Customizer (~/.config/omarchy/style.json: id → <id>.css —
-                        flat, glass, liquid, fluent, paper, neumorph, brutal, retro, neon, bruteon; dotmatrix → dotmatrix.css), без стиля —
+                        flat, glass, liquid, fluent, paper, neumorph, brutal, retro, neon, bruteon, mono; dotmatrix → dotmatrix.css), без стиля —
                         по профилю шрифтов: dotmatrix.css у nothing / dot / pixel, иначе stock.css (прежний вид);
   omarchy/content.css — страницы about: (при dotmatrix заголовки набраны DotMatrix Dot);
   omarchy/*.css → файлы видов в dotfiles (симлинки), omarchy/paper(-dark).png — текстура стиля Paper.
@@ -132,6 +132,22 @@ def colors_css():
 
 
 # Страницы about: в стиле DOT-MATRIX: заголовки точками, поиск — моно-шрифтом, прямые углы.
+MONO_CONTENT = """/* omarchy-firefox-chrome: райс Mono — как его Zen с Bonjourr: новая вкладка и Bonjourr прозрачные, сквозь них
+   видны размытые обои (нужна pref browser.tabs.allow_transparent_browser), JetBrains Mono. */
+@-moz-document url("about:newtab"), url("about:home"), url("about:blank"), url("about:privatebrowsing") {
+  html, body, .outer-wrapper, .non-collapsible-section, main { background: transparent !important; }
+  body { font-family: "JetBrainsMono Nerd Font", monospace !important; color: #e8e8e9 !important; }
+  .logo-and-wordmark, .personalize-button, .customize-menu, #customize-menu, .wallpaper-attribution { display: none !important; }
+  .search-handoff-button, .search-inner-wrapper input { background: rgba(30, 30, 32, 0.55) !important; border: 1px solid #38383a !important;
+    border-radius: 6px !important; color: #e8e8e9 !important; font-family: "JetBrainsMono Nerd Font", monospace !important; }
+}
+/* Bonjourr (страница расширения): прозрачный фон вместо картинки — как у него с Zen Internet */
+@-moz-document regexp("^moz-extension://[^/]+/(src/)?index\\.html.*") {
+  html, body, #background_overlay, #background-wrapper { background: transparent !important; }
+  #background, #background_overlay > *, .background-image { opacity: 0 !important; }
+}
+"""
+
 DOTMATRIX_CONTENT = """/* omarchy-firefox-chrome: страницы about: в стиле DotMatrix. */
 @-moz-document url("about:newtab"), url("about:home"), url-prefix("about:preferences"), url-prefix("about:addons") {
   h1, h2, .main-heading, .section-title, .wordmark-text {
@@ -208,6 +224,8 @@ def sync():
     content = "/* omarchy-firefox-chrome: профиль шрифтов stock — без своих правил. */\n"
     if style == "dotmatrix.css":
         content = DOTMATRIX_CONTENT
+    elif style == "mono.css":
+        content = MONO_CONTENT
     write(out / "content.css", content)
 
 
