@@ -156,6 +156,25 @@ def save_generated(name, text):
     return target
 
 
+# Firefox / Zen: фрейм Surfingkeys (iframe.sk_ui в открытом shadow root на <html>) — светлый документ без color-scheme.
+# У Gecko схема `normal` элемента берётся из корня страницы: на сайтах с тёмной color-scheme (google.com в тёмном режиме)
+# элемент фрейма тёмный, документ в нём светлый — и Firefox кладёт под фрейм непрозрачную подложку на весь экран
+# (белый фон при подсказках, поиске, справке). Явная светлая схема у самого iframe снимает расхождение.
+COLOR_SCHEME_FIX = """// omarchy-sk-color-scheme: Firefox/Zen — без белой подложки под фреймом Surfingkeys на тёмных сайтах
+(function () {
+    if (window.top !== window || !/Firefox\\//.test(navigator.userAgent)) return;
+    const fix = () => {
+        for (const el of document.documentElement.children) {
+            const f = el.shadowRoot && el.shadowRoot.querySelector("iframe.sk_ui");
+            if (f && f.style.colorScheme !== "light") f.style.colorScheme = "light";
+        }
+    };
+    fix();
+    new MutationObserver(fix).observe(document.documentElement, { childList: true });
+})();
+"""
+
+
 def resolve():
     name = theme_name()
     # Рабочая копия темы бывает старше исходной (файл добавили после omarchy theme set),
@@ -171,6 +190,9 @@ def resolve():
     mono = load_json(FONTS_JSON, {}).get("mono") or "Maple Mono NF CN"
     for font in TEMPLATE_FONTS:
         block = block.replace(font, mono)
+    # внутрь блока темы (между `const hintsCss` и `settings.theme`) — чтобы заменялось вместе с ним
+    if "settings.theme = `" in block and "omarchy-sk-color-scheme" not in block:
+        block = block.replace("settings.theme = `", COLOR_SCHEME_FIX + "settings.theme = `", 1)
     STATE.mkdir(parents=True, exist_ok=True)
     PENDING.write_text(block + "\n")
     log(f"тема '{name}': {source}")
