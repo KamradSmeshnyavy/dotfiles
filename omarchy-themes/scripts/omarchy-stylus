@@ -501,8 +501,21 @@ def fonts_style(name="dotmatrix-fonts", title="DOT-MATRIX fonts"):
     return name, code, style
 
 
+def theme_overrides(pal, theme_dir):
+    """stylus.json темы ({"roles": {"base": "#101011", …}}) — свои цвета ролей Catppuccin поверх выведенных из
+    colors.toml (райс Mono: фоны панелей сайтов почти чёрные, как страницы его Zen)."""
+    try:
+        roles = json.loads((theme_dir / "stylus.json").read_text()).get("roles") or {}
+    except (OSError, ValueError):
+        return pal
+    for r, v in roles.items():
+        if r in pal and isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v):
+            pal[r] = v.lower()
+    return pal
+
+
 def build():
-    pal = palette(THEME_DIR / "colors.toml")
+    pal = theme_overrides(palette(THEME_DIR / "colors.toml"), THEME_DIR)
     block = override_block(pal, filters(pal))
     lib = LIB.read_text().rstrip("\n")
     backup = json.loads(TEMPLATE.read_text())
