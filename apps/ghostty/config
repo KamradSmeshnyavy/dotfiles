@@ -107,3 +107,5 @@ keybind = alt+shift+enter=csi:13;4u
 config-file = ?style.conf
 # Профиль шрифтов (omarchy-font-profile): шрифт, лигатуры и размер; файл генерируется и не отслеживается git.
 config-file = ?fonts.conf
+# ЭЛТ-шейдер райса Mono (omarchy-mono-crt): файл генерируется и не отслеживается git; у других тем пустой.
+config-file = ?shader.conf
