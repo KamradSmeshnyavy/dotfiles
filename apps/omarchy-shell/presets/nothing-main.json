@@ -1,0 +1,264 @@
+{
+  "name": "Nothing-main",
+  "note": "dot-matrix + nothing",
+  "theme": "nothing-steel",
+  "style": "dotmatrix",
+  "wallpaper": "~/.config/omarchy/backgrounds/nothing-steel/dot-arch.png",
+  "anims": "DOT-MATRIX",
+  "opacity": "dotmatrix",
+  "blur": "dotmatrix",
+  "shader": "off",
+  "hyprGeometry": {
+    "gapsIn": 4,
+    "gapsOut": 8,
+    "borderSize": 1,
+    "rounding": 12,
+    "shadow": false,
+    "noGaps": true
+  },
+  "barSkinData": {
+    "note": "DOT-MATRIX bezel frame (44px bar, 8px frame, 20px inner corners, 1px hairline border, LED workspaces); colours from the DOT-MATRIX palette — theme or mono",
+    "note_ru": "Рамка-бортик DOT-MATRIX (бар 44px, рамка 8px, скруглённые углы 20px, тонкий контур 1px, LED-воркспейсы); цвета из палитры DOT-MATRIX — тема или монохром",
+    "shape": "frame",
+    "height": 44,
+    "frameWidth": 8,
+    "radius": 20,
+    "padding": 16,
+    "spacing": 10,
+    "background": "dotmatrix.bg",
+    "backgroundAlpha": 1,
+    "border": "dotmatrix.line",
+    "borderWidth": 1,
+    "borderAlpha": 1,
+    "text": "dotmatrix.fg",
+    "active": "dotmatrix.signal",
+    "moduleStyle": "plain",
+    "wsLabelStyle": "leds",
+    "wsWindowIcons": false,
+    "wsShowEmpty": true,
+    "compact": "off",
+    "transparent": false,
+    "wsMaxIcons": 3
+  },
+  "barLayoutData": {
+    "position": "left",
+    "centerAnchor": "active-app",
+    "layout": {
+      "left": [
+        {
+          "id": "dotmatrix-mark",
+          "type": "qml",
+          "source": "~/.config/omarchy/plugins/kamradsmeshnyavy.bar/modules/DotMatrixMark.qml"
+        },
+        {
+          "id": "omarchy.workspaces"
+        }
+      ],
+      "center": [
+        {
+          "id": "active-app",
+          "type": "qml",
+          "source": "~/.config/omarchy/plugins/kamradsmeshnyavy.bar/modules/ActiveAppIcon.qml"
+        }
+      ],
+      "right": [
+        {
+          "id": "kamradsmeshnyavy.tray",
+          "pinned": [],
+          "hidden": []
+        },
+        {
+          "id": "kamradsmeshnyavy.agents"
+        },
+        {
+          "id": "kamradsmeshnyavy.monitor"
+        },
+        {
+          "id": "kamradsmeshnyavy.network"
+        },
+        {
+          "id": "kamradsmeshnyavy.bluetooth"
+        },
+        {
+          "id": "kamradsmeshnyavy.audio"
+        },
+        {
+          "id": "battery-gauge",
+          "type": "qml",
+          "source": "~/.config/omarchy/plugins/kamradsmeshnyavy.bar/modules/BatteryGauge.qml"
+        },
+        {
+          "id": "dot-clock",
+          "type": "qml",
+          "source": "~/.config/omarchy/plugins/kamradsmeshnyavy.bar/modules/DotClock.qml"
+        },
+        {
+          "id": "privacy-led",
+          "type": "qml",
+          "source": "~/.config/omarchy/plugins/kamradsmeshnyavy.bar/modules/PrivacyLed.qml"
+        }
+      ]
+    }
+  },
+  "barTransparent": false,
+  "lock": {
+    "design": "dotmatrix",
+    "clock24": true,
+    "showSeconds": false,
+    "showDate": true,
+    "wallpaperBlur": 0,
+    "wallpaperDim": 0.45
+  },
+  "launcher": {
+    "skin": "dotmatrix",
+    "backdrop": 0.82
+  },
+  "wallpaperFx": {
+    "type": "outline-cut",
+    "duration": 500,
+    "easing": "OutCubic",
+    "origin": "random"
+  },
+  "imagePicker": {
+    "style": "glyph",
+    "cardRadius": 14,
+    "selectedBorder": 1,
+    "dim": 0.55,
+    "autoCache": true,
+    "scrimAlpha": 0.15
+  },
+  "wallpaperLook": {
+    "look": "color",
+    "pitch": 10,
+    "bright": 100
+  },
+  "widgets": {
+    "widgetStyle": "dotmatrix",
+    "edgeHover": true,
+    "clock": false,
+    "clockStyle": "big",
+    "media": false,
+    "visualizer": false,
+    "sysinfo": false,
+    "dashStyle": "dotmatrix",
+    "dashFollowBar": true,
+    "dashAttach": "attached",
+    "dashBackground": "dotmatrix.bg",
+    "dashAlpha": 1,
+    "dashRadius": 14,
+    "dashBorder": true,
+    "dashMedia": true,
+    "dashCalendar": true,
+    "dashWeather": true,
+    "dashStats": true,
+    "dashAnimation": "slide",
+    "dashDuration": 240,
+    "desktopWidgets": true,
+    "network": false,
+    "networkAnchor": "top-left",
+    "mediaAnchor": "free",
+    "networkAnchorDocked": "top-left",
+    "networkPos": {
+      "cx": 0.1196,
+      "cy": 0.4983,
+      "screen": "eDP-1"
+    },
+    "clockAnchor": "free",
+    "home": false,
+    "deck": false,
+    "deckDelay": 300,
+    "deckCards": "auto",
+    "deckTrigger": "dwell",
+    "deckLayout": "auto",
+    "homeLayout": "auto",
+    "homeCards": "auto",
+    "contrib": false,
+    "githubUser": "KamradSmeshnyavy",
+    "contribAnchor": "free",
+    "homeHideWidgets": true,
+    "settingsPanel": "auto",
+    "powerStyle": "auto",
+    "clipboardPanel": "auto",
+    "homeBlink": false,
+    "contribScale": 1.17,
+    "contribAnchorDocked": "bottom-right",
+    "contribPos": {
+      "cx": 0.7348,
+      "cy": 0.79,
+      "screen": "eDP-1"
+    },
+    "sysinfoAnchorDocked": "top-right",
+    "sysinfoAnchor": "free",
+    "sysinfoPos": {
+      "cx": 0.7468,
+      "cy": 0.7756,
+      "screen": "eDP-1"
+    },
+    "mediaScale": 1.02,
+    "sysinfoStyle": "rings",
+    "mediaStyle": "default",
+    "todo": false,
+    "weather": false,
+    "mediaAnchorDocked": "top-left",
+    "mediaPos": {
+      "cx": 0.2478,
+      "cy": 0.3756,
+      "screen": "eDP-1"
+    },
+    "clockAnchorDocked": "top-left",
+    "clockPos": {
+      "cx": 0.2258,
+      "cy": 0.7722,
+      "screen": "eDP-1"
+    }
+  },
+  "osd": {
+    "osdStyle": "dotmatrix",
+    "osdFollowBar": true,
+    "osdAttach": "attached",
+    "osdBackground": "dotmatrix.bg",
+    "osdAlpha": 1,
+    "osdRadius": 14,
+    "osdSide": "right",
+    "osdAlign": "center",
+    "osdShowValue": true
+  },
+  "notifications": {
+    "notifyStyle": "stock",
+    "notifyFollowBar": true,
+    "notifyBackground": "dotmatrix.bg",
+    "notifyAlpha": 1,
+    "notifyRadius": 14,
+    "notifyCards": "dotmatrix",
+    "notifyCorner": "top-right",
+    "notifyWidth": 360,
+    "notifyAttach": "auto"
+  },
+  "sounds": {
+    "sounds": false,
+    "soundPack": "dotmatrix",
+    "windowSounds": true,
+    "soundVolume": 0.6
+  },
+  "glyph": {
+    "glyphEnabled": true,
+    "glyphCriticalRed": true,
+    "glyphCharger": true,
+    "glyphColor": "dotmatrix.fg",
+    "glyphCriticalColor": "dotmatrix.danger",
+    "glyphDuration": 1100,
+    "glyphThickness": 2.5,
+    "glyphInsetMode": "auto"
+  },
+  "look": {
+    "elevation": 0,
+    "motion": 1,
+    "material": "solid",
+    "cornerScale": 1,
+    "typeface": "profile",
+    "texture": "",
+    "id": "dotmatrix",
+    "base": "glass",
+    "rice": "dotmatrix"
+  }
+}

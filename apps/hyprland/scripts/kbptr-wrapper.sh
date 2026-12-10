@@ -53,4 +53,9 @@ if [ -r "$THEME_FILE" ]; then
     done <"$THEME_FILE"
 fi
 
-wl-kbptr "${THEME_OPTS[@]}" "$@"
+# Локальная сборка с установленной версией OpenCV.
+KBPTR=$HOME/.local/bin/wl-kbptr
+if [ ! -x "$KBPTR" ]; then
+    KBPTR=/usr/bin/wl-kbptr
+fi
+"$KBPTR" "${THEME_OPTS[@]}" "$@"

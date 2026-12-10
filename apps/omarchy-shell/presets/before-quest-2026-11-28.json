@@ -1,0 +1,159 @@
+{
+  "name": "До Quest (28.11)",
+  "note": "Облик перед проверкой райса Quest: yami / dynamic-yami",
+  "theme": "dynamic-yami",
+  "style": "yami",
+  "wallpaper": "~/dotfiles/omarchy-themes/rices/yami/wallpapers/fireplace.gif",
+  "anims": "yami",
+  "opacity": "solid",
+  "blur": "off",
+  "shader": "off",
+  "hyprGeometry": {
+    "gapsIn": 4,
+    "gapsOut": 8,
+    "borderSize": 2,
+    "rounding": 0,
+    "shadow": false
+  },
+  "barSkin": "yami",
+  "barLayout": "yami",
+  "barTransparent": false,
+  "lock": {
+    "design": "yami",
+    "clock24": true,
+    "showSeconds": false,
+    "showDate": true,
+    "wallpaperBlur": 0,
+    "wallpaperDim": 0.35
+  },
+  "launcher": {
+    "skin": "yami",
+    "backdrop": 0.75
+  },
+  "wallpaperFx": {
+    "type": "fade",
+    "duration": 260,
+    "easing": "OutCubic"
+  },
+  "imagePicker": {
+    "style": "slices",
+    "cardRadius": 0,
+    "selectedBorder": 1,
+    "autoCache": true,
+    "scrimAlpha": 0.25,
+    "dim": 0.5
+  },
+  "wallpaperLook": {
+    "look": "mono",
+    "pitch": 8,
+    "bright": 100
+  },
+  "widgets": {
+    "widgetStyle": "style",
+    "edgeHover": false,
+    "clock": false,
+    "clockStyle": "yami",
+    "media": true,
+    "visualizer": false,
+    "sysinfo": false,
+    "dashStyle": "yami",
+    "dashFollowBar": false,
+    "dashAttach": "floating",
+    "dashBackground": "background",
+    "dashAlpha": 1,
+    "dashRadius": 0,
+    "dashBorder": true,
+    "dashMedia": true,
+    "dashCalendar": true,
+    "dashWeather": true,
+    "dashStats": true,
+    "dashAnimation": "fade",
+    "dashDuration": 230,
+    "network": false,
+    "networkAnchor": "top-left",
+    "mediaAnchor": "bottom-left",
+    "home": false,
+    "deck": false,
+    "homeLayout": "auto",
+    "homeCards": "auto",
+    "homeHideWidgets": true,
+    "deckLayout": "auto",
+    "deckCards": "auto",
+    "deckTrigger": "dwell",
+    "settingsPanel": "auto",
+    "powerStyle": "auto",
+    "clipboardPanel": "auto",
+    "term": false,
+    "termAnchor": "top-left",
+    "sysinfoStyle": "yami",
+    "mediaStyle": "yami",
+    "weather": false,
+    "overviewStyle": "auto",
+    "clockAnchor": "top-left",
+    "calendar": false,
+    "calendarAnchorDocked": "top",
+    "calendarAnchor": "free",
+    "calendarPos": {
+      "cx": 0.5097,
+      "cy": 0.2347,
+      "screen": "eDP-1"
+    },
+    "sysinfoAnchorDocked": "top-right",
+    "sysinfoAnchor": "free",
+    "sysinfoPos": {
+      "cx": 0.4433,
+      "cy": 0.3265,
+      "screen": "eDP-1"
+    },
+    "desktopWidgets": false
+  },
+  "osd": {
+    "osdStyle": "edge",
+    "osdFollowBar": true,
+    "osdAttach": "floating",
+    "osdBackground": "background",
+    "osdAlpha": 1,
+    "osdRadius": 0,
+    "osdSide": "right",
+    "osdAlign": "center",
+    "osdShowValue": true
+  },
+  "notifications": {
+    "notifyStyle": "drawer",
+    "notifyFollowBar": true,
+    "notifyBackground": "background",
+    "notifyAlpha": 1,
+    "notifyRadius": 0,
+    "notifyCards": "bordered",
+    "notifyCorner": "top-right",
+    "notifyWidth": 380,
+    "notifyAttach": "floating"
+  },
+  "sounds": {
+    "sounds": false,
+    "soundPack": "flat",
+    "soundVolume": 0.6,
+    "windowSounds": true
+  },
+  "glyph": {
+    "glyphEnabled": false,
+    "glyphCriticalRed": true,
+    "glyphCharger": true,
+    "glyphColor": "foreground",
+    "glyphCriticalColor": "urgent",
+    "glyphDuration": 1100,
+    "glyphThickness": 2.5,
+    "glyphInsetMode": "auto"
+  },
+  "look": {
+    "texture": "",
+    "elevation": 0,
+    "motion": 0.7,
+    "material": "pixel",
+    "cornerScale": 0,
+    "typeface": "hand",
+    "id": "yami",
+    "base": "glass",
+    "rice": "yami"
+  }
+}
