@@ -192,3 +192,8 @@ o.rebind(
 	"~/.config/hypr/scripts/kbptr-wrapper.sh -o modes=floating,click -o mode_floating.source=detect"
 )
 o.rebind("SUPER + Q", "Mouse grid (wl-kbptr tile)", "~/.config/hypr/scripts/kbptr-wrapper.sh -o modes=tile,click")
+
+-- Bruteon: его «динамический остров» показывает Caps Lock / Num Lock — глобальные клавиши его DynamicOsd
+-- (GlobalShortcut quickshell:capslock / numlock в оболочке Omarchy; без райса bruteon их просто никто не слушает)
+hl.bind("Caps_Lock", hl.dsp.global("quickshell:capslock"), { non_consuming = true, ignore_mods = true, locked = true })
+hl.bind("Num_Lock", hl.dsp.global("quickshell:numlock"), { non_consuming = true, ignore_mods = true, locked = true })
