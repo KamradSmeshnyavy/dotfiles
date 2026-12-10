@@ -59,6 +59,14 @@ Doodle, Paper, Proxy** — пресеты `Liquid-*` (стиль `liquid`, те�
 Профиль Glass собирает `dynamic-vitreus` в своём облике (ключ пресета `dynamic`: движок `rice`, схема `vitreus`,
 `dark`) на своих обоях и запоминает это в Customizer → Dynamic — больше не наследует облик прошлого профиля.
 
+В Glass окна выглядят как бар. У терминалов (kitty, ghostty, alacritty, foot) прозрачен только фон, на 0.3 (как тон бара
+0.28), а текст остаётся чётким. kitty делает прозрачными и цвета панелей темы (`transparent_background_colors`), поэтому
+nvim и zellij тоже становятся стеклом. У всех окон светлый стеклянный ободок, а с `blur.xray` они размывают только обои,
+как бар. Прочие окна берут пресет прозрачности `vitreus-glass` (0.82 / 0.72): окно гаснет целиком, вместе с текстом.
+Всё это `vitreus/build.py` → `add_glass_windows` дописывает в `dynamic-vitreus`, только когда у пресета облика
+`base: glass`. Dynamic в облике Retro остаётся сплошным.
+Строка Variant в панели настроек (Super+Alt+I → Core) показывает все профили райса.
+
 ## Обои
 
 Своих у Vitreus нет; в его роликах — картины Ismail Inceoglu с Wallhaven. `omarchy-themes/rices/vitreus/build.py`
