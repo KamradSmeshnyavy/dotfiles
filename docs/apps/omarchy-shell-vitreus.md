@@ -59,10 +59,10 @@ Only Glass and Cyber are glass in Vitreus; Retro, UwU, Milkbox, Doodle, Paper an
 The Glass profile builds `dynamic-vitreus` in its own look (preset key `dynamic`: engine `rice`, scheme `vitreus`,
 `dark`) on its own wallpaper and saves that in Customizer → Dynamic, so it no longer inherits the previous profile's look.
 
-In Glass the windows look like the bar. A terminal (kitty, ghostty, alacritty, foot) has a clear background at 0.3, like
-the bar's 0.28 tint, while its text stays sharp. kitty also makes the theme's panel colours see-through
+In Glass the windows look like the bar. A terminal (kitty, ghostty, alacritty, foot) has a clear background at 0.28, the bar's
+tint, while its text stays sharp. kitty also makes the theme's panel colours see-through
 (`transparent_background_colors`), so nvim and zellij turn to glass too. Every window gets a light glass rim, and with
-`blur.xray` it blurs only the wallpaper, as the bar does. Other windows use the opacity preset `vitreus-glass`
+`blur.xray` it sees only the wallpaper, as the bar does: the blur preset `vitreus-glass` is barely there (like the bar's frost 0.15), without Hyprland's default dimming (brightness and contrast 1.0, vibrancy 0). Other windows use the opacity preset `vitreus-glass`
 (0.82 / 0.72), which fades the whole window, text included. `vitreus/build.py` → `add_glass_windows` appends all of this to
 `dynamic-vitreus`, but only when the look's preset has `base: glass`. Dynamic in the Retro look stays solid.
 The Variant row in the settings panel (Super+Alt+I → Core) lists all the rice's profiles.
