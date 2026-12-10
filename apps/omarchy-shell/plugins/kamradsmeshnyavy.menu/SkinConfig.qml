@@ -68,6 +68,8 @@ Item {
     "fantasy": "FxView.qml",
     // Райс AngelOS (порт angelOS by MixaDoDs, MIT): его «Пуск» Win98 — окно с эмблемой-сердцем, поиском и строками.
     "angelos": "AngView.qml",
+    // Райс Bruteon (Darkkal44, GPL-3.0): его поиск приложений — карточка-клавиша, поле с лупой, строки-клавиши.
+    "bruteon": "BruteonView.qml",
     // Райс Mono (по мотивам agridyne/dotfiles-dt, своё): остров со стальными полосами, шапка HUD, выбранное — светлой вставкой.
     "mono": "MonoView.qml",
     "drum": "DrumView.qml",
