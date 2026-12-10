@@ -200,6 +200,14 @@
     ~/.local/share/omarchy-angelos/shell:
       path: omarchy-themes/rices/angelos/shell
       if: "[ `uname` = Linux ]"
+    # райс Bruteon (оболочка Darkkal44/Bruteon, GPL-3.0; сабмодуль omarchy-rices): мост режима и обоев и его код
+    # оболочки — один путь на все плагины, как у AngelOS
+    ~/.local/bin/omarchy-bruteon:
+      path: omarchy-themes/rices/bruteon/scripts/omarchy-bruteon
+      if: "[ `uname` = Linux ]"
+    ~/.local/share/omarchy-bruteon/shell:
+      path: omarchy-themes/rices/bruteon/shell
+      if: "[ `uname` = Linux ]"
     # скрипты райсов elifouts (Space, Retro CRT, Modern) из сабмодуля omarchy-rices
     ~/.local/bin/omarchy-crt-colors:
       path: omarchy-themes/rices/crt/colors.py
