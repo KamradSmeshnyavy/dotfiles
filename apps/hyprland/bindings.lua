@@ -197,3 +197,5 @@ o.rebind("SUPER + Q", "Mouse grid (wl-kbptr tile)", "~/.config/hypr/scripts/kbpt
 -- (GlobalShortcut quickshell:capslock / numlock в оболочке Omarchy; без райса bruteon их просто никто не слушает)
 hl.bind("Caps_Lock", hl.dsp.global("quickshell:capslock"), { non_consuming = true, ignore_mods = true, locked = true })
 hl.bind("Num_Lock", hl.dsp.global("quickshell:numlock"), { non_consuming = true, ignore_mods = true, locked = true })
+-- Обои (Super+Ctrl+Space): у райса Bruteon — его выбор обоев, у остальных — меню обоев Omarchy (omarchy-bruteon picker)
+o.rebind("SUPER + CTRL + SPACE", "Background switcher", "omarchy-bruteon picker")
