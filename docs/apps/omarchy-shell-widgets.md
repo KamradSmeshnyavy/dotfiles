@@ -80,7 +80,7 @@ confirmation.
 **Every rice has its own settings sheet** (`settingsSkin`: auto takes `partDefaults[rice].settingsSkin` in `Widgets.qml`; the file is `sheet/Sheet<Skin>.qml`). Besides Space, Vitreus (`vitreus`, his Settings: centred card, sections on the left), Retro CRT and Modern:
 - `rumda` (`SheetRumda.qml`) — a sandy notebook: ruled paper with binder rings on the left and a caramel pill of round section tabs on the right.
 - `yami` (`SheetYami.qml`) — `settings.conf` in a terminal: buffers `[1:core] 2:colors …`, `[x]` toggles, `██████▒▒▒` bars, a vim status line; lists open as a completion popup.
-- `bruteon` (`SheetBrute.qml`) — a form on a board: pastel sticker tabs, sticker section titles, ON / OFF tiles that drop onto their hard shadow.
+- `bruteon` (`SheetBrute.qml`) — Bruteon's own Settings panel look (his palette through `BrutePalette.qml` of his ported shell): a keycap header with ✕, a rail of keycap sections — first his own pages (Appearance with Light / Dark / Auto, Time & Weather, Notifications, Dynamic Island, System — his code, `BruteSettingsPage.qml`; `openPrefsPage brute:<0…4>` opens one), then ours. His Shortcuts page is left out: it rewrites lines of `~/.config/hypr/hyprland.lua`.
 - `cozytile` (`SheetCozy.qml`) — a folder with S-sided tabs like his bar; the card flips sideways when the section changes.
 - `surface` (`SheetSurface.qml`) — the hub column at the right edge: section tiles on the home view, a section slides in with a `‹ back` crumb (Esc / Backspace go back).
 - `unit3` (`SheetUnit3.qml`) — the YoRHa system menu: sections as stripes on the left, a Description frame on the right for the row under the cursor.
@@ -129,6 +129,17 @@ selection ring hides instead of drawing over the panel when the wheel takes the 
 rebuilt the selection stays on the row in the same place.
 
 `edgeHover: true` adds screen-edge dwell hot zones that open the dashboard, the settings panel and the launcher.
+
+## Bruteon: his own shell
+
+With the rice style `bruteon` the plugin hosts Bruteon's own Quickshell shell (Darkkal44/Bruteon, GPL-3.0), ported
+nearly verbatim into `omarchy-rices/bruteon/shell` and loaded from `~/.local/share/omarchy-bruteon/shell`
+(`adapters/BruteHost.qml`). Omarchy keys open his panels instead of ours: Super+Alt+D — his dashboard, Super+Escape —
+his power menu, Super+Alt+M — his player, Super+Ctrl+V — his clipboard, the Wi-Fi / Bluetooth sections — his applets
+(Wi-Fi gets QR, speed test, band and DNS from Omarchy's network panel), the bell — his notification center over
+Omarchy's history. Super+M stays the sticker board (`menus/MenuBrute.qml`, in his palette), Super+Alt+I is the
+settings panel in his look. IPC: `omarchy-shell bruteon toggle|open|close <name>`; `omarchy-bruteon` bridges his
+Light / Dark to the bruteon-light / -dark themes and his wallpaper pick to Omarchy.
 
 ## Power menu
 

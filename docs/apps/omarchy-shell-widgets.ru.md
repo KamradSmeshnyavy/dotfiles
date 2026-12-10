@@ -78,7 +78,7 @@ DOT-MATRIX у правого края, вырастает из угла рамк
 **Своя панель настроек у каждого райса** (`settingsSkin`: при auto берётся `partDefaults[rice].settingsSkin` в `Widgets.qml`; файл облика — `sheet/Sheet<Облик>.qml`). Кроме Space, Vitreus (`vitreus`, его Settings: карточка по центру, разделы слева), Retro CRT и Modern:
 - `rumda` (`SheetRumda.qml`) — песочная тетрадь: лист в линейку с кольцами переплёта слева, справа — карамельная пилюля с круглыми закладками разделов.
 - `yami` (`SheetYami.qml`) — `settings.conf` в терминале: буферы `[1:core] 2:colors …`, тумблеры `[x]`, шкалы `██████▒▒▒`, строка статуса vim; списки открываются всплывашкой автодополнения.
-- `bruteon` (`SheetBrute.qml`) — анкета на доске: пастельные стикеры-закладки, заголовки-наклейки, плитки ON / OFF падают на свою жёсткую тень.
+- `bruteon` (`SheetBrute.qml`) — облик панели Settings самого Bruteon (его палитра через `BrutePalette.qml` перенесённой оболочки): шапка-клавиша с ✕, столбик клавиш-разделов — сначала его страницы (Appearance со Светлой / Тёмной / Авто, Time & Weather, Notifications, Dynamic Island, System — его код, `BruteSettingsPage.qml`; `openPrefsPage brute:<0…4>` открывает нужную), затем наши. Его «Горячих клавиш» нет: они переписывают строки `~/.config/hypr/hyprland.lua`.
 - `cozytile` (`SheetCozy.qml`) — папка с язычками с S-образными боками, как его бар; при смене раздела карточка перелистывается вбок.
 - `surface` (`SheetSurface.qml`) — колонка hub у правого края: на главной плитки разделов, раздел въезжает сдвигом с крошкой «‹ назад» (Esc / Backspace — назад).
 - `unit3` (`SheetUnit3.qml`) — системное меню YoRHa: разделы полосами слева, справа рамка «Описание» строки под курсором.
@@ -127,6 +127,17 @@ Unit-3 (NieR) и surface Hub оставили свои списки, но сох
 на строке на том же месте.
 
 `edgeHover: true` — горячие зоны у краёв экрана: задержка курсора открывает дашборд, панель настроек и лаунчер.
+
+## Bruteon: его оболочка
+
+При стиле райса `bruteon` плагин держит собственную Quickshell-оболочку Bruteon (Darkkal44/Bruteon, GPL-3.0),
+перенесённую почти дословно в `omarchy-rices/bruteon/shell` и загружаемую из `~/.local/share/omarchy-bruteon/shell`
+(`adapters/BruteHost.qml`). Клавиши Omarchy открывают его панели вместо наших: Super+Alt+D — его дашборд, Super+Escape —
+его меню питания, Super+Alt+M — его плеер, Super+Ctrl+V — его буфер, разделы Wi-Fi / Bluetooth — его апплеты (в Wi-Fi —
+QR, тест скорости, диапазон и DNS из виджета сети Omarchy), колокольчик — его центр уведомлений на истории Omarchy.
+Super+M остаётся доской стикеров (`menus/MenuBrute.qml`, в его палитре), Super+Alt+I — панель настроек в его облике.
+IPC: `omarchy-shell bruteon toggle|open|close <имя>`; `omarchy-bruteon` связывает его «Светлая / Тёмная» с темами
+bruteon-light / -dark и его выбор обоев — с Omarchy.
 
 ## Меню выключения
 

@@ -80,6 +80,6 @@ it when the file is there and takes its settings from the global table `omarchy_
 `hyprland.lua` may set (the rumda themes do: Rumda's double border); with any other theme there are no extra borders.
 Window titlebars come the same way from [hyprbars](https://github.com/hyprwm/hyprland-plugins/tree/main/hyprbars): a theme
 asks for them with the table `omarchy_theme_bars` (`config` — `plugin:hyprbars` keys, `buttons` — a list for
-`hl.plugin.hyprbars.add_button`; the bruteon themes do: a bar in the card colour with a bold title and ✕ / maximize tiles).
+`hl.plugin.hyprbars.add_button`; the bruteon themes do, as in Bruteon's own `hyprland.lua`: a 38 px bar with a bold centred title and a 󰅖 key).
 Without the table the plugin is not loaded at all; if Omarchy's own titlebars (`omarchy-hyprland-titlebars`) are installed,
 ours are skipped, since both are called hyprbars.
