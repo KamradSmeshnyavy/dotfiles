@@ -1,0 +1,98 @@
+/* Zen: общее для всех видов — переменные Zen → цвета темы Omarchy (--om-* из colors.css, его пишет omarchy-zen-theme).
+   Подключается как <профиль>/chrome/omarchy/base.css вместо base.css Firefox: виды Firefox (glass, flat, brutal, …)
+   делают @import "base.css" и получают этот файл. Свой фон-градиент пространства Zen задаёт inline-стилем на :root —
+   правило userChrome с !important сильнее, поэтому градиент, выбранный в Zen, больше не виден: фон — из темы.
+   --om-chrome-bg — фон окна: сплошной фон темы или полупрозрачный у стеклянных стилей (тогда сквозь него видны
+   размытые обои, нужна pref zen.widget.linux.transparency — её пишет omarchy-zen-theme apply). */
+@import "vars.css";
+
+*|*:root {
+  /* панели и тулбары Zen прозрачные: один общий фон рисует .zen-browser-generic-background */
+  --toolbox-bgcolor: transparent !important;
+  --toolbox-bgcolor-inactive: transparent !important;
+  --toolbox-background-color: transparent !important;
+  --toolbox-background-color-inactive: transparent !important;
+  --toolbar-bgcolor: transparent !important;
+  --toolbar-background-color: transparent !important;
+  --toolbox-textcolor: var(--om-fg) !important;
+  --toolbox-textcolor-inactive: var(--om-fg) !important;
+  --toolbar-color: var(--om-fg) !important;
+  --sidebar-background-color: transparent !important;
+
+  --zen-main-browser-background: var(--om-chrome-bg) !important;
+  --zen-main-browser-background-toolbar: var(--om-chrome-bg) !important;
+  --zen-main-browser-background-old: var(--om-chrome-bg) !important;
+  --zen-main-browser-background-toolbar-old: var(--om-chrome-bg) !important;
+  /* обёртка окна (#zen-main-app-wrapper) — тоже фон темы: прозрачная у непрозрачного окна выходила чёрной рамкой */
+  --zen-themed-toolbar-bg-transparent: var(--om-chrome-bg) !important;
+  /* компактный режим: плавающая боковая панель и её «акрил» — тоже фон темы (у Zen — #101010) */
+  --zen-compact-mode-toolbar-background: var(--om-chrome-bg) !important;
+  --zen-compact-mode-toolbar-acrylic-background: var(--om-chrome-bg) !important;
+  --zen-compact-mode-toolbar-outline-color: var(--om-line) !important;
+  --zen-grainy-background-opacity: 0 !important;
+  --zen-grainy-background-opacity-old: 0 !important;
+
+  --zen-primary-color: var(--om-accent) !important;
+  --zen-colors-primary: var(--om-surface-hi) !important;
+  --zen-colors-secondary: var(--om-surface) !important;
+  --zen-colors-tertiary: var(--om-line-soft) !important;
+  --zen-colors-hover-bg: var(--om-surface) !important;
+  --zen-colors-primary-foreground: var(--om-fg) !important;
+  --zen-colors-border: var(--om-line-soft) !important;
+  --zen-colors-border-contrast: var(--om-line) !important;
+  --zen-colors-input-bg: var(--om-surface) !important;
+  --zen-urlbar-background: var(--om-bg) !important;
+  --zen-urlbar-view-url-color: var(--om-accent) !important;
+  --zen-urlbar-label-tint-color: var(--om-muted) !important;
+  --zen-dialog-background: var(--om-bg) !important;
+  --zen-toolbar-element-bg: color-mix(in srgb, var(--om-fg) 8%, transparent) !important;
+  --zen-toolbar-element-bg-hover: color-mix(in srgb, var(--om-fg) 14%, transparent) !important;
+  --zen-browser-content-background: var(--om-bg) !important;
+
+  /* вкладки: выбранная — поверхность темы, наведённая — тоньше */
+  --tab-background-color-selected: var(--om-surface-hi) !important;
+  --tab-selected-bgcolor: var(--om-surface-hi) !important;
+  --tab-hover-background-color: var(--om-line-soft) !important;
+  --zen-essential-tab-selected-bg: var(--om-surface-hi) !important;
+  --zen-essential-tab-selected-bg-hover: var(--om-surface-hi) !important;
+  --zen-tabs-essential-glance-tab-background: var(--om-surface) !important;
+
+  /* форма стиля Customizer: скругления окна страницы, полей и кнопок */
+  --zen-border-radius: var(--om-radius) !important;
+  --zen-native-inner-radius: var(--om-radius) !important;
+  --tab-border-radius: var(--om-radius-small) !important;
+  --toolbarbutton-border-radius: var(--om-radius-small) !important;
+  --toolbar-field-border-radius: var(--om-radius) !important;
+
+  font-family: var(--om-font-sans) !important;
+}
+
+/* шрифты профиля: интерфейс — sans, адрес и результаты — mono */
+#navigator-toolbox, #tabbrowser-tabs, #zen-sidebar-top-buttons, #zen-sidebar-foot-buttons, menupopup, panel {
+  font-family: var(--om-font-sans) !important;
+}
+#urlbar, #urlbar-input, .urlbar-input, .urlbarView-url, #searchbar { font-family: var(--om-font-mono) !important; }
+#zen-current-workspace-indicator-name, .zen-current-workspace-indicator-name { font-family: var(--om-font-title) !important; }
+
+/* значки берут цвет текста темы, а не GTK */
+toolbarbutton, .urlbar-icon { fill: var(--om-dim) !important; color: var(--om-fg) !important; }
+toolbarbutton:hover:not([disabled]), .urlbar-icon:hover { fill: var(--om-fg) !important; }
+toolbarbutton[open], toolbarbutton[checked] { fill: var(--om-accent) !important; }
+
+/* адресная строка в фокусе — обводка акцентом; всплывающая — фон темы */
+#urlbar[focused] .urlbar-background, #urlbar[breakout-extend] .urlbar-background {
+  background: var(--om-bg) !important;
+  outline: 1px solid var(--om-accent) !important;
+}
+.urlbarView-row[selected] { background: var(--om-surface-hi) !important; }
+.urlbarView-title { color: var(--om-fg) !important; }
+
+menupopup, panel {
+  --panel-background: var(--om-bg) !important;
+  --panel-color: var(--om-fg) !important;
+  --panel-border-color: var(--om-line) !important;
+}
+
+/* разделитель окон (split view) и мелкие акценты Zen */
+.zen-split-view-splitter, #zen-sidebar-splitter { --zen-accent-button-background: var(--om-accent) !important; }
+::selection { background-color: color-mix(in srgb, var(--om-accent) 40%, transparent); }

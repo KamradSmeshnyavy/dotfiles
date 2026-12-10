@@ -1,0 +1,4 @@
+/* Страницы Zen (новая вкладка, about:, у райса Mono — и прозрачные сайты): omarchy/colors.css и omarchy/content.css
+   пишет omarchy-themes/scripts/omarchy-zen-theme. Цвета самих сайтов — Dark Reader и Stylus. */
+@import "omarchy/colors.css";
+@import "omarchy/content.css";

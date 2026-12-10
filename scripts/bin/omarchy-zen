@@ -1,15 +1,15 @@
 #!/usr/bin/python3 -I
 """omarchy-zen — Zen Browser: перенос всего из Firefox, вид райса Mono (как его Zen в agridyne/dotfiles-dt) и
-оптимизация. Оба браузера при работе должны быть закрыты; перед изменениями — полный бэкап профиля Zen в
+оптимизация. Цвета и вид по теме — omarchy-zen-theme (он берёт отсюда моды, Bonjourr, user.js и бэкап). Оба браузера при работе должны быть закрыты; перед изменениями — полный бэкап профиля Zen в
 ~/.local/state/omarchy/zen-backups/<время>/.
 
   omarchy-zen migrate   из профиля Firefox: закладки и история, иконки, пароли, куки, формы, разрешения, настройки
                         сайтов, поисковики, контейнеры, расширения с их данными (UUID расширений — тоже), данные сайтов
-  omarchy-zen mono      его вид: моды Transparent Zen, Animations Plus, Audio Indicator Enhanced, Better Find Bar,
-                        Floating History, Floating Status Bar, Load Bar (Zen сам скачает их файлы при запуске),
-                        прозрачность, его userChrome `#browser { background-color: #40404066 }`, JetBrains Mono,
-                        прозрачные новая вкладка и Bonjourr, настройки Bonjourr как у него; плюс оптимизация (user.js)
-  omarchy-zen plain     убрать вид Mono (моды выключить, прозрачность и userChrome снять; оптимизация остаётся)
+  omarchy-zen mono      закрепить вид райса Mono при любой теме (без закрепления вид Zen выбирает тема —
+                        omarchy-themes/scripts/omarchy-zen-theme): его моды Transparent Zen, Animations Plus, Audio
+                        Indicator Enhanced, Better Find Bar, Floating History, Floating Status Bar, Load Bar, прозрачность,
+                        его userChrome, JetBrains Mono, прозрачные новая вкладка и Bonjourr, настройки Bonjourr как у него
+  omarchy-zen plain     снять закрепление: вид снова по теме и стилю Customizer
   omarchy-zen status    профили и что применено
 """
 import configparser
@@ -90,21 +90,7 @@ MONO = {
     "layout.css.prefers-color-scheme.content-override": 0,
 }
 
-USER_CHROME = """/* omarchy-zen: райс Mono — подложка страниц и JetBrains Mono. В его userChrome — #40404066, но на его видео страницы
-   Zen = обои × 0.20 (замерено по кадрам, без серой добавки): KDE затемняет сильнее. У нас под окном размытие с яркостью
-   0.55 и прозрачность окон 0.88, поэтому та же темнота — чёрная подложка 0.72: 0.55 × (1 − 0.88 × 0.72) ≈ 0.20. */
-#browser { background-color: rgba(0, 0, 0, 0.72) !important; }
-/* страница — без своей карточки: прозрачный фон, без тени и обводки, чтобы панель вкладок и сайт были одним целым */
-#tabbrowser-tabpanels, .browserSidebarContainer, .browserContainer, .browserStack {
-  background: transparent !important;
-  box-shadow: none !important;
-  outline: none !important;
-}
-:root, #navigator-toolbox, #zen-sidebar-top-buttons, #tabbrowser-tabs, #urlbar {
-  font-family: "JetBrainsMono Nerd Font", monospace !important;
-}
-"""
-USER_CONTENT = """/* omarchy-zen: райс Mono — новая вкладка и Bonjourr прозрачные (сквозь них видны размытые обои), JetBrains Mono. */
+USER_CONTENT = """/* omarchy-zen-theme: райс Mono — новая вкладка и Bonjourr прозрачные (сквозь них видны размытые обои), JetBrains Mono. */
 @-moz-document url("about:newtab"), url("about:home"), url("about:blank"), url("about:privatebrowsing") {
   html, body, .outer-wrapper, main { background: transparent !important; }
   body { font-family: "JetBrainsMono Nerd Font", monospace !important; color: #e8e8e9 !important; }
@@ -240,11 +226,16 @@ def fetch(url):
         return r.read()
 
 
-def mods(enable):
+TRANSPARENT_ZEN = "642854b5-88b4-4c40-b256-e035532109df"
+
+
+def mods(enable, zen=None):
     """Моды так же, как ставит их Zen: zen-themes.json, chrome/zen-themes/<id>/{chrome.css,readme.md,preferences.json}
     и собранный chrome/zen-themes.css (сам Zen пересобирает его только при изменении модов в настройках).
+    enable: True — все моды MODS, False — ни одного, множество id — только эти (остальные из MODS выключаются).
     Возвращает умолчания настроек модов (preferences.json) — их Zen задаёт при сборке, здесь они идут в user.js."""
-    zen = default_profile(ZEN_ROOT)
+    zen = zen or default_profile(ZEN_ROOT)
+    on = set(MODS) if enable is True else set() if not enable else set(enable)
     f = zen / "zen-themes.json"
     try:
         cur = json.loads(f.read_text()) if f.is_file() else {}
@@ -252,7 +243,7 @@ def mods(enable):
         cur = {}
     defaults = {}
     for mid in MODS:
-        if enable:
+        if mid in on:
             if mid not in cur:
                 cur[mid] = json.loads(fetch(STORE.format(mid)))
             cur[mid]["enabled"] = True
@@ -324,28 +315,24 @@ def bonjourr(zen):
     print("Bonjourr: настройки как у него")
 
 
-def mono():
+THEME_GEN = Path(__file__).resolve().parents[2] / "omarchy-themes/scripts/omarchy-zen-theme"
+FORCE = HOME / ".config/omarchy/zen.json"
+
+
+def force(view):
+    """Вид Zen задаёт тема (omarchy-zen-theme); mono закрепляет вид Mono при любой теме, plain — снимает закрепление."""
     need_closed("Zen")
-    zen = default_profile(ZEN_ROOT)
-    backup(zen)
-    defaults = mods(True)
-    write_block(zen / "user.js", "// вид райса Mono и оптимизация (omarchy-zen mono)\n" + user_js({**defaults, **OPTIMIZE, **MONO}))
-    write_block(zen / "chrome/userChrome.css", USER_CHROME, "/*")
-    write_block(zen / "chrome/userContent.css", USER_CONTENT, "/*")
-    bonjourr(zen)
-    print("Zen: вид Mono (7 модов), прозрачность, userChrome, оптимизация")
+    FORCE.write_text(json.dumps({"force": view}) + "\n")
+    subprocess.run([str(THEME_GEN), "sync"], check=False)
+    subprocess.run([str(THEME_GEN), "apply"], check=False)
+
+
+def mono():
+    force("mono")
 
 
 def plain():
-    need_closed("Zen")
-    zen = default_profile(ZEN_ROOT)
-    backup(zen)
-    mods(False)
-    off = {k: False for k in ("browser.tabs.allow_transparent_browser", "zen.widget.linux.transparency")}
-    write_block(zen / "user.js", "// оптимизация (omarchy-zen)\n" + user_js({**OPTIMIZE, **off}))
-    write_block(zen / "chrome/userChrome.css", "", "/*")
-    write_block(zen / "chrome/userContent.css", "", "/*")
-    print("Zen: вид Mono снят, оптимизация оставлена")
+    force(None)
 
 
 def status():
@@ -353,7 +340,11 @@ def status():
     print(f"Zen:     {zen}\nFirefox: {ff}")
     if zen:
         uj = (zen / "user.js").read_text() if (zen / "user.js").is_file() else ""
-        print("вид Mono:", "да" if "zen.widget.linux.transparency\", true" in uj else "нет")
+        print("прозрачность:", "да" if "zen.widget.linux.transparency\", true" in uj else "нет")
+        try:
+            print("закреплён вид:", json.loads(FORCE.read_text()).get("force") or "нет (по теме)")
+        except (OSError, ValueError):
+            print("закреплён вид: нет (по теме)")
         try:
             m = json.loads((zen / "zen-themes.json").read_text())
             print("моды:", ", ".join(v.get("name", k) + ("" if v.get("enabled", True) else " (выкл)") for k, v in m.items()) or "нет")

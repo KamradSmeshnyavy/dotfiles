@@ -1,0 +1,7 @@
+/* Загрузчик интерфейса Zen. Цвета темы Omarchy, форму стиля Customizer и вид собирает
+   omarchy-themes/scripts/omarchy-zen-theme в <профиль>/chrome/omarchy/:
+   colors.css — переменные --om-* (тема, шрифты профиля, форма стиля), style.css — @import вида
+   (вид Firefox или свой вид Zen, затем zen-after.css и zen.css темы, если он есть).
+   Моды Zen подключаются отдельно (chrome/zen-themes.css). @import — до любых правил, поэтому здесь больше ничего нет. */
+@import "omarchy/colors.css";
+@import "omarchy/style.css";

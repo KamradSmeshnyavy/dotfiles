@@ -1,5 +1,6 @@
 #!/bin/bash
-# Apply Dark Reader / Surfingkeys / Stylus themes still pending from a theme change made while Helium or Firefox was open.
+# Apply Dark Reader / Surfingkeys / Stylus themes still pending from a theme change made while Helium Firefox or Zen was open.
 ~/dotfiles/omarchy-themes/scripts/omarchy-darkreader apply 2>/dev/null || true
 ~/dotfiles/omarchy-themes/scripts/omarchy-surfingkeys apply 2>/dev/null || true
 ~/dotfiles/omarchy-themes/scripts/omarchy-stylus prime 2>/dev/null || true
+~/dotfiles/omarchy-themes/scripts/omarchy-zen-theme apply 2>/dev/null || true

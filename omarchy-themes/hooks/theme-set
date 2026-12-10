@@ -7,6 +7,7 @@
 ~/dotfiles/omarchy-themes/scripts/omarchy-stylus sync 2>/dev/null || true
 ~/dotfiles/omarchy-themes/scripts/omarchy-surfingkeys sync 2>/dev/null || true
 ~/dotfiles/omarchy-themes/scripts/omarchy-firefox-chrome 2>/dev/null || true
+~/dotfiles/omarchy-themes/scripts/omarchy-zen-theme sync 2>/dev/null || true
 # Retro CRT: ЭЛТ-шейдер красится в цвет трубки (акцент темы) — omarchy-rices/crt/shader.py
 command -v omarchy-crt-shader >/dev/null && omarchy-crt-shader 2>/dev/null || true
 # Mono: ЭЛТ-шейдер терминала (kitty) — только у тем Mono, у остальных снимается

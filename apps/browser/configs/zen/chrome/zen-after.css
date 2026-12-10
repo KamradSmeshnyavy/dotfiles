@@ -1,0 +1,11 @@
+/* Zen: подключается после вида. Виды Firefox рассчитаны на горизонтальную панель сверху; в Zen #navigator-toolbox —
+   боковая панель вкладок, а фон окна рисует .zen-browser-generic-background. Свой фон и нижняя рамка тулбокса из вида
+   Firefox дали бы вторую подложку под боковой панелью — снимаются. Текстура «Бумаги» переносится на общий фон. */
+#navigator-toolbox, #TabsToolbar, #titlebar {
+  background-color: transparent !important;
+  border-bottom: 0 !important;
+}
+#navigator-toolbox { background-image: none !important; }
+.zen-browser-generic-background::before { background-image: var(--om-chrome-texture, none) !important; background-repeat: repeat !important; }
+/* автоскрытие верхней панели из base.css Firefox в Zen не попадает (у Zen свой base.css), здесь — на всякий случай */
+#navigator-toolbox { max-height: none !important; opacity: 1 !important; overflow: visible !important; }

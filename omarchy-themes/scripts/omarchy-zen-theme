@@ -1,0 +1,483 @@
+#!/usr/bin/python3 -I
+"""
+Интерфейс Zen в цветах, шрифтах и форме текущей темы Omarchy и стиля Customizer (как omarchy-firefox-chrome у Firefox).
+Сайты красят Dark Reader, Stylus и Surfingkeys (omarchy-darkreader / omarchy-stylus / omarchy-surfingkeys).
+
+В профиле Zen (по умолчанию из ~/.config/zen/profiles.ini), каталог chrome/:
+  userChrome.css, userContent.css → apps/browser/configs/zen/chrome/ (симлинки; прежние файлы — в бэкап);
+  omarchy/colors.css  — --om-* из colors.toml темы, шрифты профиля, форма стиля (--om-radius…), фон окна --om-chrome-bg
+                        (у стеклянных стилей — полупрозрачный);
+  omarchy/style.css   — @import вида: свой вид Zen (stock, mono) или вид Firefox по стилю Customizer (glass, flat, brutal,
+                        bruteon, dotmatrix, …: id стиля, затем base райса, затем профиль шрифтов DOT-MATRIX, иначе stock),
+                        после него zen-after.css (вид Firefox → вертикальная панель Zen) и zen.css темы, если он есть;
+  omarchy/content.css — новая вкладка и about: в цветах темы (у Mono — прозрачные сайты, у zen-content.css темы — он);
+Bonjourr — не через userContent (на страницу расширения он не действует), а его «Custom CSS» в его настройках (`apply`);
+  omarchy/*.css       — виды Firefox и Zen (симлинки; одноимённые виды Zen важнее).
+
+Прозрачный Zen — только у прозрачного райса: окна Hyprland полупрозрачные (Customizer → Прозрачность, active < 1;
+opacity.sh зовёт `sync` при смене). Стиль glass сам по себе не делает Zen прозрачным.
+
+Prefs (user.js, блок omarchy-zen) и моды Zen — только при закрытом Zen (`apply`): акцент и схема окна, прозрачность
+окна (+ мод Transparent Zen и расширение Zen Internet — прозрачные сайты; в непрозрачных райсах его enableStyling
+выключается), у райса Mono — все его моды и Bonjourr. Если Zen открыт, `sync`
+оставляет это в ~/.local/state/omarchy/zen/pending.json и запускает ожидание omarchy-darkreader (уведомление
+«Перезапустить»; после закрытия Zen оно вызывает `apply`). Chrome-CSS Zen тоже читает только при запуске.
+
+~/.config/omarchy/zen.json {"force": "mono"} (omarchy-zen mono) закрепляет вид Mono при любой теме.
+
+Использование:
+  omarchy-zen-theme [sync]   # из хука theme-set и omarchy-font-profile
+  omarchy-zen-theme apply    # prefs и моды, если Zen закрыт (omarchy-darkreader после закрытия, post-boot)
+  omarchy-zen-theme status
+"""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+DOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+import style_tokens  # noqa: E402
+
+
+def load(name, path):
+    loader = SourceFileLoader(name, str(path))
+    mod = module_from_spec(spec_from_loader(name, loader))
+    loader.exec_module(mod)
+    return mod
+
+
+ffc = load("omarchy_firefox_chrome", HERE / "omarchy-firefox-chrome")
+zen_tool = load("omarchy_zen", DOT / "scripts/bin/omarchy-zen")
+
+HOME = Path.home()
+SRC = DOT / "apps/browser/configs/zen/chrome"
+FF_SRC = ffc.SRC
+THEMES = HOME / ".config/omarchy/themes"
+THEME_NAME = HOME / ".local/state/omarchy/current/theme.name"
+FORCE = HOME / ".config/omarchy/zen.json"
+STATE = HOME / ".local/state/omarchy/zen"
+PENDING = STATE / "pending.json"
+APPLIED = STATE / "applied.json"
+DARKREADER = HERE / "omarchy-darkreader"
+LOADERS = ("userChrome.css", "userContent.css")
+# Zen-виды и служебные файлы Zen; остальное (виды Firefox) — из FF_SRC
+ZEN_ONLY = {"userChrome.css", "userContent.css"}
+FF_SKIP = {"userChrome.css", "userContent.css", "userColors.css"}
+DOT_PROFILES = ("nothing", "dot", "pixel", "dot-accents", "lumen")
+OPACITY = HOME / ".config/omarchy/plugins/kamradsmeshnyavy.customizer/scripts/opacity.sh"
+ZEN_INTERNET = "{91aa3897-2634-4a8a-9092-279db23a7689}"
+
+
+def log(msg):
+    print(f"omarchy-zen-theme: {msg}", file=sys.stderr)
+
+
+def profile():
+    p = zen_tool.default_profile(zen_tool.ZEN_ROOT)
+    return p if p and p.is_dir() else None
+
+
+def theme_dir():
+    try:
+        d = THEMES / THEME_NAME.read_text().strip()
+        return d if d.is_dir() else None
+    except OSError:
+        return None
+
+
+def forced():
+    try:
+        return json.loads(FORCE.read_text()).get("force") or ""
+    except (OSError, ValueError):
+        return ""
+
+
+def window_opacity():
+    """Прозрачность окон из Customizer (opacity.sh, ~/.local/state/hypr/opacity): active текущего пресета; нет — 1."""
+    try:
+        r = subprocess.run([str(OPACITY), "list"], capture_output=True, text=True, timeout=5)
+        for line in r.stdout.splitlines():
+            parts = line.split()
+            if len(parts) == 4 and parts[3] == "1":
+                return float(parts[1])
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return 1.0
+
+
+def look():
+    """Какой вид у Zen сейчас: файл вида, прозрачность, Mono ли, форма."""
+    tok = style_tokens.tokens()
+    sid, base, rice = str(tok.get("id") or ""), str(tok.get("base") or ""), str(tok.get("rice") or "")
+    font_profile = ffc.fonts()[0]
+    mono = forced() == "mono" or "mono" in (sid, rice)
+    if mono:
+        view = "mono.css"
+    elif sid and ((SRC / f"{sid}.css").exists() or (FF_SRC / f"{sid}.css").exists()):
+        view = f"{sid}.css"
+    elif base and ((SRC / f"{base}.css").exists() or (FF_SRC / f"{base}.css").exists()):
+        view = f"{base}.css"
+    elif font_profile in DOT_PROFILES or font_profile.startswith(("dots-all", "nothing-os", "ndot")):
+        view = "dotmatrix.css"
+    else:
+        view = "stock.css"
+    form = style_tokens.FORMS.get(sid) or style_tokens.FORMS.get(base) or style_tokens.FORMS.get(view[:-4]) or {}
+    # прозрачный Zen — только у прозрачного райса: окна Hyprland полупрозрачные (Customizer → Прозрачность). Стиль
+    # glass сам по себе не в счёт: у Space он стеклянный, а окна сплошные — Zen не должен просвечивать обоями.
+    glass = mono or window_opacity() < 1
+    # cornerScale стиля — множитель скругления, как у панелей (BarStyle.qml): 0 — прямые углы; без формы — 8 px Zen
+    try:
+        scale = max(0.0, float(tok.get("cornerScale", 1)))
+    except (TypeError, ValueError):
+        scale = 1.0
+    radius = round(form.get("r", 8) * scale)
+    return {"view": view, "glass": glass, "mono": mono, "radius": int(radius),
+            "texture": bool(form.get("texture")), "style": sid or "-"}
+
+
+def colors_css(lk):
+    css, _ = ffc.colors_css()
+    c = ffc.colors()
+    chrome_bg = "transparent" if lk["mono"] else (f"color-mix(in srgb, {c['bg']} 72%, transparent)" if lk["glass"] else c["bg"])
+    page_bg = "transparent" if lk["glass"] else c["bg"]
+    rgb = lambda h: ", ".join(str(int(h[i:i + 2], 16)) for i in (1, 3, 5))  # noqa: E731 — для Bonjourr: «r, g, b»
+    extra = [f"  --om-radius: {lk['radius']}px;",
+             f"  --om-fg-rgb: {rgb(c['fg'])};",
+             f"  --om-radius-small: {max(0, round(lk['radius'] * 0.75))}px;",
+             f"  --om-chrome-bg: {chrome_bg};",
+             f"  --om-page-bg: {page_bg};"]
+    if lk["texture"]:
+        extra.append("  --om-chrome-texture: var(--om-texture);")
+    css = css.replace("omarchy-firefox-chrome:", "omarchy-zen-theme:", 1)
+    return css.rstrip().removesuffix("}").rstrip() + "\n" + "\n".join(extra) + "\n}\n"
+
+
+CONTENT = """/* omarchy-zen-theme: новая вкладка и страницы about: в цветах и шрифтах темы. */
+@-moz-document url("about:newtab"), url("about:home"), url("about:blank"), url("about:privatebrowsing") {
+  html, body, .outer-wrapper, main { background: var(--om-page-bg) !important; color: var(--om-fg) !important; }
+  body { font-family: var(--om-font-sans) !important; }
+  .search-wrapper input, .search-handoff-button, .search-inner-wrapper input {
+    background-color: var(--om-surface) !important; color: var(--om-fg) !important;
+    border: 1px solid var(--om-line) !important; border-radius: var(--om-radius) !important;
+    font-family: var(--om-font-mono) !important; box-shadow: none !important; }
+  .search-wrapper input:focus { border-color: var(--om-accent) !important; }
+  .top-site-outer .tile, .top-site-outer .top-site-icon { background-color: var(--om-surface) !important; border-radius: var(--om-radius) !important; }
+  .top-site-outer .title, .top-site-outer .title span { color: var(--om-dim) !important; }
+  .wordmark, .logo-and-wordmark .wordmark { fill: var(--om-fg) !important; }
+  a { color: var(--om-accent) !important; }
+}
+@-moz-document url-prefix("about:preferences"), url-prefix("about:addons"), url-prefix("about:settings") {
+  :root { --in-content-page-background: var(--om-bg) !important; --in-content-page-color: var(--om-fg) !important;
+    --in-content-box-background: var(--om-surface) !important; --in-content-primary-button-background: var(--om-accent) !important;
+    --in-content-primary-button-text-color: var(--om-on-accent) !important; --in-content-accent-color: var(--om-accent) !important;
+    --color-accent-primary: var(--om-accent) !important; }
+}
+"""
+BONJOURR = """/* Bonjourr (новая вкладка — страница расширения) в цветах темы: текст — --font-color (его тройка r, g, b, Bonjourr
+   ставит её inline-стилем на <html>; правило пользователя с !important сильнее), строка поиска — поверхность темы. */
+@-moz-document regexp("^moz-extension://[^/]+/(src/)?index\\\\.html.*") {
+  :root {
+    --font-color: var(--om-fg-rgb) !important;
+    --font-on-blur-color: var(--om-fg-rgb) !important;
+    --solid-background: var(--om-bg) !important;
+    --average-color: var(--om-bg) !important;
+  }
+  #sb_container {
+    background: color-mix(in srgb, var(--om-surface) 88%, transparent) !important;
+    border: 1px solid var(--om-line) !important;
+    border-radius: var(--om-radius) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  #sb_container:focus-within { border-color: var(--om-accent) !important; }
+  #searchbar { color: var(--om-fg) !important; }
+  #searchbar::placeholder { color: var(--om-muted) !important; }
+  #sb-suggestions { background: var(--om-bg) !important; color: var(--om-fg) !important; }
+  #sb-suggestions li[aria-selected="true"] { background: var(--om-surface-hi) !important; }
+  #description, #tempContainer, .quotes, #author { color: var(--om-dim) !important; }
+  #greetings, #clock, #time-container { color: var(--om-fg) !important; }
+  a, #weather { color: inherit; }
+  ::selection { background: color-mix(in srgb, var(--om-accent) 40%, transparent); }
+}
+"""
+BONJOURR_SOLID = """/* непрозрачный райс: вместо его фото — фон темы с мягким свечением акцента */
+@-moz-document regexp("^moz-extension://[^/]+/(src/)?index\\\\.html.*") {
+  #background-media, #background-texture, #credit-container { display: none !important; }
+  html, body, #background-wrapper, #background-color {
+    background: radial-gradient(ellipse 70% 55% at 50% 32%, color-mix(in srgb, var(--om-accent) 13%, transparent), transparent 70%),
+                var(--om-bg) !important;
+  }
+}
+"""
+BONJOURR_BRUTEON = """/* вид bruteon: строка поиска — карточка Bruteon с контуром и жёсткой тенью */
+@-moz-document regexp("^moz-extension://[^/]+/(src/)?index\\\\.html.*") {
+  #sb_container {
+    background: var(--om-surface) !important;
+    border: 2px solid var(--om-brute-line) !important;
+    box-shadow: 4px 4px 0 var(--om-brute-line) !important;
+  }
+  #sb_container:focus-within { background: color-mix(in srgb, var(--om-brute-mint) 30%, var(--om-surface)) !important; }
+}
+"""
+GLASS_CONTENT = """/* стеклянный стиль: Bonjourr (страница расширения) без своей картинки — сквозь новую вкладку видны размытые обои */
+@-moz-document regexp("^moz-extension://[^/]+/(src/)?index\\\\.html.*") {
+  html, body { background: transparent !important; }
+  #background-wrapper, #background-media, #background-color, #background-texture, #credit-container { display: none !important; }
+}
+"""
+
+
+def content_css(lk, tdir):
+    if tdir and (tdir / "zen-content.css").is_file():
+        return f"/* omarchy-zen-theme: zen-content.css темы {tdir.name} */\n" + (tdir / "zen-content.css").read_text()
+    if lk["mono"]:
+        return zen_tool.USER_CONTENT
+    out = CONTENT
+    if lk["view"] == "dotmatrix.css":
+        out += ffc.DOTMATRIX_CONTENT
+    return out
+
+
+BJ_BEGIN, BJ_END = "/* >>> omarchy-zen-theme: цвета темы (не править — перепишется при смене темы) */", "/* <<< omarchy-zen-theme */"
+
+
+def bonjourr_css(lk):
+    """Свой CSS Bonjourr (его настройка «Custom CSS», поле css) в цветах темы. userContent на страницу расширения не
+    действует (проверено: правила с верным UUID не применились), поэтому — в его настройки: Bonjourr вставляет их сам,
+    авторский !important сильнее его inline --font-color. Блоки — те же, что для userContent, без @-moz-document и с
+    готовыми цветами вместо var(--om-*)."""
+    import re
+    vals = dict(re.findall(r"--om-([a-z0-9-]+):\s*([^;]+);", colors_css(lk)))
+    blocks = [BONJOURR, GLASS_CONTENT if lk["glass"] else BONJOURR_SOLID]
+    if lk["view"] == "bruteon.css" and not lk["mono"]:
+        blocks.append(BONJOURR_BRUTEON)
+    out = []
+    for b in blocks:
+        lines = b.strip().split("\n")
+        i = next(k for k, ln in enumerate(lines) if ln.startswith("@-moz-document"))
+        body = lines[:i] + [ln[2:] if ln.startswith("  ") else ln for ln in lines[i + 1:-1]]  # без обёртки и её «}»
+        out.append("\n".join(body))
+    css = "\n".join(out)
+    for _ in range(3):  # var(--om-x) внутри значений (color-mix(…var(--om-accent)…))
+        css = re.sub(r"var\(--om-([a-z0-9-]+)\)", lambda m: vals.get(m.group(1), m.group(0)), css)
+    return f"{BJ_BEGIN}\n{css}\n{BJ_END}"
+
+
+def write_bonjourr(prof, css, fg, dark):
+    """В настройки Bonjourr (storage-sync-v2.sqlite, Zen закрыт): наш блок в css (свой CSS пользователя вне блока
+    остаётся), цвет шрифта и тёмная тема его панели настроек — по теме."""
+    import re
+    import sqlite3
+    db = prof / "storage-sync-v2.sqlite"
+    try:
+        con = sqlite3.connect(db, timeout=5)
+        row = con.execute("SELECT data FROM storage_sync_data WHERE ext_id = ?", (zen_tool.BONJOURR_ID,)).fetchone()
+        if not row or not row[0]:
+            return
+        data = json.loads(row[0])
+        own = re.sub(re.escape(BJ_BEGIN) + r".*?" + re.escape(BJ_END) + r"\n?", "", str(data.get("css") or ""), flags=re.S).strip()
+        data["css"] = (own + "\n\n" if own else "") + css
+        if isinstance(data.get("font"), dict):
+            data["font"]["color"] = fg
+        data["dark"] = "enable" if dark else "disable"
+        with con:
+            con.execute("UPDATE storage_sync_data SET data = ?, sync_change_counter = sync_change_counter + 1 WHERE ext_id = ?",
+                        (json.dumps(data, ensure_ascii=False, separators=(",", ":")), zen_tool.BONJOURR_ID))
+        con.close()
+        print("Bonjourr: цвета темы")
+    except (sqlite3.Error, ValueError) as e:
+        log(f"Bonjourr не записан ({e})")
+
+
+def take_over(path, source, prof):
+    """Прежний userChrome/userContent (блок omarchy-zen от omarchy-zen mono или свой) — в бэкап, на его место симлинк."""
+    if path.is_symlink() and os.path.realpath(path) == str(source):
+        return
+    if path.exists() and not path.is_symlink():
+        dst = zen_tool.BACKUPS / "chrome"
+        dst.mkdir(parents=True, exist_ok=True)
+        (dst / f"{path.name}.{int(os.path.getmtime(path))}").write_bytes(path.read_bytes())
+        log(f"{path.name}: прежний файл сохранён в {dst}")
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    tmp.symlink_to(source)
+    os.replace(tmp, path)
+
+
+def wanted_prefs(lk):
+    """Что пишется в user.js. Значения задаются явно и в «выключенную» сторону: user.js не откатывает prefs.js сам."""
+    c = ffc.colors()
+    prefs = dict(zen_tool.OPTIMIZE)
+    prefs.update({
+        "zen.theme.accent-color": c["accent"],
+        "zen.view.window.scheme": 1 if c["light"] else 0,
+        "browser.tabs.allow_transparent_browser": lk["glass"],
+        "zen.widget.linux.transparency": lk["glass"],
+        "zen.view.grey-out-inactive-windows": not lk["glass"],
+        "zen.glance.open-essential-external-links": lk["mono"],
+    })
+    if lk["glass"]:
+        prefs.update({"mod.sameerasw.zen_transparent_sidebar_enabled": True,
+                      "mod.sameerasw.zen_transparent_glance_enabled": True})
+    if lk["mono"]:
+        prefs.update({k: v for k, v in zen_tool.MONO.items() if k != "layout.css.prefers-color-scheme.content-override"})
+    return prefs
+
+
+def wanted_mods(lk):
+    if lk["mono"]:
+        return sorted(zen_tool.MODS)
+    return [zen_tool.TRANSPARENT_ZEN] if lk["glass"] else []
+
+
+def plan(lk):
+    c = ffc.colors()
+    p = {"prefs": wanted_prefs(lk), "mods": wanted_mods(lk), "mono": lk["mono"], "zen_internet": lk["glass"],
+         "bonjourr": {"css": bonjourr_css(lk), "fg": c["fg"], "dark": not c["light"]}}
+    p["digest"] = hashlib.sha1(json.dumps(p, sort_keys=True).encode()).hexdigest()
+    return p
+
+
+def load_json(path, default):
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return default
+
+
+def sync():
+    prof = profile()
+    if not prof:
+        return
+    lk = look()
+    tdir = theme_dir()
+    chrome = prof / "chrome"
+    out = chrome / "omarchy"
+    out.mkdir(parents=True, exist_ok=True)
+    for name in LOADERS:
+        take_over(chrome / name, SRC / name, prof)
+    # виды: сначала Firefox, затем одноимённые Zen поверх (base.css, stock.css, mono.css — свои)
+    views = {s.name: s for s in sorted(FF_SRC.glob("*.css")) if s.name not in FF_SKIP}
+    views.update({s.name: s for s in sorted(SRC.glob("*.css")) if s.name not in ZEN_ONLY})
+    for name, src in views.items():
+        if not (out / name).is_symlink() or os.path.realpath(out / name) != str(src):
+            tmp = out / f"{name}.{os.getpid()}.tmp"
+            tmp.symlink_to(src)
+            os.replace(tmp, out / name)
+    for name in ("paper.png", "paper-dark.png"):
+        if (ffc.TEXTURES / name).exists():
+            ffc.link(out / name, (ffc.TEXTURES / name).resolve())
+    ffc.write(out / "colors.css", colors_css(lk))
+    lines = [f"/* omarchy-zen-theme: вид {lk['view']} (стиль {lk['style']}{', закреплён' if forced() else ''}). */",
+             f'@import "{lk["view"]}";', '@import "zen-after.css";']
+    rice = out / "theme-zen.css"
+    if tdir and (tdir / "zen.css").is_file():
+        ffc.write(rice, f"/* omarchy-zen-theme: zen.css темы {tdir.name} */\n" + (tdir / "zen.css").read_text())
+        lines.append('@import "theme-zen.css";')
+    ffc.write(out / "style.css", "\n".join(lines) + "\n")
+    ffc.write(out / "content.css", content_css(lk, tdir))
+
+    # prefs и моды — пока Zen закрыт; открыт — ждать закрытия (уведомление «Перезапустить» от omarchy-darkreader)
+    p = plan(lk)
+    if load_json(APPLIED, {}).get("digest") == p["digest"]:
+        PENDING.unlink(missing_ok=True)
+        return
+    STATE.mkdir(parents=True, exist_ok=True)
+    ffc.write(PENDING, json.dumps(p, indent=2, ensure_ascii=False) + "\n")
+    if not apply():
+        subprocess.Popen(["/usr/bin/python3", "-I", str(DARKREADER), "wait", "zen"], stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def apply():
+    """True — применено или нечего применять; False — Zen открыт."""
+    p = load_json(PENDING, None)
+    if not p:
+        return True
+    prof = profile()
+    if not prof:
+        return True
+    if zen_tool.running(("zen-bin", "zen")):
+        return False
+    zen_tool.backup(prof)
+    defaults = zen_tool.mods(set(p["mods"]), prof) if p["mods"] or (prof / "zen-themes.json").is_file() else {}
+    # умолчания модов — сперва, наши значения поверх
+    zen_tool.write_block(prof / "user.js", "// вид Zen по теме Omarchy и оптимизация (omarchy-zen-theme)\n"
+                         + zen_tool.user_js({**defaults, **p["prefs"]}))
+    if p["mono"]:
+        zen_tool.bonjourr(prof)
+    zen_internet(prof, p.get("zen_internet", False))
+    if p.get("bonjourr"):
+        write_bonjourr(prof, p["bonjourr"]["css"], p["bonjourr"]["fg"], p["bonjourr"]["dark"])
+    ffc.write(APPLIED, json.dumps({"digest": p["digest"]}) + "\n")
+    PENDING.unlink(missing_ok=True)
+    print(f"Zen: prefs и моды применены ({len(p['mods'])} модов)")
+    return True
+
+
+def zen_internet(prof, on):
+    """Расширение Zen Internet (прозрачные сайты) — только в прозрачных райсах: transparentZenSettings.enableStyling
+    в его storage.local (IndexedDB; читает он её при запуске, Zen закрыт). Само расширение не выключается."""
+    import re
+    import shutil
+    import time
+    import firefox_idb as fi
+    m = re.search(re.escape(ZEN_INTERNET) + r'\\?":\\?"([0-9a-f-]{36})', (prof / "prefs.js").read_text(errors="replace"))
+    if not m:
+        return
+    idb = prof / "storage/default" / f"moz-extension+++{m.group(1)}^userContextId=4294967295" / "idb"
+    con = fi.open_db(idb, "webExtensions-storage-local") if idb.is_dir() else None
+    if not con:
+        return
+    key = fi.string_key("transparentZenSettings")
+    try:
+        row = con.execute("SELECT data, file_ids FROM object_data WHERE key = ?", (key,)).fetchone()
+        if not row:
+            return
+        cur = fi.read_value(row[0], row[1], fi.files_dir(con))
+        if not isinstance(cur, dict) or cur.get("enableStyling") == on:
+            return
+        shutil.copytree(idb, zen_tool.BACKUPS / f"zen-internet-idb-{time.strftime('%Y%m%d-%H%M%S')}")
+        cur["enableStyling"] = on
+        with con:
+            con.execute("UPDATE object_data SET data = ?, file_ids = NULL WHERE key = ?", (fi.snap(fi.encode(cur)), key))
+            fi.flush_refcounts(con)
+        print(f"Zen Internet: {'включён' if on else 'выключен'}")
+    except Exception as e:  # noqa: BLE001 — чужая база; не мешать остальному apply
+        log(f"Zen Internet не записан ({e!r})")
+    finally:
+        con.close()
+
+
+def status():
+    lk = look()
+    print(f"профиль: {profile()}")
+    print(f"вид: {lk['view']}, стиль {lk['style']}, прозрачность {'да' if lk['glass'] else 'нет'}, "
+          f"скругление {lk['radius']} px" + (f", закреплён {forced()}" if forced() else ""))
+    tdir = theme_dir()
+    print(f"тема: {tdir.name if tdir else '?'}" + (" (есть zen.css)" if tdir and (tdir / 'zen.css').is_file() else ""))
+    print("prefs и моды:", "ждут закрытия Zen" if PENDING.is_file() else "применены")
+
+
+def main(argv):
+    cmd = argv[1] if len(argv) > 1 else "sync"
+    if cmd == "sync":
+        sync()
+    elif cmd == "apply":
+        if not apply():
+            log("Zen открыт — prefs и моды применятся после его закрытия")
+    elif cmd == "status":
+        status()
+    else:
+        print(__doc__.strip(), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

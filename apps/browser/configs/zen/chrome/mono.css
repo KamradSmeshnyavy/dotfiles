@@ -1,0 +1,28 @@
+/* Zen, вид райса Mono — как его Zen (agridyne/dotfiles-dt: моды Transparent Zen и др. + userChrome
+   `#browser { background-color: #40404066 }`, облик — с его видео на r/unixporn; код свой). Моды и прозрачность окна
+   ставит omarchy-zen-theme apply. Подложка страниц: в его userChrome — #40404066, но на его видео страницы Zen =
+   обои × 0.20 (замерено по кадрам): KDE затемняет сильнее. У нас под окном размытие с яркостью 0.55 и прозрачность
+   окон 0.88, поэтому та же темнота — чёрная подложка 0.72: 0.55 × (1 − 0.88 × 0.72) ≈ 0.20. */
+@import "base.css";
+
+*|*:root {
+  --om-font-sans: "JetBrainsMono Nerd Font", monospace;
+  --om-font-mono: "JetBrainsMono Nerd Font", monospace;
+  --tab-border-radius: 6px !important;
+  --toolbarbutton-border-radius: 6px !important;
+  --tab-background-color-selected: rgba(255, 255, 255, 0.13) !important;
+  --tab-selected-bgcolor: rgba(255, 255, 255, 0.13) !important;
+  --tab-hover-background-color: rgba(255, 255, 255, 0.07) !important;
+  --arrowpanel-background: rgba(30, 30, 32, 0.96) !important;
+  --arrowpanel-border-color: #38383a !important;
+}
+#browser { background-color: rgba(0, 0, 0, 0.72) !important; }
+/* страница — без своей карточки: прозрачный фон, без тени и обводки, чтобы панель вкладок и сайт были одним целым */
+#tabbrowser-tabpanels, .browserSidebarContainer, .browserContainer, .browserStack {
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+:root, #navigator-toolbox, #zen-sidebar-top-buttons, #tabbrowser-tabs, #urlbar {
+  font-family: "JetBrainsMono Nerd Font", monospace !important;
+}

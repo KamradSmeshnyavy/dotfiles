@@ -467,6 +467,7 @@ apply() {
   "$THEMES/omarchy-stylus" sync >/dev/null 2>&1 || true
   "$THEMES/omarchy-surfingkeys" sync >/dev/null 2>&1 || true
   "$THEMES/omarchy-firefox-chrome" >/dev/null 2>&1 || true
+  "$THEMES/omarchy-zen-theme" sync >/dev/null 2>&1 || true
   local grid=
   grid_profile "$profile" && grid=grid
   if [[ -n $grid ]]; then term_sizes grid; else term_sizes restore; fi

@@ -1,6 +1,6 @@
 # Browser theming for Omarchy themes
 
-Dark Reader, Stylus and Surfingkeys in Helium and Firefox follow the current Omarchy theme, and so does Firefox's own interface.
+Dark Reader, Stylus and Surfingkeys in Helium, Firefox and Zen follow the current Omarchy theme, and so do the Firefox and Zen interfaces.
 
 ## Pieces
 
@@ -12,6 +12,7 @@ Dark Reader, Stylus and Surfingkeys in Helium and Firefox follow the current Oma
 | `scripts/omarchy-stylus` | recolors the official Catppuccin userstyles (`browser-templates/catppuccin/stylus-import.json`, lib inlined from `lib-std-v1.less`) to the theme palette and makes them active at the next browser start (Firefox: written into Stylus' database; Helium: `helium-launch`) |
 | `scripts/firefox_idb.py`, `scripts/stylus-compile.cjs` | read and write Firefox extension IndexedDB (structured clone + snappy); compile usercss with Stylus' own `worker.js` / `less.js` under node |
 | `scripts/omarchy-firefox-chrome` | Firefox interface (userChrome / userContent) in theme colors: `stock` view for the stock font profile, `dotmatrix` view for the others |
+| `scripts/omarchy-zen-theme` | Zen interface (userChrome / userContent, accent, window scheme, transparency, mods) in theme colors and the Customizer style, see [Zen](#zen) |
 | `scripts/omarchy-surfingkeys` | swaps the theme block (`const hintsCss` … `settings.theme`, or appends it if missing) inside Surfingkeys' `snippets` in Helium and Firefox, keeping the rest of the config; uses the theme's `surfingkeys.js` (rose-pine-hacker*, kept as-is) or generates one from `browser-templates/surfingkeys/rose-pine.js` (colors only); font is the font profile's mono |
 | `scripts/omarchy-stylus-serve` + `systemd/omarchy-stylus-server.service` | serve the styles on `127.0.0.1:47860–47875` (Stylus throttles per host:port) |
 | `scripts/helium-browser` | `~/.local/bin` wrapper: runs `omarchy-darkreader apply` and `omarchy-surfingkeys apply`, then starts Helium through `omarchy-stylus helium-launch` |
@@ -90,12 +91,46 @@ it closes. No wrapper is needed (the desktop entry runs `/usr/lib/firefox/firefo
 ### Firefox views by style
 
 `omarchy-firefox-chrome` picks the userChrome view from the Customizer style (`~/.config/omarchy/style.json` id):
-`chrome/<id>.css` — flat, glass, liquid, fluent, paper, neumorph, brutal, retro, neon, bruteon (neo-brutalism: tabs as outlined tiles with a
+`chrome/<id>.css` (`vars.css` holds the variable mapping shared with Zen) — flat, glass, liquid, fluent, paper, neumorph, brutal, retro, neon, bruteon (neo-brutalism: tabs as outlined tiles with a
 hard shadow, the selected one peach, the urlbar a card turning green on focus, outlined menus) (dotmatrix → `dotmatrix.css`). Without a style it
 falls back to the font profile (DOT-MATRIX profiles → `dotmatrix.css`, otherwise `stock.css`). All views sit on `base.css` and the
 theme's `--om-*`; `--om-font-title` is the profile's title font, `--om-texture` the Paper grain (light / dark variant,
 linked into `chrome/omarchy/`). Visual check: a throwaway `--profile <scratch> --no-remote --new-instance` with only
 `chrome/` + `user.js`, then grim the window — it does not touch profiles.ini.
+
+## Zen
+
+`omarchy-zen-theme` does for Zen what `omarchy-firefox-chrome` does for Firefox, and runs from the same places (theme-set
+hook, `omarchy-font-profile`, Customizer style apply).
+
+- `sync` writes `<profile>/chrome/omarchy/`: `colors.css` (Firefox's `--om-*` plus the style's shape: `--om-radius` = form
+  radius × `cornerScale`, `--om-chrome-bg` = theme background, translucent only in a transparent rice: Customizer window
+  opacity `active` < 1, read via `opacity.sh list`; `opacity.sh` calls `sync` on change. A glass style alone does not count), `style.css` and `content.css`.
+  `userChrome.css` / `userContent.css` become symlinks into `apps/browser/configs/zen/chrome/` (old files go to
+  `~/.local/state/omarchy/zen-backups/chrome/`). CSS is safe to write while Zen runs; Zen reads it at start.
+- The view is Zen's own `stock.css` / `mono.css` or a Firefox view by style (`<id>.css`, then the rice's `base`, then the
+  DOT-MATRIX font profiles). Zen's `base.css` replaces Firefox's under the same name, so Firefox views build on it:
+  it maps `--zen-*` (accent, colors, main background incl. the `-old` animation layer, urlbar, dialogs, tabs, radius) to the
+  theme with `!important`, which beats the inline gradient Zen sets on `:root`. `zen-after.css` adapts Firefox views to the
+  vertical sidebar (no second background or bottom border on `#navigator-toolbox`).
+- Compact mode: the floating sidebar's own background (`--zen-compact-mode-toolbar-*`, #101010 in Zen) is the theme
+  background too; the bruteon view draws it as his card (outline + hard shadow); its pastels come from the theme
+  (`--om-brute-*`: the `bruteon_*` keys of Bruteon themes, otherwise accent / red / green / magenta) in Firefox as well;
+  outlines and hard shadows use `--om-brute-line` — the same dark edge as the bar (`bruteon_line`, else the darkest theme
+  background darkened like `Qt.darker(…, 1.8)`, light themes: the text colour), text stays `--brute-ink`.
+- Bonjourr (new tab): userContent does not reach extension pages, so `apply` writes a marked block into Bonjourr's own
+  "Custom CSS" (`css` in `storage-sync-v2.sqlite`, the user's own CSS outside the block is kept) with the theme colours
+  filled in, plus `font.color` and `dark`. Its inline `--font-color` loses to the block's `!important`. Opaque rices
+  replace its photo with the theme background and a soft accent glow, transparent ones hide the photo.
+- Per-theme override: `zen.css` (interface) and `zen-content.css` (pages) in the theme folder win.
+- `apply` writes prefs (block in `user.js`) and mods only while Zen is closed: `zen.theme.accent-color`,
+  `zen.view.window.scheme`, transparency (`zen.widget.linux.transparency`, `browser.tabs.allow_transparent_browser`) and the
+  Transparent Zen mod in transparent rices, plus the Zen Internet extension (transparent sites): its
+  `transparentZenSettings.enableStyling` in storage.local (IndexedDB) is turned on only there; rice Mono gets all its mods and Bonjourr settings. Off values are written
+  explicitly, because dropping a line from user.js does not reset prefs.js. When Zen is open, `sync` leaves
+  `~/.local/state/omarchy/zen/pending.json` and starts `omarchy-darkreader wait zen` (the "Restart" notification); the
+  waiter calls `apply` once Zen closes. The post-boot hook runs `apply` too.
+- `omarchy-zen mono` pins the Mono view for every theme (`~/.config/omarchy/zen.json`), `omarchy-zen plain` unpins.
 
 ## New machine
 

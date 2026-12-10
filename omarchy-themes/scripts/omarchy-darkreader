@@ -528,8 +528,11 @@ def close_browser(browser):
 
 
 def apply_others(browser):
-    """Stylus и Surfingkeys того же браузера — пока он закрыт (Firefox: стили сразу в базу Stylus)."""
-    for cmd in (["omarchy-stylus", "prime", browser], ["omarchy-surfingkeys", "apply", browser]):
+    """Stylus и Surfingkeys того же браузера — пока он закрыт (Firefox: стили сразу в базу Stylus); у Zen ещё prefs и моды."""
+    cmds = [["omarchy-stylus", "prime", browser], ["omarchy-surfingkeys", "apply", browser]]
+    if browser == "zen":
+        cmds.append(["omarchy-zen-theme", "apply"])  # prefs и моды Zen по теме (вид окна, прозрачность)
+    for cmd in cmds:
         subprocess.run([str(SCRIPTS / cmd[0]), *cmd[1:]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                        timeout=300)
 

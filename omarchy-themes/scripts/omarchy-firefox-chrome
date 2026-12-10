@@ -58,6 +58,14 @@ def mix(a, b, amount):
     return "#" + "".join(f"{round(x * (1 - amount) + y * amount):02x}" for x, y in zip(ra, rb))
 
 
+def darker(value, factor):
+    """Как Qt.darker: яркость HSV делится на factor."""
+    import colorsys
+    r, g, b = (x / 255 for x in hex_rgb(value))
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    return "#" + "".join(f"{round(x * 255):02x}" for x in colorsys.hsv_to_rgb(h, s, v / factor))
+
+
 def colors():
     with open(THEME, "rb") as f:
         data = tomllib.load(f)
@@ -92,6 +100,15 @@ def colors():
         "blue": pick("blue", "color4", default=accent),
         "magenta": pick("magenta", "color5", default=accent),
         "cyan": pick("cyan", "color6", default=accent),
+        # пастели вида bruteon: у тем Bruteon — его Theme.qml (bruteon_* в colors.toml), у чужих — цвета темы
+        "brute-peach": pick("bruteon_peach", default=accent),
+        "brute-rose": pick("bruteon_rose", "red", "color1", default=accent),
+        "brute-mint": pick("bruteon_mint", "green", "color2", default=accent),
+        "brute-lavender": pick("bruteon_lavender", "magenta", "color5", default=accent),
+        # контур и жёсткая тень bruteon — как у бара (BarSkin.qml): у тем Bruteon — bruteon_line, у чужих тёмных — самый
+        # тёмный фон темы, затемнённый (Qt.darker 1.8), у светлых — цвет текста
+        "brute-line": pick("bruteon_line", default=fg if str(data.get("mode", col.get("mode", ""))).lower() == "light"
+                           else darker(pick("darker_background", "dark_background", default=bg), 1.8)),
         "light": str(data.get("mode", col.get("mode", ""))).lower() == "light",
     }
 

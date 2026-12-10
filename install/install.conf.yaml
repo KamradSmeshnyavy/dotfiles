@@ -175,6 +175,9 @@
     ~/.config/omarchy/themed/vesktop.css.tpl:
       path: omarchy-themes/themed/vesktop.css.tpl
       if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themed/bruteon.json.tpl:
+      path: omarchy-themes/themed/bruteon.json.tpl
+      if: "[ `uname` = Linux ]"
     ~/.local/bin/helium-browser:
       path: omarchy-themes/scripts/helium-browser
       if: "[ `uname` = Linux ]"
