@@ -66,6 +66,10 @@ tint, while its text stays sharp. kitty also makes the theme's panel colours see
 spots by 25% (brightness 0.75, contrast 0.8, vibrancy 0), so light text stays readable over neon signs. Other windows use the opacity preset `vitreus-glass`
 (0.82 / 0.72), which fades the whole window, text included. `vitreus/build.py` → `add_glass_windows` appends all of this to
 `dynamic-vitreus`, but only when the look's preset has `base: glass`. Dynamic in the Retro look stays solid.
+How readable the glass is: settings panel (Super+Alt+I → Screen → Terminal → Glass windows), from *Like the bar* through
+*Soft* and *Dimmed* (default) to *Tinted*, *Dense* and *Frosted*, where the terminal background gets denser and the
+wallpaper under windows darker. `vitreus/glass.py` (`omarchy-vitreus-glass get | set LEVEL`) keeps the levels and
+rewrites the blocks in the theme on the fly; the choice is `~/.config/omarchy/vitreus-glass.json`.
 The Variant row in the settings panel (Super+Alt+I → Core) lists all the rice's profiles.
 
 ## Wallpapers

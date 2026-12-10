@@ -65,6 +65,10 @@ nvim и zellij тоже становятся стеклом. Рамка окон
 vibrancy 0), чтобы светлый текст читался и на неоновых вывесках. Прочие окна берут пресет прозрачности `vitreus-glass` (0.82 / 0.72): окно гаснет целиком, вместе с текстом.
 Всё это `vitreus/build.py` → `add_glass_windows` дописывает в `dynamic-vitreus`, только когда у пресета облика
 `base: glass`. Dynamic в облике Retro остаётся сплошным.
+Читаемость стекла — в панели настроек (Super+Alt+I → Screen → Terminal → Glass windows): от *Like the bar* через
+*Soft* и *Dimmed* (по умолчанию) к *Tinted*, *Dense* и *Frosted* — фон терминала плотнее, обои под окнами темнее.
+Уровни держит `vitreus/glass.py` (`omarchy-vitreus-glass get | set УРОВЕНЬ`), он же на лету переписывает блоки в теме;
+выбор — `~/.config/omarchy/vitreus-glass.json`.
 Строка Variant в панели настроек (Super+Alt+I → Core) показывает все профили райса.
 
 ## Обои
