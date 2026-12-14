@@ -72,6 +72,8 @@ Item {
     "bruteon": "BruteonView.qml",
     // Райс Mono (по мотивам agridyne/dotfiles-dt, своё): остров со стальными полосами, шапка HUD, выбранное — светлой вставкой.
     "mono": "MonoView.qml",
+    // Райс Wired (по мотивам erdajt/hyprdots, своё): карточка «wired :: open a channel», vim-режимы insert / normal / visual.
+    "wired": "WiredView.qml",
     "drum": "DrumView.qml",
     "tarot": "TarotView.qml",
     "metro": "MetroView.qml",

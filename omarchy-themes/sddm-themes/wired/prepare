@@ -1,0 +1,22 @@
+#!/usr/bin/python3 -I
+"""Тема входа Wired: дописать в копию темы ($1) theme.conf — 16 ролей палитры текущей темы Omarchy (wired.json, иначе
+Rosé Pine) и размеры ASCII-анимации комнаты (room.cells.json). Зовёт omarchy-lock-themes sddm / sddm-test."""
+import json
+import os
+import sys
+
+out = sys.argv[1]
+ORDER = ["base", "love", "pine", "gold", "foam", "iris", "rose", "text",
+         "muted", "surface", "overlay", "highlight_med", "highlight_high", "iris_bright", "subtle", "text_bright"]
+ROSE = dict(zip(ORDER, "#191724 #eb6f92 #31748f #f6c177 #9ccfd8 #c4a7e7 #ebbcba #e0def4 #6e6a86 #1f1d2e #26233a "
+                       "#403d52 #524f67 #c4a7e7 #908caa #e0def4".split()))
+try:
+    roles = json.load(open(os.path.expanduser("~/.local/state/omarchy/current/theme/wired.json")))["roles"]
+except (OSError, ValueError, KeyError):
+    roles = ROSE
+cells = json.load(open(os.path.join(out, "room.cells.json")))
+lines = ["[General]", "clock24=true"]
+lines += [f"c{i}={roles.get(k, ROSE[k])}" for i, k in enumerate(ORDER)]
+lines += [f"{k}={cells[k]}" for k in ("columns", "lines", "frames", "frameSeconds")]
+open(os.path.join(out, "theme.conf"), "w").write("\n".join(lines) + "\n")
+print(f"wired: палитра {'текущей темы' if roles is not ROSE else 'Rosé Pine'} → theme.conf")

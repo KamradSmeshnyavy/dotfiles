@@ -1,0 +1,13 @@
+#!/bin/bash
+# Какую схему nvim грузит тема Wired: gen — своя wired-<палитра> (генератор omarchy-themes/rices/wired/build.py),
+# official — официальная схема палитры (tokyonight, catppuccin, …). Действует при следующем запуске nvim;
+# в открытом — :colorscheme wired-<палитра> или официальное имя.
+#   omarchy-wired-nvim gen | official | toggle | status
+f="$HOME/.config/omarchy/wired-nvim"
+cur=$(head -n1 "$f" 2>/dev/null); cur=${cur:-official}
+case "${1:-status}" in
+  gen|official) printf '%s\n' "$1" > "$f"; echo "$1" ;;
+  toggle) [ "$cur" = gen ] && n=official || n=gen; printf '%s\n' "$n" > "$f"; echo "$n" ;;
+  status) echo "$cur" ;;
+  *) echo "usage: omarchy-wired-nvim gen|official|toggle|status" >&2; exit 1 ;;
+esac

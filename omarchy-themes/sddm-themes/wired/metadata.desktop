@@ -1,0 +1,10 @@
+[SddmGreeterTheme]
+Name=wired
+Description=Wired rice login: the operator's room in animated ASCII, a block clock, a login window with tags
+Type=sddm-theme
+Version=0.1
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=wired
+Theme-API=2.0
+QtVersion=6

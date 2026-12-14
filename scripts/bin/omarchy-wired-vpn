@@ -1,0 +1,261 @@
+#!/usr/bin/python3 -I
+"""Состояние VPN для райса Wired (бар, глобус дашборда): Tailscale и v2rayN (xray / sing-box, туннель singbox_tun).
+
+Без адресов серверов — только имена; страна выхода — по cloudflare.com/cdn-cgi/trace (через VPN, кэш 5 минут):
+  tailscale — `tailscale status --json`: запущен ли, выходной узел (имя, город, страна);
+  v2rayN    — поднят ли туннель (/sys/class/net/*tun*), имя текущего профиля (guiNConfig.json → IndexId →
+              ProfileItem.Remarks в guiNDB.db, только Remarks) и страна по его префиксу «HK-…», «NL_…», «de …».
+Вывод — одна строка JSON:
+  {"active": "v2rayn"|"tailscale"|"", "label": "…", "country": "HK", "place": "Hong Kong", "lat": …, "lon": …,
+   "tailscale": {...}, "v2rayn": {...}}
+  omarchy-wired-vpn            состояние
+  omarchy-wired-vpn tailscale  переключить tailscale up / down
+"""
+import json
+import os
+import ipaddress
+import re
+import socket
+import sqlite3
+import struct
+import time
+import urllib.request
+import subprocess
+import sys
+
+# столица / крупный узел страны — точка на глобусе (широта, долгота)
+PLACES = {
+    "HK": ("Hong Kong", 22.3, 114.2), "JP": ("Tokyo", 35.7, 139.7), "SG": ("Singapore", 1.35, 103.8),
+    "KR": ("Seoul", 37.6, 127.0), "TW": ("Taipei", 25.0, 121.6), "CN": ("Shanghai", 31.2, 121.5),
+    "IN": ("Mumbai", 19.1, 72.9), "AE": ("Dubai", 25.2, 55.3), "TR": ("Istanbul", 41.0, 29.0),
+    "RU": ("Moscow", 55.8, 37.6), "KZ": ("Almaty", 43.2, 76.9), "UA": ("Kyiv", 50.5, 30.5),
+    "DE": ("Frankfurt", 50.1, 8.7), "NL": ("Amsterdam", 52.4, 4.9), "GB": ("London", 51.5, -0.1),
+    "UK": ("London", 51.5, -0.1), "FR": ("Paris", 48.9, 2.35), "FI": ("Helsinki", 60.2, 24.9),
+    "SE": ("Stockholm", 59.3, 18.1), "NO": ("Oslo", 59.9, 10.8), "PL": ("Warsaw", 52.2, 21.0),
+    "CH": ("Zurich", 47.4, 8.5), "AT": ("Vienna", 48.2, 16.4), "IT": ("Milan", 45.5, 9.2),
+    "ES": ("Madrid", 40.4, -3.7), "LV": ("Riga", 56.9, 24.1), "LT": ("Vilnius", 54.7, 25.3),
+    "EE": ("Tallinn", 59.4, 24.8), "US": ("New York", 40.7, -74.0), "CA": ("Toronto", 43.7, -79.4),
+    "BR": ("São Paulo", -23.6, -46.6), "AU": ("Sydney", -33.9, 151.2),
+}
+NAMES = {"HONGKONG": "HK", "JAPAN": "JP", "SINGAPORE": "SG", "GERMANY": "DE", "NETHERLANDS": "NL",
+         "FINLAND": "FI", "USA": "US", "RUSSIA": "RU", "TURKEY": "TR", "KOREA": "KR", "TAIWAN": "TW"}
+
+
+class MMDB:
+    """Минимальное чтение MaxMind DB (Country.mmdb из v2rayN): дерево поиска + раздел данных."""
+    MARK = b"\xab\xcd\xefMaxMind.com"
+
+    def __init__(self, path):
+        self.buf = open(path, "rb").read()
+        meta_at = self.buf.rfind(self.MARK)
+        if meta_at < 0:
+            raise ValueError("not mmdb")
+        self.meta, _ = self.decode(meta_at + len(self.MARK), 0)
+        self.nodes = self.meta["node_count"]
+        self.rec = self.meta["record_size"]
+        self.node_bytes = self.rec * 2 // 8
+        self.tree_size = self.nodes * self.node_bytes
+        self.ip_version = self.meta["ip_version"]
+
+    def record(self, node, bit):
+        b, o = self.buf, node * self.node_bytes
+        if self.rec == 24:
+            return int.from_bytes(b[o + bit * 3:o + bit * 3 + 3], "big")
+        if self.rec == 28:
+            if bit == 0:
+                return ((b[o + 3] & 0xF0) << 20) | int.from_bytes(b[o:o + 3], "big")
+            return ((b[o + 3] & 0x0F) << 24) | int.from_bytes(b[o + 4:o + 7], "big")
+        return int.from_bytes(b[o + bit * 4:o + bit * 4 + 4], "big")
+
+    def lookup(self, ip):
+        a = ipaddress.ip_address(ip)
+        bits = a.packed
+        node = 0
+        if a.version == 4 and self.ip_version == 6:
+            for _ in range(96):  # IPv4 в дереве IPv6 — после 96 нулевых бит
+                if node >= self.nodes:
+                    break
+                node = self.record(node, 0)
+        for i in range(len(bits) * 8):
+            if node >= self.nodes:
+                break
+            node = self.record(node, (bits[i // 8] >> (7 - i % 8)) & 1)
+        if node <= self.nodes:
+            return None
+        off = self.tree_size + 16 + (node - self.nodes - 16)  # раздел данных идёт после дерева и 16 нулевых байт
+        return self.decode(off, self.tree_size + 16)[0]
+
+    def decode(self, off, base):
+        b = self.buf
+        ctrl = b[off]; off += 1
+        typ = ctrl >> 5
+        if typ == 1:  # указатель
+            ss = (ctrl >> 3) & 3
+            v = ctrl & 7
+            if ss == 0:
+                ptr = (v << 8) | b[off]; off += 1
+            elif ss == 1:
+                ptr = ((v << 16) | int.from_bytes(b[off:off + 2], "big")) + 2048; off += 2
+            elif ss == 2:
+                ptr = ((v << 24) | int.from_bytes(b[off:off + 3], "big")) + 526336; off += 3
+            else:
+                ptr = int.from_bytes(b[off:off + 4], "big"); off += 4
+            return self.decode(base + ptr, base)[0], off
+        if typ == 0:
+            typ = 7 + b[off]; off += 1
+        size = ctrl & 0x1F
+        if size == 29:
+            size = 29 + b[off]; off += 1
+        elif size == 30:
+            size = 285 + int.from_bytes(b[off:off + 2], "big"); off += 2
+        elif size == 31:
+            size = 65821 + int.from_bytes(b[off:off + 3], "big"); off += 3
+        if typ == 2:
+            return b[off:off + size].decode("utf-8", "replace"), off + size
+        if typ == 3:
+            return struct.unpack(">d", b[off:off + 8])[0], off + 8
+        if typ == 4:
+            return b[off:off + size], off + size
+        if typ in (5, 6, 9, 10):
+            return int.from_bytes(b[off:off + size], "big"), off + size
+        if typ == 7:
+            d = {}
+            for _ in range(size):
+                k, off = self.decode(off, base)
+                d[k], off = self.decode(off, base)
+            return d, off
+        if typ == 8:
+            return int.from_bytes(b[off:off + size], "big", signed=True), off + size
+        if typ == 11:
+            a = []
+            for _ in range(size):
+                v, off = self.decode(off, base)
+                a.append(v)
+            return a, off
+        if typ == 14:
+            return bool(size), off
+        if typ == 15:
+            return struct.unpack(">f", b[off:off + 4])[0], off + 4
+        return None, off + size
+
+
+def server_country():
+    """Страна сервера v2rayN: адрес из xray config.json → IP → Country.mmdb. Адрес наружу не выводится."""
+    base = os.path.expanduser("~/.local/share/v2rayN")
+    try:
+        c = json.load(open(os.path.join(base, "binConfigs", "config.json")))
+        o = next(o for o in c.get("outbounds", []) if o.get("protocol") not in ("freedom", "blackhole", "dns"))
+        st = o.get("settings", {})
+        host = st.get("address") or ((st.get("vnext") or st.get("servers") or [{}])[0]).get("address", "")
+        if not host:
+            return ""
+        try:
+            ip = str(ipaddress.ip_address(host))
+        except ValueError:
+            ip = socket.getaddrinfo(host, None)[0][4][0]
+        rec = MMDB(os.path.join(base, "bin", "Country.mmdb")).lookup(ip) or {}
+        return ((rec.get("country") or rec.get("registered_country") or {}).get("iso_code") or "").upper()
+    except (OSError, ValueError, StopIteration, KeyError, IndexError, socket.gaierror, struct.error):
+        return ""
+
+
+EXIT_CACHE = os.path.expanduser("~/.cache/omarchy-wired/exit.json")
+
+
+def exit_country(key):
+    """Страна выходного IP: cloudflare.com/cdn-cgi/trace (поле loc) — запрос идёт через VPN, как весь трафик.
+    Кэш 5 минут, сбрасывается при смене профиля / выхода (key); в кэше только код страны, IP не хранится."""
+    try:
+        c = json.load(open(EXIT_CACHE))
+        if c.get("key") == key and time.time() - c.get("t", 0) < 300:
+            return c.get("loc", "")
+    except (OSError, ValueError):
+        pass
+    loc = ""
+    try:
+        req = urllib.request.Request("https://www.cloudflare.com/cdn-cgi/trace", headers={"User-Agent": "curl/8"})
+        with urllib.request.urlopen(req, timeout=4) as r:
+            for line in r.read(4096).decode("utf-8", "replace").splitlines():
+                if line.startswith("loc="):
+                    loc = line[4:].strip().upper()
+    except (OSError, ValueError):
+        return ""
+    if loc:
+        try:
+            os.makedirs(os.path.dirname(EXIT_CACHE), exist_ok=True)
+            with open(EXIT_CACHE, "w") as f:
+                json.dump({"key": key, "t": time.time(), "loc": loc}, f)
+        except OSError:
+            pass
+    return loc
+
+
+def tailscale():
+    try:
+        r = subprocess.run(["tailscale", "status", "--json"], capture_output=True, text=True, timeout=4)
+        s = json.loads(r.stdout or "{}")
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return {"present": False, "up": False}
+    up = s.get("BackendState") == "Running"
+    exit_node = next((p for p in (s.get("Peer") or {}).values() if p.get("ExitNode")), None)
+    out = {"present": True, "up": up, "exit": bool(exit_node)}
+    if exit_node:
+        loc = exit_node.get("Location") or {}
+        out.update(name=exit_node.get("HostName", ""), city=loc.get("City", ""), country=loc.get("CountryCode", ""),
+                   lat=loc.get("Latitude"), lon=loc.get("Longitude"))
+    return out
+
+
+def v2rayn():
+    tun = any("tun" in n for n in os.listdir("/sys/class/net") if n != "tailscale0")
+    out = {"present": False, "up": tun}
+    base = os.path.expanduser("~/.local/share/v2rayN/guiConfigs")
+    try:
+        idx = json.load(open(os.path.join(base, "guiNConfig.json"))).get("IndexId")
+        db = sqlite3.connect(f"file:{os.path.join(base, 'guiNDB.db')}?mode=ro", uri=True, timeout=1)
+        row = db.execute("select Remarks from ProfileItem where IndexId=?", (idx,)).fetchone()
+        db.close()
+    except (OSError, ValueError, sqlite3.Error):
+        return out
+    out["present"] = True
+    remark = (row[0] if row else "") or ""
+    out["name"] = remark
+    # страна — по IP сервера (Country.mmdb), иначе по префиксу имени профиля
+    code = exit_country("v2rayn:" + remark) if tun else ""
+    out["source"] = "exit" if code else ""
+    if tun and not code:
+        code = server_country()
+        out["source"] = "geoip" if code else "name"
+    m = re.match(r"\s*([A-Za-z]{2})(?:[\s_\-|.]|$)", remark)
+    if not code:
+        code = m.group(1).upper() if m else ""
+    if code and code not in PLACES and not m:
+        word = re.sub(r"[^A-Z]", "", remark.upper())
+        code = next((c for n, c in NAMES.items() if word.startswith(n)), "")
+    if code:
+        out["country"] = code
+    return out
+
+
+def main():
+    if sys.argv[1:] == ["tailscale"]:
+        ts = tailscale()
+        subprocess.run(["tailscale", "down" if ts.get("up") else "up"], timeout=15)
+        return
+    ts, vr = tailscale(), v2rayn()
+    res = {"active": "", "label": "", "country": "", "place": "", "lat": None, "lon": None, "tailscale": ts, "v2rayn": vr}
+    if vr["up"]:
+        code = vr.get("country", "")
+        place = PLACES.get(code)
+        res.update(active="v2rayn", label=vr.get("name") or "v2rayN", country=code)
+        if place:
+            res.update(place=place[0], lat=place[1], lon=place[2])
+    elif ts.get("exit"):
+        code = exit_country("tailscale:" + ts.get("name", "")) or ts.get("country", "")
+        res.update(active="tailscale", label=ts.get("city") or ts.get("name", ""), country=code,
+                   place=ts.get("city", ""), lat=ts.get("lat"), lon=ts.get("lon"))
+    print(json.dumps(res, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

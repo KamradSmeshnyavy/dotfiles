@@ -1,0 +1,120 @@
+#!/usr/bin/python3 -I
+"""Год на GitHub для дашборда райса Wired: календарь вкладов и строки за две недели.
+
+Всё через `gh` (токен скрипт не читает): GraphQL contributionsCollection — календарь за год, число вкладов и коммитов;
+затем по шести репозиториям, куда больше всего коммитил за год, — коммиты автора за 14 дней на ветке по умолчанию
+с additions / deletions, сложенные по дням. Имена репозиториев в кэш не пишутся.
+
+Кэш ~/.cache/omarchy-wired/github.json (mode 600, запись атомарно); старше 15 минут — пересчёт.
+  omarchy-wired-github           кэш, при надобности обновить
+  omarchy-wired-github --force   обновить сейчас
+"""
+import datetime as dt
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+CACHE = os.path.expanduser("~/.cache/omarchy-wired/github.json")
+MAX_AGE = 15 * 60
+
+YEAR_Q = """
+query {
+  viewer {
+    login
+    contributionsCollection {
+      totalCommitContributions
+      contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
+      commitContributionsByRepository(maxRepositories: 6) {
+        repository { name owner { login } defaultBranchRef { name } }
+        contributions { totalCount }
+      }
+    }
+  }
+}"""
+
+HISTORY_Q = """
+query($owner: String!, $name: String!, $since: GitTimestamp!, $author: ID!) {
+  repository(owner: $owner, name: $name) {
+    defaultBranchRef { target { ... on Commit {
+      history(first: 100, since: $since, author: { id: $author }) {
+        nodes { committedDate additions deletions }
+      }
+    } } }
+  }
+}"""
+
+
+def gh(query, **vars_):
+    cmd = ["gh", "api", "graphql", "-f", f"query={query}"]
+    for k, v in vars_.items():
+        cmd += ["-f", f"{k}={v}"]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+    if r.returncode:
+        raise RuntimeError(r.stderr.strip()[:200])
+    return json.loads(r.stdout)["data"]
+
+
+def build():
+    data = gh(YEAR_Q)["viewer"]
+    cc = data["contributionsCollection"]
+    weeks = [[d["contributionCount"] for d in w["contributionDays"]] for w in cc["contributionCalendar"]["weeks"]]
+    author = gh("query { viewer { id } }")["viewer"]["id"]
+    today = dt.date.today()
+    days = [(today - dt.timedelta(days=13 - i)) for i in range(14)]
+    add = {d.isoformat(): 0 for d in days}
+    rem = dict(add)
+    commits = 0
+    since = dt.datetime.combine(days[0], dt.time()).astimezone().isoformat()
+    for item in cc["commitContributionsByRepository"]:
+        repo = item["repository"]
+        if not repo.get("defaultBranchRef"):
+            continue
+        try:
+            r = gh(HISTORY_Q, owner=repo["owner"]["login"], name=repo["name"], since=since, author=author)
+        except RuntimeError:
+            continue
+        target = ((r.get("repository") or {}).get("defaultBranchRef") or {}).get("target") or {}
+        for c in (target.get("history") or {}).get("nodes", []):
+            day = dt.datetime.fromisoformat(c["committedDate"].replace("Z", "+00:00")).astimezone().date().isoformat()
+            if day in add:
+                add[day] += c["additions"]
+                rem[day] += c["deletions"]
+                commits += 1
+    return {
+        "updated": int(dt.datetime.now().timestamp()),
+        "login": data["login"],
+        "total": cc["contributionCalendar"]["totalContributions"],
+        "commitsYear": cc["totalCommitContributions"],
+        "weeks": weeks,
+        "days": [{"day": d.day, "add": add[d.isoformat()], "del": rem[d.isoformat()]} for d in days],
+        "added": sum(add.values()), "deleted": sum(rem.values()), "commits14": commits,
+    }
+
+
+def main():
+    force = "--force" in sys.argv
+    try:
+        age = dt.datetime.now().timestamp() - os.stat(CACHE).st_mtime
+    except OSError:
+        age = None
+    if force or age is None or age > MAX_AGE:
+        try:
+            res = build()
+        except (OSError, RuntimeError, ValueError, KeyError) as e:
+            if age is None:
+                print(json.dumps({"error": str(e)[:200]}))
+                return
+        else:
+            os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+            fd, tmp = tempfile.mkstemp(dir=os.path.dirname(CACHE))
+            with os.fdopen(fd, "w") as f:
+                json.dump(res, f)
+            os.chmod(tmp, 0o600)
+            os.replace(tmp, CACHE)
+    sys.stdout.write(open(CACHE).read() + "\n")
+
+
+if __name__ == "__main__":
+    main()

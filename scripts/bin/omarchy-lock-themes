@@ -115,11 +115,26 @@ sddm_source() { # $1 = тема → "каталог<TAB>имя"
   fi
 }
 
+# Своя тема с исполняемым prepare (wired): копия во временный каталог, prepare дописывает в неё то, что зависит от
+# текущей темы Omarchy (цвета палитры в theme.conf) — greeter SDDM домашний каталог не видит.
+sddm_prepared() { # $1 = каталог темы → каталог для копирования
+  local src=$1 tmp
+  if [[ -x $src/prepare ]]; then
+    tmp=$(mktemp -d "${TMPDIR:-/tmp}/omarchy-sddm.XXXXXX")
+    cp -rL "$src/." "$tmp/"
+    "$src/prepare" "$tmp" >&2
+    printf '%s\n' "$tmp"
+  else
+    printf '%s\n' "$src"
+  fi
+}
+
 sddm_install() {
   local t=${1:-}
   [[ -n $t ]] || die "какую тему? omarchy-lock-themes list"
   local src name
   IFS=$'\t' read -r src name < <(sddm_source "$t")
+  src=$(sddm_prepared "$src")
   echo "Ставлю тему входа $name (нужен sudo)…"
   sudo install -d -m 755 "$SDDM_DIR/$name"
   sudo cp -rL --no-preserve=ownership "$src/." "$SDDM_DIR/$name/"
@@ -140,6 +155,7 @@ sddm)
 sddm-test)
   [[ -n ${2:-} ]] || die "какую тему?"
   IFS=$'\t' read -r src _ < <(sddm_source "$2")
+  src=$(sddm_prepared "$src")
   echo "Тестовый режим: только посмотреть. Вход здесь не работает (нет демона SDDM — «QLocalSocket: device not open»"
   echo "после Enter — это он). Закрыть — Escape или закрыть окно; проверить вход — поставить тему и выйти из сеанса."
   exec sddm-greeter-qt6 --test-mode --theme "$src" 2> >(grep -v -e QLocalSocket -e "event dispatcher" -e "^Reading from" >&2) ;;

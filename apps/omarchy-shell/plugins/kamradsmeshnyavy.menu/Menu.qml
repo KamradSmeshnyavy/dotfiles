@@ -1747,6 +1747,12 @@ Item {
           return
         }
 
+        // скин со своими клавишами (wired — vim-режимы insert / normal / visual): keys(event) → true — клавиша его
+        if (root.skinActive && skinLoader.item && typeof skinLoader.item.keys === "function" && skinLoader.item.keys(event)) {
+          event.accepted = true
+          return
+        }
+
         if (event.key === Qt.Key_Delete) {
           root.requestDeleteSelected()
           event.accepted = true

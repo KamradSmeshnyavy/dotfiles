@@ -298,6 +298,15 @@
     ~/.local/bin/omarchy-zen:
       path: scripts/bin/omarchy-zen
       if: "[ `uname` = Linux ]"
+    ~/.local/bin/omarchy-wired-vpn:
+      path: scripts/bin/omarchy-wired-vpn
+      if: "[ `uname` = Linux ]"
+    ~/.local/bin/omarchy-wired-github:
+      path: scripts/bin/omarchy-wired-github
+      if: "[ `uname` = Linux ]"
+    ~/.local/bin/omarchy-wired-nvim:
+      path: scripts/bin/omarchy-wired-nvim
+      if: "[ `uname` = Linux ]"
     ~/.local/bin/omasnap:
       path: scripts/bin/omasnap
       if: "[ `uname` = Linux ]"
