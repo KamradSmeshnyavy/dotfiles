@@ -13,7 +13,7 @@
 
 | | |
 | --- | --- |
-| Темы | `wired-rose-pine` (основная), `-catppuccin-mocha`, `-dracula`, `-everforest`, `-nord`, `-tokyo-night`, `-tokyo-dracula` |
+| Темы | `wired-rose-pine` (основная), `-catppuccin-mocha`, `-dracula`, `-everforest`, `-nord`, `-tokyo-night`, `-tokyo-dracula`, `-mono` (серая, своя) |
 | Роли | `base love pine gold foam iris rose text muted surface overlay highlight_med highlight_high iris_bright subtle text_bright` — у каждой темы в `wired.json`, их читают все части оболочки |
 | Терминал | терминальные порты самих палитр, CaskaydiaCove, курсор-блок без мигания |
 | Neovim | официальная схема палитры **или** моя сгенерированная `wired-<палитра>` (роли синтаксиса разложены как в официальной); какая грузится — `omarchy-wired-nvim gen\|official` |

@@ -13,7 +13,7 @@ build time (below). One entry in Customizer → Rices; the palettes are its prof
 
 | | |
 | --- | --- |
-| Themes | `wired-rose-pine` (main), `-catppuccin-mocha`, `-dracula`, `-everforest`, `-nord`, `-tokyo-night`, `-tokyo-dracula` |
+| Themes | `wired-rose-pine` (main), `-catppuccin-mocha`, `-dracula`, `-everforest`, `-nord`, `-tokyo-night`, `-tokyo-dracula`, `-mono` (greyscale, own) |
 | Roles | `base love pine gold foam iris rose text muted surface overlay highlight_med highlight_high iris_bright subtle text_bright` — every theme ships them in `wired.json`, every shell part reads it |
 | Terminal | the palettes' own terminal ports, CaskaydiaCove, a steady block cursor |
 | Neovim | the palette's official scheme **or** my generated `wired-<palette>` (syntax roles laid out like the official one); `omarchy-wired-nvim gen\|official` picks which loads |
