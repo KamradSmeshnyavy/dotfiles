@@ -29,3 +29,24 @@ Mozilla и оно само обновляется.
 - Сайтам, на которых переводишь видео, нужно разрешить автовоспроизведение аудио и видео («Настройки → Приватность и
   защита → Разрешения → Автовоспроизведение»), иначе расширение выдаёт ошибки.
 - Видео длиннее 4 часов не переводятся (ограничение API). Ссылки на видео уходят в Яндекс.
+
+## Перевод страниц (Read Frog + Gemini)
+
+Встроенный переводчик Firefox заблокирован (`browser.ai.control.default = "blocked"` в `user.js`), да и с
+технической и шахматной литературой он справляется плохо. Страницы целиком переводит LLM:
+
+- **[Read Frog](https://github.com/mengxi-ream/read-frog)** (GPL-3.0), ставится вручную с
+  [AMO](https://addons.mozilla.org/ru/firefox/addon/read-frog-open-ai-translator/).
+- **Провайдер — Google Gemini**, бесплатный ключ API из [Google AI Studio](https://aistudio.google.com/apikey)
+  (Get API key). Подписки ChatGPT Plus / Claude Pro / Gemini доступа к API не дают. Ключ вводится только в
+  расширении — в репозиторий не коммитить.
+- **Промпты:** `apps/browser/configs/read-frog/prompts.json` — `Chess` (буквы фигур K/Q/R/B/N → Кр/Ф/Л/С/К, ходы и
+  знаки оценки не трогаются, единый глоссарий), `Tech` (код, команды, имена API не переводятся), `Precise`
+  (книги и статьи). Импорт: Options → Web Pages → Customize page prompts → Manage prompts → Import; промпт
+  переключается во всплывающем окне расширения.
+- Options → Web Pages → Translation mode: `Bilingual` (оригинал + перевод под каждым абзацем).
+- Клавиши: Alt+E — перевести страницу (ещё раз — вернуть), Alt+T — выделенное, зажатый Ctrl — абзац под курсором.
+
+**Трудные абзацы** — в чатбот боковой панели, он работает по подписке: выделить текст → ПКМ → меню чатбота,
+или Ctrl+Alt+X. Провайдер — ChatGPT (`browser.ml.chat.provider` в `user.js`): лимиты Claude Pro общие с
+Claude Code. Включён только `browser.ai.control.sidebarChatbot`, локальные модели по-прежнему выключены.

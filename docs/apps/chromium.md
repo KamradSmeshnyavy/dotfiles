@@ -33,3 +33,24 @@ It uses the Yandex translation API and supports YouTube, VK, Twitch, Rutube, Cou
 - Allow audio and video autoplay for the sites you translate on (Settings → Privacy & Security → Permissions →
   Autoplay), otherwise the extension errors out.
 - Videos longer than 4 hours are not translated (API limit). Video URLs are sent to Yandex.
+
+## Page translation (Read Frog + Gemini)
+
+Firefox's built-in translator is blocked (`browser.ai.control.default = "blocked"` in `user.js`) and is weak on
+technical and chess texts anyway. Whole pages are translated by an LLM instead:
+
+- **[Read Frog](https://github.com/mengxi-ream/read-frog)** (GPL-3.0), installed by hand from
+  [AMO](https://addons.mozilla.org/firefox/addon/read-frog-open-ai-translator/).
+- **Provider: Google Gemini** with a free API key from [Google AI Studio](https://aistudio.google.com/apikey)
+  (Get API key). ChatGPT Plus / Claude Pro / Gemini subscriptions do not include API access. The key is entered
+  in the extension only — never commit it.
+- **Prompts:** `apps/browser/configs/read-frog/prompts.json` — `Chess` (piece letters K/Q/R/B/N → Кр/Ф/Л/С/К,
+  moves and annotation symbols untouched, a fixed glossary), `Tech` (code, commands and API names untouched),
+  `Precise` (books and papers). Import: Options → Web Pages → Customize page prompts → Manage prompts → Import;
+  switch prompts in the popup.
+- Options → Web Pages → Translation mode: `Bilingual` (original + translation under each paragraph).
+- Shortcuts: Alt+E — translate the page (again — back), Alt+T — selection, hold Ctrl — paragraph under the cursor.
+
+**Hard paragraphs** go to the sidebar chatbot, which runs on the subscription: select text → right click →
+the chatbot menu, or Ctrl+Alt+X. The provider is ChatGPT (`browser.ml.chat.provider` in `user.js`): Claude Pro
+limits are shared with Claude Code. Only `browser.ai.control.sidebarChatbot` is enabled; local models stay off.

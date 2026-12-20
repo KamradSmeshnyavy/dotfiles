@@ -67,8 +67,13 @@ user_pref("media.autoplay.default", 5);
 // --- Локальные ML/AI-функции (инференс на CPU/GPU)
 user_pref("browser.ai.control.default", "blocked");
 user_pref("browser.ml.enable", false);
-user_pref("browser.ml.chat.enabled", false);
-user_pref("browser.ml.chat.menu", false);
+// Исключение — чатбот в боковой панели: это просто сайт по подписке (локальной модели нет),
+// нужен для перевода трудных абзацев. ChatGPT, а не Claude: лимиты Claude Pro общие с Claude Code.
+// Перевод целых страниц — расширение Read Frog + ключ Gemini (docs/apps/chromium.md).
+user_pref("browser.ai.control.sidebarChatbot", "enabled");
+user_pref("browser.ml.chat.enabled", true);
+user_pref("browser.ml.chat.menu", true);
+user_pref("browser.ml.chat.provider", "https://chatgpt.com");
 user_pref("browser.tabs.groups.smart.enabled", false);
 user_pref("browser.ml.linkPreview.enabled", false);
 
