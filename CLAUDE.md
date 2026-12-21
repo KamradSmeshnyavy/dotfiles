@@ -107,6 +107,8 @@ omarchy-desktop-widgets (виджеты, дашборд, меню выключе
 `HhGrid.qml` одинаковые в тех же плагинах (image-picker — только Pal); цвета — из `handheld.json` темы.
 И райс Fantasy (`rices/fantasy`, id `fantasy`, 12 палитр Lospec + свои 16 цветов `omarchy-fantasy-colors`): `FxPal.qml`, `FxWin.qml`
 одинаковые в тех же плагинах (image-picker — только Pal); цвета — из `fantasy.json` темы.
+Райс HEX (`rices/hex`, id `hex`, свой, 13 профилей + своя палитра `omarchy-hex-colors`): роли и вид профиля — в `hex.json` темы,
+обои рисует `hexart.py` при сборке (в git их нет); QML-префикс частей — `Hx`.
 Клоны стоковых виджетов бара в стиле DOT-MATRIX — `kamradsmeshnyavy.{tray,network,bluetooth,audio,monitor,agents}` —
 тоже сабмодули, репо `omarchy-dotmatrix-<имя>` (правки помечены `// dotmatrix:`, у каждого своя копия `dotmatrix/Palette.qml`). Лаунчер `kamradsmeshnyavy.menu` остаётся в dotfiles (в нём порты без
 лицензии); публичная копия без портов — `just publish-launcher` в клон `~/src/omarchy-launcher-skins`.
