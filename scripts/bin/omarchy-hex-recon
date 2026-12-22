@@ -7,6 +7,9 @@
   --full                         внешние адреса целиком; без ключа — «142.250.x.x» (обои попадают в записи экрана)
 
   omarchy-hex-recon xray [--watch 1]   рентген окон: что внутри у каждого видимого окна (см. xray ниже)
+  omarchy-hex-recon board [--watch 2]  дашборд: {net — снимок сети, sys — процессор, память, диск, программы (см. system ниже)}
+  omarchy-hex-recon log                журнал безопасности построчно, не завершается: sudo, вход, UFW, ошибки (см. log ниже)
+  omarchy-hex-recon kill PID START     завершить процесс (TERM); START — его «start» из board: чужой с тем же PID не пострадает
 
   self   {name, ip, dev, rx, tx}         этот компьютер; скорости — байт/с
   gw     {ip}                            шлюз, null — сети нет
@@ -16,6 +19,7 @@
   remote [{id, name, port, n, rx, tx}]   внешние адреса соединений: сколько их и скорость
   procs  [{id, name, n, rx, tx, to}]     программы и адреса (id из remote), с которыми они говорят
 """
+import ctypes
 import glob
 import ipaddress
 import json
@@ -420,6 +424,144 @@ def xray(old):
             {"at": now, "ticks": {p: v["ticks"] for p, v in ps.items()}, "joule": joule, "busy": ticks, "cycles": cycles})
 
 
+# ── дашборд ──
+
+def meminfo():
+    v = {k: int(x.split()[0]) * 1024 for k, x in (l.split(":") for l in read("/proc/meminfo").splitlines() if ":" in l)}
+    return v
+
+
+def temperature():
+    """Процессор, °C; датчика нет — null."""
+    for name in ("coretemp", "k10temp", "zenpower"):
+        for d in glob.glob("/sys/class/hwmon/hwmon*"):
+            if read(d + "/name") == name and read(d + "/temp1_input").isdigit():
+                return int(read(d + "/temp1_input")) // 1000
+    return None
+
+
+def cores():
+    """[(занято, всего) тактов] по ядрам."""
+    res = []
+    for line in read("/proc/stat").splitlines():
+        if re.match(r"cpu\d", line):
+            v = [int(x) for x in line.split()[1:9]]
+            res.append((sum(v) - v[3] - v[4], sum(v)))
+    return res
+
+
+def system(old, top=16):
+    """{cores: [%], mem: [занято, всего], swap, disk: [занято, всего], temp, load, up, kernel, tasks,
+    procs: [{pid, start, name, cpu, mem, mine}]} — самые занятые и самые большие; cpu — доля одного ядра в %."""
+    ps, page = {}, os.sysconf("SC_PAGE_SIZE")
+    for d in os.listdir("/proc"):
+        if d.isdigit() and int(d) != os.getpid():
+            try:
+                ps[int(d)] = stat(d)
+            except (OSError, ValueError, IndexError):
+                pass
+    now, cur, dt = time.monotonic(), cores(), 0
+    if old:
+        dt = now - old["at"]
+    hz = os.sysconf("SC_CLK_TCK")
+    for pid, p in ps.items():
+        was = old["ps"].get(pid) if old else None
+        same = was and was["start"] == p["start"]
+        p["cpu"] = max(0, p["ticks"] - was["ticks"]) / hz / dt * 100 if same and dt > 0 else 0
+        try:
+            p["mem"] = int(read(f"/proc/{pid}/statm").split()[1]) * page
+        except IndexError:
+            p["mem"] = 0
+    big = set(sorted(ps, key=lambda i: -ps[i]["cpu"])[:top]) | set(sorted(ps, key=lambda i: -ps[i]["mem"])[:top])
+    procs = []
+    for i in big:
+        try:
+            mine = os.stat(f"/proc/{i}").st_uid == os.getuid()
+        except OSError:
+            continue
+        procs.append({"pid": i, "start": ps[i]["start"], "name": read(f"/proc/{i}/comm")[:18], "cpu": round(ps[i]["cpu"], 1),
+                      "mem": ps[i]["mem"], "mine": mine})
+    use = [round(100 * (a[0] - b[0]) / max(1, a[1] - b[1])) for a, b in zip(cur, old["cores"])] if old else [0] * len(cur)
+    m, fs = meminfo(), os.statvfs("/")
+    return ({"cores": use, "mem": [m["MemTotal"] - m["MemAvailable"], m["MemTotal"]], "swap": m["SwapTotal"] - m["SwapFree"],
+             "disk": [(fs.f_blocks - fs.f_bfree) * fs.f_frsize, fs.f_blocks * fs.f_frsize], "temp": temperature(),
+             "load": read("/proc/loadavg").split()[:3], "up": int(float(read("/proc/uptime").split()[0])),
+             "kernel": os.uname().release, "tasks": len(ps), "procs": procs},
+            {"at": now, "ps": ps, "cores": cur})
+
+
+def veil(text):
+    """Строка журнала для показа: внешние адреса и MAC скрыты (кроме --full)."""
+    if FULL:
+        return text
+
+    def ip4(m):
+        try:
+            return label(m[0]) if ipaddress.ip_address(m[0]).is_global else m[0]
+        except ValueError:
+            return m[0]
+    text = re.sub(r"\b(?:[0-9a-fA-F]{2}:){5,}[0-9a-fA-F]{2}\b", "xx:xx", text)
+    text = re.sub(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", ip4, text)
+    return re.sub(r"\b[23][0-9a-f]{3}:(?:[0-9a-f]{0,4}:){2,}[0-9a-f]{0,4}", lambda m: label(m[0]), text)
+
+
+def entry(who, text, prio):
+    """Запись журнала → (знак, кто, что) или None: «!» — отказ или блокировка, «+» — вход и права, «-» — ошибка."""
+    if "[UFW " in text:
+        f = dict(x.split("=", 1) for x in text.split() if "=" in x)
+        way = "out" if f.get("OUT") and not f.get("IN") else "in"
+        far = f.get("DST" if way == "out" else "SRC", "?")
+        try:
+            far = ipaddress.ip_address(far).compressed
+        except ValueError:
+            pass
+        proto = {"2": "igmp", "58": "icmp6"}.get(f.get("PROTO"), f.get("PROTO", "").lower())
+        what = "blocked" if "BLOCK" in text else "allowed" if "ALLOW" in text else "seen"
+        return ("!" if what == "blocked" else "*", "ufw", " ".join(x for x in (what, proto, f.get("DPT"), "to" if way == "out" else "from", veil(far)) if x))
+    if who == "sudo":
+        m = re.search(r"COMMAND=(\S+)(?: (\S+))?", text)
+        if m:   # аргументы не показываем: в них бывают пароли и ключи
+            wrong = "incorrect password" in text or "NOT" in text
+            return ("!" if wrong else "+", "sudo", ("wrong password: " if wrong else "") + os.path.basename(m[1]))
+        return ("!", "sudo", "authentication failure") if "authentication failure" in text else None
+    if who.startswith("sshd"):
+        if re.match(r"Accepted|Failed|Invalid|Disconnected from auth", text):
+            return ("+" if text.startswith("Accepted") else "!", "sshd", veil(re.sub(r" port \d+.*| ssh2.*", "", text)))
+        return None
+    return ("-", who, veil(" ".join(text.split()))[:160]) if prio <= 3 else None
+
+
+def log():
+    """Последние записи и дальше по мере появления: {t: «23:41», k: знак, who, m}."""
+    def die():
+        ctypes.CDLL(None).prctl(1, signal.SIGTERM)   # journalctl закрывается вместе с этим скриптом
+    p = subprocess.Popen(["journalctl", "-b", "-f", "-n", "1500", "-o", "json", "--output-fields=MESSAGE,PRIORITY,SYSLOG_IDENTIFIER",
+                          "_COMM=sudo", "+", "SYSLOG_IDENTIFIER=sshd", "+", "SYSLOG_IDENTIFIER=sshd-session",
+                          "+", "SYSLOG_IDENTIFIER=kernel", "PRIORITY=4", "+", *(f"PRIORITY={i}" for i in range(4))],
+                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors="replace", preexec_fn=die)
+    for line in p.stdout:
+        try:
+            e = json.loads(line)
+            r = entry(str(e.get("SYSLOG_IDENTIFIER") or "?"), e["MESSAGE"], int(e.get("PRIORITY", 6))) if isinstance(e.get("MESSAGE"), str) else None
+        except (ValueError, KeyError):
+            continue
+        if r:
+            t = time.strftime("%H:%M", time.localtime(int(e["__REALTIME_TIMESTAMP"]) / 1e6))
+            print(json.dumps({"t": t, "k": r[0], "who": r[1][:14], "m": r[2]}, ensure_ascii=False), flush=True)
+
+
+def kill(pid, start):
+    try:
+        if stat(pid)["start"] != int(start):
+            return "already gone"
+        os.kill(int(pid), signal.SIGTERM)
+        return "ok"
+    except PermissionError:
+        return "not yours"
+    except (OSError, ValueError):
+        return "already gone"
+
+
 def main():
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     every = float(sys.argv[sys.argv.index("--watch") + 1]) if "--watch" in sys.argv else 0
@@ -432,7 +574,19 @@ def main():
             if not every:
                 return
             time.sleep(0.3 if first else every)  # загрузка процессора нужна сразу
-    r = Rates()
+    if "log" in sys.argv:
+        return log()
+    if "kill" in sys.argv:
+        i = sys.argv.index("kill")
+        return print(kill(*sys.argv[i + 1:i + 3]))
+    r, old = Rates(), None
+    while "board" in sys.argv:
+        first = old is None
+        info, old = system(old)
+        print(json.dumps({"net": snapshot(r), "sys": info}, ensure_ascii=False, separators=(",", ":")), flush=True)
+        if not every:
+            return
+        time.sleep(0.5 if first else max(1, every))
     while True:
         print(json.dumps(snapshot(r), ensure_ascii=False, separators=(",", ":")), flush=True)
         if not every:
