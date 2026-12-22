@@ -1,0 +1,10 @@
+[SddmGreeterTheme]
+Name=hex
+Description=HEX rice login: digit rain, a decoded clock and a getty prompt
+Type=sddm-theme
+Version=0.1
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=hex
+Theme-API=2.0
+QtVersion=6

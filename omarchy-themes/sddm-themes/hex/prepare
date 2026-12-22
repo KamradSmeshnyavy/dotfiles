@@ -1,0 +1,38 @@
+#!/usr/bin/python3 -I
+"""Тема входа HEX: дописать в копию темы ($1) theme.conf — роли, свечение и кегль текущего профиля (hex.json; тема не
+HEX — BlackArch) — и файлы его шрифта: greeter SDDM не видит ни домашний каталог, ни шрифты в нём.
+Зовёт omarchy-lock-themes sddm / sddm-test."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+out, home = sys.argv[1], os.path.expanduser("~")
+DEFAULT = {"title": "BlackArch", "look": {}, "roles": dict(zip(
+    "bg panel line dim fg bright accent accent2 alert warn ok".split(),
+    "#000000 #0a0c0f #1d2229 #6e757e #e6e1cf #ffffff #36a3d9 #b8cc52 #f07178 #e6b673 #b8cc52".split()))}
+try:
+    t = json.load(open(f"{home}/.local/state/omarchy/current/theme/hex.json"))
+except (OSError, ValueError):
+    t = DEFAULT
+
+
+def file_of(family, bold):
+    r = subprocess.run(["fc-match", "-f", "%{family}|%{file}", family + (":bold" if bold else "")], capture_output=True, text=True).stdout
+    fam, _, path = r.partition("|")
+    return path if family in fam.split(",") else ""
+
+
+look = t.get("look") or {}
+family = next((f for f in (look.get("font"), "DotMatrix Term", "Terminess Nerd Font Mono") if f and file_of(f, False)), "")
+lines = ["[General]"] + [f"{k}={t['roles'].get(k, v)}" for k, v in DEFAULT["roles"].items()]
+lines += [f"glow={look.get('glow', 0)}", f"fontSize={ {'VT323 HEX': 17, 'Departure Mono': 11}.get(family, 14)}"]
+for name, bold in (("font", False), ("fontBold", True)):
+    src = file_of(family, bold) if family else ""
+    if src:
+        dst = name + os.path.splitext(src)[1]
+        shutil.copy(src, os.path.join(out, dst))
+        lines.append(f"{name}={dst}")
+open(os.path.join(out, "theme.conf"), "w").write("\n".join(lines) + "\n")
+print(f"hex: профиль {t.get('title', '?')}, шрифт {family or 'monospace'} → theme.conf")
