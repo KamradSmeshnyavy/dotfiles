@@ -15,6 +15,8 @@ for _, ns in ipairs({ "omarchy-dashboard", "omarchy-power", "omarchy-notificatio
 	"omarchy-widgets", "omarchy-widgets-float", "omarchy-deck", "omarchy-home", "omarchy-menu" }) do
 	hl.layer_rule({ match = { namespace = ns }, blur = true, ignore_alpha = 0.2 })
 end
+-- «Расшифровка» окон HEX (HxBreach.qml) сама рисует появление
+hl.layer_rule({ match = { namespace = "omarchy-hex-decode" }, no_anim = true, animation = "none" })
 -- Блюр под оверлеем Customizer задаёт сам плагин (hypr/customizer.lua).
 
 -- Быстрый браузер-панель (WaveTerm style)

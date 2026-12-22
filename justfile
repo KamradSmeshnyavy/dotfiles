@@ -116,6 +116,11 @@ shaders-wallpaper:
       /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -O -o $s.frag.qsb $s.frag
     done
 
+# Собрать шейдер «расшифровки» окон HEX (kamradsmeshnyavy.widgets)
+[linux]
+shaders-widgets:
+    cd {{justfile_directory()}}/apps/omarchy-shell/plugins/kamradsmeshnyavy.widgets/shaders && /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -O -o hxdecode.frag.qsb hxdecode.frag
+
 # Переход outline: venv с BiRefNet для вырезки персонажей (NPU/GPU Intel — intel-npu-driver, intel-compute-runtime)
 [linux]
 wallpaper-fx-outline-install:
