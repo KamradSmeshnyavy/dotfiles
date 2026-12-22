@@ -54,9 +54,15 @@ Every part checks `look.variant === "minimal"` in `hex.json` (`calm` in the code
 | Bar | layout and skin `hex-tmux` (bar) | session tag, workspace numbers, VPN, sound, battery, clock; the icon bars `hex-calm`, `hex-calm-center` (`HxCalm.qml`) stay in the Customizer |
 | Dashboard | `DashHex.qml` | a window with clock, traffic and top, no hexdump; `1`, `3`, `5` open hosts, sockets and auth |
 | Super+M | `menus/MenuHx.qml` | no header, banner, paths or table head; one line of log |
+| Player | `players/PlayerHx.qml` | no header and no list of played tracks, the spectrum sits beside the cover |
 | Super+Alt+I | `sheet/SheetHx.qml` | one frame, no instructions or buttons, groups on the first page; `Tab` moves along the rows |
 
 The other parts still have the full HEX look with the new font.
+Windows of the profile are square. The launcher stays as in HEX.
+
+Super+M in every HEX profile: `tray` opens the menus of the programs in place (`→` in, `←` back, or `menu <program>`), `alerts` keeps the log
+(Enter reads a message, `→` goes to its window), `vpn` opens the v2rayN menu and copies the local address, `display` has the keyboard backlight,
+screenshot and text capture. `?` is the help for the open module, `man <word>` explains a module, an option or a command.
 
 ## Files
 
