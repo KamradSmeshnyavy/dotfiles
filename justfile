@@ -116,6 +116,11 @@ shaders-wallpaper:
       /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -O -o $s.frag.qsb $s.frag
     done
 
+# Собрать шейдер растрового превью HEX (kamradsmeshnyavy.image-picker)
+[linux]
+shaders-picker:
+    cd {{justfile_directory()}}/apps/omarchy-shell/plugins/kamradsmeshnyavy.image-picker/shaders && /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -O -o hxdither.frag.qsb hxdither.frag
+
 # Собрать шейдер «расшифровки» окон HEX (kamradsmeshnyavy.widgets)
 [linux]
 shaders-widgets:
