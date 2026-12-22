@@ -41,6 +41,7 @@ toggles. Package updates improve the defaults without rewriting these files.
 | `` Super + ` `` | workspace overview |
 | `Super + Alt + D` | dashboard |
 | `Super + Alt + X` (hold) | X-ray: PID, CPU, memory and connections over every window |
+| `Super + Shift + ;` | command line of the desktop: `:ws 3`, `:vol 40`, `:run obs`, Tab completes |
 | `Super + Alt + Space` | app grid by rice (`omarchy-apps`): surface — the «Programs» launcher, Cozytile — its launcher with the app list, others — the stock dock grid |
 | `Super + Esc` | power menu from the right edge |
 | `Super + Alt + C` / `+ Shift` | screen shader on/off / next (CRT, TFT) |

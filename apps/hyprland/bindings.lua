@@ -180,6 +180,8 @@ o.rebind("SUPER + M", "Settings", "omarchy-shell widgets toggleSettings")
 -- Super+Space: у райса AngelOS — его «Пуск» (в нём есть пункт «Omarchy»), у остальных — меню Omarchy, как в стоке
 o.rebind("SUPER + SPACE", "Omarchy menu / AngelOS Start", "omarchy-angelos space")
 
+-- Командная строка стола, как «:» в vim (kamradsmeshnyavy.widgets, HxCmd.qml)
+o.bind("SUPER + SHIFT + semicolon", "Command line", "omarchy-shell widgets cmd")
 -- Рентген окон (kamradsmeshnyavy.widgets, HxXray.qml): пока клавиша зажата, поверх окон — PID, процессор, память,
 -- соединения. Номер нажатия нужен на случай, когда «отпустили» дойдёт до оболочки раньше, чем «нажали».
 local xray_press, xray_id = 0, ""
