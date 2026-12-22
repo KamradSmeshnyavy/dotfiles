@@ -74,6 +74,8 @@ Item {
     "mono": "MonoView.qml",
     // Райс Wired (по мотивам erdajt/hyprdots, своё): карточка «wired :: open a channel», vim-режимы insert / normal / visual.
     "wired": "WiredView.qml",
+    // Райс HEX (свой): fzf — строка «$ exec», совпавшие буквы, справа предпросмотр .desktop.
+    "hex": "HxView.qml",
     "drum": "DrumView.qml",
     "tarot": "TarotView.qml",
     "metro": "MetroView.qml",
