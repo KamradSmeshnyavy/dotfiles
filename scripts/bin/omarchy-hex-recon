@@ -10,6 +10,7 @@
   omarchy-hex-recon board [--watch 2]  дашборд: {net — снимок сети, sys — процессор, память, диск, программы (см. system ниже)}
   omarchy-hex-recon log                журнал безопасности построчно, не завершается: sudo, вход, UFW, ошибки (см. log ниже)
   omarchy-hex-recon tree               сеансы tmux и их окна для обзора столов (см. tree ниже)
+  omarchy-hex-recon boot               журнал этой загрузки для заставки при входе (см. boot ниже)
   omarchy-hex-recon kill PID START     завершить процесс (TERM); START — его «start» из board: чужой с тем же PID не пострадает
 
   self   {name, ip, dev, rx, tx}         этот компьютер; скорости — байт/с
@@ -316,6 +317,50 @@ def tmux():
     return res
 
 
+# сообщения systemd по их постоянным номерам: запущено, не запустилось, загрузка закончена
+UNIT_OK, UNIT_BAD = "39f53479d3a045ac8e11786248231fbf", "be02cf6855d2428ba40df7e9d022f03d"
+BOOTED = "b07a249cd024414a82dd00cd181378ff"
+KERNEL = re.compile(r"^(Linux version|DMI:|Memory:|smp: Brought up|smpboot: (CPU0|Total)|ACPI: PM:|tsc: Refined|pci 0000:00:0[02]|nvme|"
+                    r"EXT4-fs|BTRFS|XFS|device-mapper|usb \d+-\d+: (New|Product)|usbcore|i915|xe 0000|amdgpu|nvidia|iwlwifi|ath|mt7|r8|e1000|"
+                    r"input:|Bluetooth:|snd_|sof-audio|thunderbolt|tpm|NET:|Freeing unused|Run /init|systemd\[1\]: Detected|thinkpad_acpi|cfg80211)")
+
+
+def boot(limit=130):
+    """Эта загрузка настоящими строками: {lines: [[секунды, "ok" | "fail" | "", текст]], host, kernel, user, took}.
+    Ядро — отобранные строки, systemd — запуск служб системы и сеанса."""
+    def rows(*args):
+        for line in out("journalctl", "-b", "-o", "json", *args).splitlines():
+            try:
+                e = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(e.get("MESSAGE"), str):
+                yield int(e.get("_SOURCE_MONOTONIC_TIMESTAMP") or e["__MONOTONIC_TIMESTAMP"]) / 1e6, e
+    kern, units, seen, took, per = [], [], set(), "", {}
+    for t, e in rows("-k", "-n", "+2500", "--output-fields=MESSAGE,_SOURCE_MONOTONIC_TIMESTAMP"):
+        m = e["MESSAGE"].split("\n")[0]
+        k = KERNEL.match(m)
+        if k and m[:28] not in seen and per.get(k[1], 0) < 4:      # по несколько строк от каждой подсистемы
+            seen.add(m[:28]); per[k[1]] = per.get(k[1], 0) + 1
+            m = re.sub(r"\b([0-9a-f]{8})(-[0-9a-f]{4}){3}-[0-9a-f]{12}\b", r"\1-…", m)
+            kern.append([t, "", veil(m)[:150]])
+    for t, e in rows("-n", "+600", "--output-fields=MESSAGE,MESSAGE_ID", *(f"MESSAGE_ID={i}" for i in (UNIT_OK, UNIT_BAD, BOOTED))):
+        m, bad = e["MESSAGE"], e.get("MESSAGE_ID") == UNIT_BAD
+        if e.get("MESSAGE_ID") == BOOTED:
+            took = took or (re.search(r"= ([\d.]+\w+)", m) or [0, ""])[1]
+            continue
+        # службы, запущенные позже, уже не загрузка
+        if t < 180 and m not in seen and not re.search(r"app-|skipped|by-uuid|child p|launched by", m):
+            seen.add(m); units.append([t, "fail" if bad else "ok", m[:150]])
+    room = limit - min(len(kern), limit // 2)
+    if len(units) > room:                      # не влезли — поровну из начала, середины и конца, сбои — все
+        step = len(units) / room
+        units = [u for i, u in enumerate(units) if u[1] == "fail" or int(i / step) != int((i - 1) / step)]
+    lines = sorted(kern[:limit // 2] + units, key=lambda x: x[0])
+    return {"lines": [[round(t, 6), k, m] for t, k, m in lines], "host": socket.gethostname(), "kernel": os.uname().release,
+            "user": os.environ.get("USER", ""), "took": took}
+
+
 def tree():
     """Сеансы tmux для обзора столов: [{session, name, up, windows: [{id, index, name, active, panes, cmd, path}]}].
     up — предки клиента (среди них процесс окна терминала); пустой — к сеансу никто не подключён."""
@@ -607,6 +652,8 @@ def main():
             time.sleep(0.3 if first else every)  # загрузка процессора нужна сразу
     if "log" in sys.argv:
         return log()
+    if "boot" in sys.argv:
+        return print(json.dumps(boot(), ensure_ascii=False))
     if "tree" in sys.argv:
         return print(json.dumps(tree(), ensure_ascii=False))
     if "kill" in sys.argv:

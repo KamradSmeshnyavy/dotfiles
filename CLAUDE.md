@@ -110,7 +110,8 @@ omarchy-desktop-widgets (виджеты, дашборд, меню выключе
 Райс HEX (`rices/hex`, id `hex`, свой, 13 профилей + своя палитра `omarchy-hex-colors`): роли и вид профиля — в `hex.json` темы,
 обои рисует `hexart.py` при сборке (в git их нет); QML-префикс частей — `Hx`; `HxPal.qml` (пока в bar/modules, background и widgets) — одинаковый во всех плагинах.
 `HxDecode.qml` (расшифровка надписей) — одинаковый в bar/modules и widgets; шейдер окон `hxdecode.frag` — `just shaders-widgets`.
-Дашборд HEX — `DashHex.qml` в widgets (данные — `omarchy-hex-recon board` / `log`), обзор столов — `OverviewHx.qml` (`tree`).
+Дашборд HEX — `DashHex.qml` в widgets (данные — `omarchy-hex-recon board` / `log`), обзор столов — `OverviewHx.qml` (`tree`),
+заставка входа — `BootHx.qml` (`boot`).
 Super+M у HEX — консоль `menus/MenuHx.qml` (модули и `set`), набор звуков `hex` — `scripts/sound-pack.py` в Customizer.
 Живые обои HEX — `HxLive.qml` / `HxNetMap.qml` / `HxRain.qml` в background, данные карты сети — `scripts/bin/omarchy-hex-recon`.
 Terminess напрямую не ставить: вместо него своя сборка `DotMatrix Term` (русские «в д и й», курсив в ячейке; `omarchy-font-profile`).
