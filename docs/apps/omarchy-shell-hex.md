@@ -51,7 +51,7 @@ Every part checks `look.variant === "minimal"` in `hex.json` (`calm` in the code
 
 | Part | File | Differs from HEX |
 | --- | --- | --- |
-| Bar | `HxCalm.qml` (bar) | icons instead of text segments |
+| Bar | layout and skin `hex-tmux` (bar) | session tag, workspace numbers, VPN, sound, battery, clock; the icon bars `hex-calm`, `hex-calm-center` (`HxCalm.qml`) stay in the Customizer |
 | Dashboard | `DashHex.qml` | a window with clock, traffic and top, no hexdump; `1`, `3`, `5` open hosts, sockets and auth |
 | Super+M | `menus/MenuHx.qml` | no header, banner, paths or table head; one line of log |
 | Super+Alt+I | `sheet/SheetHx.qml` | one frame, no instructions or buttons, groups on the first page; `Tab` moves along the rows |
