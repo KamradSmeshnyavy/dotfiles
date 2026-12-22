@@ -115,7 +115,7 @@ omarchy-desktop-widgets (виджеты, дашборд, меню выключе
 блокировка — `Hex.qml` в lock/designs (`HxRain.qml` и `hxrain.frag` в `designs/hex/` — копии из background, правку переносить); лаунчер — `HxView.qml` в menu;
 выбор обоев и тем — `HexFiles.qml` в image-picker (шейдер — `just shaders-picker`).
 Панель настроек HEX (Super+Alt+I) — `sheet/SheetHx.qml` (menuconfig, свои строки вместо `SkPage`), редактор палитры — `omarchy-hex-colors preview`.
-Спокойный HEX — тема `hex-minimal` (`look.variant: "minimal"` в `hex.json`), бар рисует `HxCalm.qml`. Карта HEX (клавиши, части, файлы) — `docs/apps/omarchy-shell-hex.md`. Загрузка HEX: `rices/hex/install-{limine,plymouth}.sh` (картинки — `boot/boot.py`), экран входа — `sddm-themes/hex` (шейдер дождя и атлас — копии из background).
+Спокойный HEX — тема `hex-minimal` (`look.variant: "minimal"` в `hex.json`), бар рисует `HxCalm.qml`, в widgets — `DashCalm.qml`, `menus/MenuCalm.qml`, `sheet/SheetHxRow.qml`. Карта HEX (клавиши, части, файлы) — `docs/apps/omarchy-shell-hex.md`. Загрузка HEX: `rices/hex/install-{limine,plymouth}.sh` (картинки — `boot/boot.py`), экран входа — `sddm-themes/hex` (шейдер дождя и атлас — копии из background).
 Super+M у HEX — консоль `menus/MenuHx.qml` (модули и `set`), набор звуков `hex` — `scripts/sound-pack.py` в Customizer.
 Живые обои HEX — `HxLive.qml` / `HxNetMap.qml` / `HxRain.qml` в background, данные карты сети — `scripts/bin/omarchy-hex-recon`.
 Terminess напрямую не ставить: вместо него своя сборка `DotMatrix Term` (русские «в д и й», курсив в ячейке; `omarchy-font-profile`).
