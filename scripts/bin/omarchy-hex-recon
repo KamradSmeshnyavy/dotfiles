@@ -9,6 +9,7 @@
   omarchy-hex-recon xray [--watch 1]   рентген окон: что внутри у каждого видимого окна (см. xray ниже)
   omarchy-hex-recon board [--watch 2]  дашборд: {net — снимок сети, sys — процессор, память, диск, программы (см. system ниже)}
   omarchy-hex-recon log                журнал безопасности построчно, не завершается: sudo, вход, UFW, ошибки (см. log ниже)
+  omarchy-hex-recon tree               сеансы tmux и их окна для обзора столов (см. tree ниже)
   omarchy-hex-recon kill PID START     завершить процесс (TERM); START — его «start» из board: чужой с тем же PID не пострадает
 
   self   {name, ip, dev, rx, tx}         этот компьютер; скорости — байт/с
@@ -315,6 +316,36 @@ def tmux():
     return res
 
 
+def tree():
+    """Сеансы tmux для обзора столов: [{session, name, up, windows: [{id, index, name, active, panes, cmd, path}]}].
+    up — предки клиента (среди них процесс окна терминала); пустой — к сеансу никто не подключён."""
+    sep = "\u241f"
+    windows, res = {}, []
+    form = sep.join("#{%s}" % x for x in ("session_id", "session_name", "window_id", "window_index", "window_active", "window_panes",
+                                          "pane_current_command", "pane_current_path", "window_name"))
+    for line in out("tmux", "list-windows", "-a", "-F", form).splitlines():
+        f = line.split(sep, 8)
+        if len(f) == 9:
+            windows.setdefault((f[0], f[1]), []).append({
+                "id": f[2], "index": f[3], "active": f[4] == "1", "panes": int(f[5]), "cmd": f[6],
+                "path": f[7].replace(os.path.expanduser("~"), "~", 1), "name": f[8]})
+    seats = {}
+    for line in out("tmux", "list-clients", "-F", "#{client_pid} #{session_id}").splitlines() if windows else []:
+        pid, sid = line.split()
+        up, p = [], int(pid)
+        while p > 1 and len(up) < 20:
+            up.append(p)
+            try:
+                p = stat(p)["ppid"]
+            except (OSError, ValueError, IndexError):
+                break
+        seats.setdefault(sid, []).append(up)
+    for (sid, name), w in windows.items():
+        for up in seats.get(sid) or [[]]:
+            res.append({"session": sid, "name": name, "up": up, "windows": w})
+    return res
+
+
 def xray(old):
     """Окна, видимые сейчас на мониторах, и их деревья процессов:
     {wins: [{x, y, w, h, class, title, pid, x11, shared, procs, threads, cpu, mem, up, run, cwd, tmux, conns, listen, more, local, watt}], total}
@@ -576,6 +607,8 @@ def main():
             time.sleep(0.3 if first else every)  # загрузка процессора нужна сразу
     if "log" in sys.argv:
         return log()
+    if "tree" in sys.argv:
+        return print(json.dumps(tree(), ensure_ascii=False))
     if "kill" in sys.argv:
         i = sys.argv.index("kill")
         return print(kill(*sys.argv[i + 1:i + 3]))
