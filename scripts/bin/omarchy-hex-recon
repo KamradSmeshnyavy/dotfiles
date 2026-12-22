@@ -1,0 +1,233 @@
+#!/usr/bin/python3 -I
+"""Сеть этого ноутбука для живых обоев HEX (карта сети) — только то, что система уже знает: ничего не сканирует и никуда
+не обращается (ip neigh, ip route, ss, tailscale status, /proc/net/dev; изготовитель — по MAC из /usr/share/hwdata).
+
+  omarchy-hex-recon              один снимок, одна строка JSON
+  omarchy-hex-recon --watch 3    снимок каждые 3 с, скорости — разность счётчиков (первый снимок — без скоростей)
+  --full                         внешние адреса целиком; без ключа — «142.250.x.x» (обои попадают в записи экрана)
+
+  self   {name, ip, dev, rx, tx}         этот компьютер; скорости — байт/с
+  gw     {ip}                            шлюз, null — сети нет
+  lan    [{id, name, ip, rx, tx}]        соседи по локальной сети (кто отвечал)
+  peers  [{id, name, ip, rx, tx}]        узлы Tailscale в сети
+  wan    {name, place}                   «internet» или «tunnel» (поднят туннель VPN) и страна выхода, если известна
+  remote [{id, name, port, n, rx, tx}]   внешние адреса соединений: сколько их и скорость
+  procs  [{id, name, n, rx, tx, to}]     программы и адреса (id из remote), с которыми они говорят
+"""
+import ipaddress
+import json
+import os
+import re
+import signal
+import socket
+import subprocess
+import sys
+import time
+
+FULL = "--full" in sys.argv
+OUI = "/usr/share/hwdata/oui.txt"
+PHYS = re.compile(r"^(en|eth|wl|ww|usb)")
+TUN = re.compile(r"tun|^wg|^ppp|^proton|^nordlynx")
+PLACE = os.path.expanduser("~/.cache/omarchy-wired/exit.json")
+VPN = {"xray", "v2ray", "sing-box", "tailscaled", "openvpn", "hysteria"}
+MAX_REMOTE, MAX_PROCS, MAX_LAN, MAX_PEERS = 14, 9, 10, 6
+
+
+def out(*cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=4).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def ipj(*args):
+    try:
+        return json.loads(out("ip", "-j", *args) or "[]")
+    except ValueError:
+        return []
+
+
+_vendor = {}
+
+
+def vendor(mac):
+    """Изготовитель по MAC; у телефонов адрес часто случайный — тогда пусто."""
+    if mac in _vendor:
+        return _vendor[mac]
+    name = ""
+    if int(mac[:2], 16) & 2:
+        name = ""
+    elif os.path.isfile(OUI):
+        key = mac[:8].replace(":", "").upper()
+        with open(OUI, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if line.startswith(key):
+                    name = line.split("\t")[-1].strip()
+                    break
+    name = re.sub(r"[ ,]+(Co|Inc|Ltd|LLC|Corp|Corporation|Technologies|Technology|Electronics|GmbH)\b.*", "", name, flags=re.I)
+    _vendor[mac] = name[:22].lower()
+    return _vendor[mac]
+
+
+def split(addr):
+    host, _, port = addr.rpartition(":")
+    return host.split("%")[0].strip("[]").removeprefix("::ffff:"), port
+
+
+def label(ip):
+    if FULL:
+        return ip
+    if ":" in ip:
+        return ":".join(ip.split(":")[:2]) + "::x"
+    return ".".join(ip.split(".")[:2]) + ".x.x"
+
+
+_ts = {"at": 0, "peers": []}
+
+
+def peers():
+    """Узлы Tailscale в сети — раз в полминуты."""
+    if time.monotonic() - _ts["at"] > 30 or not _ts["at"]:
+        _ts["at"], _ts["peers"] = time.monotonic(), []
+        if os.path.exists("/sys/class/net/tailscale0"):
+            try:
+                st = json.loads(out("tailscale", "status", "--json") or "{}")
+            except ValueError:
+                st = {}
+            if st.get("BackendState") == "Running":
+                for p in (st.get("Peer") or {}).values():
+                    if p.get("Online") and p.get("TailscaleIPs"):
+                        _ts["peers"].append({"name": p.get("HostName", "?")[:22], "ip": p["TailscaleIPs"][0],
+                                             "bytes": (p.get("RxBytes", 0), p.get("TxBytes", 0))})
+    return _ts["peers"][:MAX_PEERS]
+
+
+class Rates:
+    """Скорость по счётчикам: rate(ключ, принято, отдано) → (rx, tx), байт/с."""
+
+    def __init__(self):
+        self.old, self.new, self.dt = {}, {}, 0
+        self.at = time.monotonic()
+
+    def tick(self):
+        now = time.monotonic()
+        self.dt, self.at = now - self.at, now
+        self.old, self.new = self.new, {}
+
+    def rate(self, key, rx, tx):
+        self.new[key] = (rx, tx)
+        old = self.old.get(key)
+        if not old or self.dt <= 0:
+            return 0, 0
+        return max(0, int((rx - old[0]) / self.dt)), max(0, int((tx - old[1]) / self.dt))
+
+
+def snapshot(r):
+    r.tick()
+    route = next((x for x in ipj("route", "show", "default") if PHYS.match(x.get("dev", "")) and x.get("gateway")), None)
+    dev, gw = (route["dev"], route["gateway"]) if route else ("", None)
+    mine, tun = {}, False
+    nets = []
+    for link in ipj("-4", "addr", "show", "up"):
+        for a in link.get("addr_info", []):
+            if a.get("local"):
+                mine[a["local"]] = link["ifname"]
+                if PHYS.match(link["ifname"]):
+                    nets.append(ipaddress.ip_interface(f"{a['local']}/{a['prefixlen']}").network)
+        tun = tun or bool(TUN.search(link["ifname"]) and link.get("addr_info"))
+    rx = tx = 0
+    if dev:
+        with open("/proc/net/dev") as f:
+            for line in f:
+                name, _, rest = line.partition(":")
+                if name.strip() == dev:
+                    rx, tx = r.rate("dev " + dev, int(rest.split()[0]), int(rest.split()[8]))
+
+    remote, procs, local = {}, {}, {}
+    for line in (out("ss", "-tniOpH", "state", "established") + out("ss", "-uniOpH", "state", "established")).splitlines():
+        f = line.split()
+        if len(f) < 4:
+            continue
+        # без -O-столбца Netid: Recv-Q Send-Q Local Peer …
+        here, there = f[2], f[3]
+        who = re.search(r'users:\(\("([^"]+)"', line)
+        src, sport = split(here)
+        dst, dport = split(there)
+        try:
+            ip = ipaddress.ip_address(dst)
+        except ValueError:
+            continue
+        if ip.is_loopback or ip.is_multicast or src in ("127.0.0.1", "::1"):
+            continue
+        got = re.search(r"bytes_received:(\d+)", line)
+        sent = re.search(r"bytes_acked:(\d+)", line) or re.search(r"bytes_sent:(\d+)", line)
+        a, b = r.rate(f"{here} {there}", int(got[1]) if got else 0, int(sent[1]) if sent else 0)
+        if any(ip in n for n in nets if n.version == ip.version):
+            if dport not in ("67", "53"):
+                old = local.get(dst, (0, 0))
+                local[dst] = (old[0] + a, old[1] + b)
+            continue
+        # туннель поднят: соединения мимо него и самого клиента VPN — это его сервер, их показывает ребро шлюз → tunnel
+        if tun and (PHYS.match(mine.get(src, "")) or (who and who[1] in VPN)):
+            continue
+        if ip.is_private and ip not in ipaddress.ip_network("100.64.0.0/10") and mine.get(src, "").startswith("virbr"):
+            continue
+        d = remote.setdefault(dst, {"name": label(dst), "port": dport, "n": 0, "rx": 0, "tx": 0})
+        d["n"] += 1; d["rx"] += a; d["tx"] += b
+        name = who[1] if who else "system"
+        p = procs.setdefault(name, {"name": name[:18], "n": 0, "rx": 0, "tx": 0, "to": set()})
+        p["n"] += 1; p["rx"] += a; p["tx"] += b; p["to"].add(dst)
+
+    lan = []
+    for h in ipj("neigh", "show"):
+        ip, state, at = h["dst"], h.get("state", []), h.get("dev", "")
+        vm = at.startswith(("virbr", "docker", "br-", "vnet"))   # виртуальные машины и контейнеры этого компьютера
+        if ":" in ip or ip == gw or "lladdr" not in h or "FAILED" in state or not (vm or at == dev):
+            continue
+        a, b = local.get(ip, (0, 0))
+        lan.append({"id": ip, "name": "vm-" + ip.split(".")[-1] if vm else vendor(h["lladdr"]) or "host-" + ip.split(".")[-1],
+                    "ip": ip, "rx": a, "tx": b})
+    lan.sort(key=lambda h: ipaddress.ip_address(h["ip"]))
+
+    ts = []
+    for p in peers():
+        a, b = r.rate("ts " + p["ip"], *p["bytes"])
+        ts.append({"id": p["ip"], "name": p["name"], "ip": p["ip"], "rx": a, "tx": b})
+
+    busy = lambda x: (-(x[1]["rx"] + x[1]["tx"]), -x[1]["n"], x[0])
+    top = dict(sorted(remote.items(), key=busy)[:MAX_REMOTE])
+    ids = {ip: f"r{i}" if not FULL else ip for i, ip in enumerate(top)}
+    # id адреса — его хэш в пределах запуска: карта держит узел на месте, а сам адрес в вывод не попадает
+    if not FULL:
+        ids = {ip: format(hash(ip) & 0xffffffff, "08x") for ip in top}
+    place = ""
+    if tun:
+        try:
+            with open(PLACE) as f:
+                place = str(json.load(f).get("loc") or "")
+        except (OSError, ValueError):
+            pass
+    return {
+        "self": {"name": socket.gethostname(), "ip": route.get("prefsrc", "") if route else "", "dev": dev, "rx": rx, "tx": tx},
+        "gw": {"ip": gw} if gw else None, "lan": lan[:MAX_LAN], "peers": ts,
+        "wan": {"name": "tunnel" if tun else "internet", "place": place},
+        "remote": [{"id": ids[ip], **d} for ip, d in top.items()],
+        "procs": [{"id": n, **p, "to": [ids[x] for x in p["to"] if x in ids]}
+                  for n, p in sorted(procs.items(), key=busy)[:MAX_PROCS]],
+    }
+
+
+def main():
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    r = Rates()
+    every = float(sys.argv[sys.argv.index("--watch") + 1]) if "--watch" in sys.argv else 0
+    while True:
+        print(json.dumps(snapshot(r), ensure_ascii=False, separators=(",", ":")), flush=True)
+        if not every:
+            return
+        # первые скорости нужны сразу, дальше — раз в every
+        time.sleep(1 if len(r.old) == 0 else max(1, every))
+
+
+if __name__ == "__main__":
+    main()

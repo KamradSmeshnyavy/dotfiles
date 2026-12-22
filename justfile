@@ -109,12 +109,12 @@ bar-upstream-diff:
 # Пересобрать шейдер переходов обоев (kamradsmeshnyavy.background) после правки transition.frag
 [linux]
 shaders-wallpaper:
-    /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -O \
-      -o {{justfile_directory()}}/apps/omarchy-shell/plugins/kamradsmeshnyavy.background/shaders/transition.frag.qsb \
-      {{justfile_directory()}}/apps/omarchy-shell/plugins/kamradsmeshnyavy.background/shaders/transition.frag
-    /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -O \
-      -o {{justfile_directory()}}/apps/omarchy-shell/plugins/kamradsmeshnyavy.background/shaders/look.frag.qsb \
-      {{justfile_directory()}}/apps/omarchy-shell/plugins/kamradsmeshnyavy.background/shaders/look.frag
+    #!/usr/bin/env bash
+    set -e
+    cd {{justfile_directory()}}/apps/omarchy-shell/plugins/kamradsmeshnyavy.background/shaders
+    for s in transition look hxedge hxrain; do
+      /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -O -o $s.frag.qsb $s.frag
+    done
 
 # Переход outline: venv с BiRefNet для вырезки персонажей (NPU/GPU Intel — intel-npu-driver, intel-compute-runtime)
 [linux]
@@ -126,7 +126,7 @@ wallpaper-fx-outline-install:
 wallpaper-fx-outline-warm *dirs:
     {{justfile_directory()}}/apps/omarchy-shell/plugins/kamradsmeshnyavy.background/scripts/wallpaper-fx-outline warm {{dirs}}
 
-# Собрать DotMatrix Mono (Geist Mono + лигатуры) и DotMatrix Pixel (Terminus: русские «в д и й», курсив, лигатуры; DotMatrix Term — без лигатур)
+# Собрать DotMatrix Mono (Geist Mono + лигатуры) и DotMatrix Pixel (Terminus: русские «в д и й», курсив, лигатуры; DotMatrix Term — курсив круче, лигатур меньше)
 [linux]
 dotmatrix-fonts:
     {{justfile_directory()}}/scripts/bin/omarchy-font-profile build-fonts

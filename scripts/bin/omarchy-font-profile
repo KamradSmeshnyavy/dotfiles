@@ -255,7 +255,7 @@ build_board() {
     fc-cache -f "$BUILD_DIR" >/dev/null
 }
 
-# DotMatrix Term — Terminess Nerd Font Mono с русскими «в д и й» и курсивом в ячейке, без лигатур: терминал, код и
+# DotMatrix Term — Terminess Nerd Font Mono с русскими «в д и й» и крутым курсивом в ячейке, лигатуры — только стрелки и сравнения: терминал, код и
 # оболочка райсов Retro CRT, HEX, yami, Rumda и кириллица для Share Tech Mono.
 build_term() {
   command -v uv >/dev/null || { notify "uv is needed to build DotMatrix Term"; return 1; }

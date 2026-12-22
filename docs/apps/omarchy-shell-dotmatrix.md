@@ -90,8 +90,10 @@ modified OFL fonts, so they carry their own names (the sources' Reserved Font Na
   - The edits are made both in outlines and in the embedded 12–32 px bitmaps: at those sizes FreeType uses the bitmap.
     Ghostty at 12 pt with scale 2 is 32 px.
   - Terminus sources are downloaded from SourceForge (sha256 checked) into `~/.cache/dotmatrix-fonts`.
-- **DotMatrix Term** (`dotmatrix-pixel.py --term`) — the same letters and italic as DotMatrix Pixel, without ligatures,
-  from Terminess Nerd Font Mono. It replaces Terminess in the terminal, code and shell of Retro CRT, HEX, yami and Rumda and
+- **DotMatrix Term** (`dotmatrix-pixel.py --term`) — the same letters as DotMatrix Pixel, from Terminess Nerd Font
+  Mono. The italic is steeper (about 11° instead of 6°) and still stays inside the cell. Only ligatures that carry meaning:
+  `!= !== == === -> <- =>`; `--`, `//`, `||` stay as typed so that command flags and paths read literally. To turn them off:
+  ghostty `font-feature = -calt`, kitty `disable_ligatures always`, VS Code `editor.fontLigatures: false`. It replaces Terminess in the terminal, code and shell of Retro CRT, HEX, yami and Rumda and
   gives Share Tech Mono (Unit-3, HEX) its Cyrillic. Without it the shell falls back to Terminess.
 - **DotMatrix Board** (Mono and Sans, `dotmatrix-board.py`) — "dots everywhere" for the `dots-all-test-a…f` profiles.
   While choosing, six dot variants are built (`BOARD_VARIANTS` in `omarchy-font-profile`): families
