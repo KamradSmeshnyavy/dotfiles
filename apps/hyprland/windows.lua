@@ -17,6 +17,12 @@ for _, ns in ipairs({ "omarchy-dashboard", "omarchy-power", "omarchy-notificatio
 end
 -- «Расшифровка» окон HEX (HxBreach.qml) сама рисует появление
 hl.layer_rule({ match = { namespace = "omarchy-hex-decode" }, no_anim = true, animation = "none" })
+-- … и закрытие: к этому времени окна уже нет в hyprctl, поэтому его место уходит оболочке событием custom
+hl.on("window.close", function(w)
+	if w and w.at and w.size and w.workspace then
+		hl.dispatch(hl.dsp.event(string.format("hexclose %d %d %d %d %d", w.at.x, w.at.y, w.size.x, w.size.y, w.workspace.id)))
+	end
+end)
 -- Блюр под оверлеем Customizer задаёт сам плагин (hypr/customizer.lua).
 
 -- Быстрый браузер-панель (WaveTerm style)

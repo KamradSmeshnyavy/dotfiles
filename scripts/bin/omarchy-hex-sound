@@ -1,0 +1,239 @@
+#!/usr/bin/python3 -I
+"""Звуки активности райса HEX: тихие щелчки реле и писки модема. Запускает HxSound.qml (kamradsmeshnyavy.widgets).
+
+  omarchy-hex-sound [--target ИМЯ]     ввод — строки:
+    mode events|net|keys|all    что озвучивать
+    vol 0…100                   громкость
+    open close ws ok err        событие
+
+Звуки синтезируются при запуске, файлов нет. Поток PipeWire открыт, только пока что-то звучит (и ещё 1.5 с), чтобы
+аудиокарта могла заснуть. Клавиши: важен сам факт нажатия — код нужен, чтобы отсеять кнопки мыши, он нигде не хранится и
+никуда не пишется. При заблокированном экране — тишина."""
+import array
+import fcntl
+import glob
+import math
+import os
+import random
+import re
+import selectors
+import struct
+import subprocess
+import sys
+import termios
+import time
+
+RATE, BLOCK = 48000, 480          # блок — 10 мс
+EVENT = struct.Struct("llHHi")    # struct input_event
+rnd = random.Random(16)
+
+
+def tone(ms, f0, f1, amp, decay=0.0, noise=0.0, square=False):
+    """Кусок звука: частота от f0 к f1, затухание decay (1/с), доля шума; края сглажены, чтобы не щёлкало."""
+    n, ph, out = int(RATE * ms / 1000), 0.0, []
+    for i in range(n):
+        t = i / RATE
+        ph += 2 * math.pi * (f0 + (f1 - f0) * i / n) / RATE
+        s = math.sin(ph)
+        if square:
+            s = math.tanh(s * 4)
+        s = s * (1 - noise) + rnd.uniform(-1, 1) * noise
+        out.append(s * amp * math.exp(-decay * t) * min(1, i / 24, (n - i) / 96))
+    return out
+
+
+def join(*parts):
+    """Куски друг за другом; число — пауза в мс."""
+    out = []
+    for p in parts:
+        out += [0.0] * int(RATE * p / 1000) if isinstance(p, (int, float)) else p
+    return out
+
+
+def mix(a, b):
+    n = max(len(a), len(b))
+    return [(a[i] if i < len(a) else 0) + (b[i] if i < len(b) else 0) for i in range(n)]
+
+
+def sounds():
+    relay = [mix(tone(9, f, f * 0.7, 0.45, 420, 0.45), tone(26, f / 9, f / 11, 0.35, 150)) for f in (1500, 1750, 2050, 1320)]
+    return {
+        "key": [mix(tone(6, f, f * 0.8, 0.4, 700, 0.6), tone(14, f / 8, f / 9, 0.22, 260)) for f in (2300, 2600, 2900, 2050, 2450)],
+        "net": relay,
+        "ws": [join(relay[0], 38, relay[2])],
+        "open": [join(tone(34, 980, 980, 0.28), tone(34, 1180, 1180, 0.28), tone(52, 1650, 1650, 0.28, 22))],
+        "close": [join(tone(34, 1650, 1650, 0.26), tone(34, 1180, 1180, 0.26), tone(56, 740, 700, 0.28, 24))],
+        "ok": [join(tone(22, 1650, 1650, 0.24), 14, tone(30, 2100, 2100, 0.24, 30))],
+        "err": [join(tone(70, 130, 120, 0.3, 0, 0.05, True), 34, tone(110, 110, 98, 0.3, 6, 0.05, True))],
+    }
+
+
+class Player:
+    def __init__(self, target):
+        self.bank, self.target, self.proc = sounds(), target, None
+        self.voices, self.last, self.vol = [], 0.0, 0.3
+
+    def play(self, name, gain=1.0, delay=0.0):
+        if self.vol <= 0 or len(self.voices) > 12:
+            return
+        s = rnd.choice(self.bank[name])
+        self.voices.append([s, -int(delay * RATE), gain * self.vol * rnd.uniform(0.8, 1.0)])
+        self.last = time.monotonic() + delay
+        if not self.proc:
+            cmd = ["pw-cat", "-p", "--raw", "--format", "s16", "--rate", str(RATE), "--channels", "1", "--latency", "15ms",
+                   "--media-role", "Notification", "-P", '{ node.name = "hex-sound", node.description = "HEX activity" }']
+            self.proc = subprocess.Popen(cmd + (["--target", self.target] if self.target else []) + ["-"],
+                                         stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, bufsize=0)
+
+    def feed(self):
+        """Дописывает звук; в трубе держится не больше двух блоков — это и есть задержка. False — поток закрыт."""
+        if not self.proc:
+            return False
+        if not self.voices and time.monotonic() - self.last > 1.5:
+            self.stop()
+            return False
+        try:
+            while struct.unpack("i", fcntl.ioctl(self.proc.stdin, termios.FIONREAD, b"\0" * 4))[0] < BLOCK * 4:
+                self.proc.stdin.write(self.block())
+        except OSError:   # PipeWire перезапустился
+            self.stop()
+            return False
+        return True
+
+    def block(self):
+        out = [0.0] * BLOCK
+        for v in self.voices:
+            s, pos, gain = v
+            for i in range(max(0, -pos), min(BLOCK, len(s) - pos)):
+                out[i] += s[pos + i] * gain
+            v[1] += BLOCK
+        self.voices = [v for v in self.voices if v[1] < len(v[0])]
+        return array.array("h", [int(max(-1, min(1, x)) * 32000) for x in out]).tobytes()
+
+    def stop(self):
+        p, self.proc, self.voices = self.proc, None, []
+        if p:
+            try:
+                p.stdin.close()
+            except OSError:
+                pass
+            try:
+                p.wait(0.3)
+            except subprocess.TimeoutExpired:
+                p.terminate()
+                p.wait()
+
+
+def keyboards():
+    """Настоящие клавиатуры: у них есть обработчик sysrq."""
+    try:
+        with open("/proc/bus/input/devices") as f:
+            return {"/dev/input/" + m[1] for m in re.finditer(r"^H: Handlers=.*\bsysrq\b.*?\b(event\d+)", f.read(), re.M)}
+    except OSError:
+        return set()
+
+
+def traffic():
+    """Байты настоящих интерфейсов: туннели VPN посчитали бы тот же трафик второй раз."""
+    total = 0
+    for d in glob.glob("/sys/class/net/*/device"):
+        for k in ("rx_bytes", "tx_bytes"):
+            try:
+                with open(os.path.dirname(d) + "/statistics/" + k) as f:
+                    total += int(f.read())
+            except (OSError, ValueError):
+                pass
+    return total
+
+
+def main():
+    player = Player(sys.argv[sys.argv.index("--target") + 1] if "--target" in sys.argv else "")
+    sel, keys, mode = selectors.DefaultSelector(), {}, "off"
+    sel.register(0, selectors.EVENT_READ, "stdin")
+    os.set_blocking(0, False)
+    buf, bytes_, net_at, scan_at, key_at, lock_at, locked = b"", 0, 0.0, 0.0, 0.0, 0.0, False
+
+    def quiet():
+        nonlocal lock_at, locked
+        if time.monotonic() - lock_at > 1:
+            try:
+                locked = b"true" in subprocess.run(["hyprctl", "locked", "-j"], capture_output=True, timeout=1).stdout
+            except (OSError, subprocess.TimeoutExpired):
+                locked = False
+            lock_at = time.monotonic()
+        return locked
+
+    def drop(path):
+        fd = keys.pop(path)
+        sel.unregister(fd)
+        os.close(fd)
+
+    while True:
+        now, net, typed = time.monotonic(), mode in ("net", "all"), mode in ("keys", "all")
+        if typed and now >= scan_at:     # клавиатуру могли подключить или перезапустить kanata
+            scan_at, found = now + 10, keyboards()
+            for path in [p for p in keys if p not in found]:
+                drop(path)
+            for path in found - set(keys):
+                try:
+                    keys[path] = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+                    sel.register(keys[path], selectors.EVENT_READ, path)
+                except OSError:
+                    pass
+        elif not typed and keys:
+            for path in list(keys):
+                drop(path)
+        if net and now >= net_at:
+            b = traffic()
+            speed = (b - bytes_) / max(0.05, now - net_at + 0.25) if net_at else 0
+            bytes_, net_at = b, now + 0.25
+            # счётчик Гейгера: 2 КБ/с — изредка, 1 МБ/с — часто, не чаще 14 щелчков в секунду
+            want = min(14, 1.5 * math.log2(speed / 2048)) / 4 if speed > 2048 else 0
+            hits = int(want) + (rnd.random() < want % 1)
+            if hits and not quiet():
+                for _ in range(hits):
+                    player.play("net", 0.45, rnd.random() * 0.25)
+        elif not net:
+            net_at = 0.0
+        waits = [t - now for t in ([net_at] if net else []) + ([scan_at] if typed else [])]
+        wait = 0.005 if player.feed() else max(0.0, min(waits)) if waits else None
+        for key, _ in sel.select(wait):
+            if key.data == "stdin":
+                try:
+                    chunk = os.read(0, 4096)
+                except BlockingIOError:
+                    continue
+                if not chunk:
+                    player.stop()
+                    return
+                *lines, buf = (buf + chunk).split(b"\n")
+                for line in lines:
+                    word, _, arg = line.decode("utf-8", "replace").strip().partition(" ")
+                    if word == "mode" and arg in ("off", "events", "net", "keys", "all"):
+                        mode, scan_at = arg, 0.0
+                    elif word == "vol" and arg.isdigit():
+                        player.vol = min(100, int(arg)) / 100
+                    elif word == "ok" or (word in ("open", "close", "ws", "err") and mode in ("events", "all")):
+                        if not quiet():
+                            player.play(word)
+            else:
+                try:
+                    data = os.read(key.fd, EVENT.size * 64)
+                except BlockingIOError:
+                    continue
+                except OSError:          # клавиатуру отключили
+                    drop(key.data)
+                    scan_at = 0.0
+                    continue
+                down = any(t == 1 and v == 1 and code < 256 for _, _, t, code, v in EVENT.iter_unpack(data[:len(data) // EVENT.size * EVENT.size]))
+                # одно нажатие проходит через несколько устройств (kanata, mouseless) — звучит однажды
+                if down and time.monotonic() - key_at > 0.012 and not quiet():
+                    key_at = time.monotonic()
+                    player.play("key", 0.8)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass

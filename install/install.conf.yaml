@@ -301,6 +301,9 @@
     ~/.local/bin/omarchy-hex-recon:
       path: scripts/bin/omarchy-hex-recon
       if: "[ `uname` = Linux ]"
+    ~/.local/bin/omarchy-hex-sound:
+      path: scripts/bin/omarchy-hex-sound
+      if: "[ `uname` = Linux ]"
     ~/.local/bin/omarchy-wired-vpn:
       path: scripts/bin/omarchy-wired-vpn
       if: "[ `uname` = Linux ]"
