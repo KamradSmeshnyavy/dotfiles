@@ -68,6 +68,11 @@
 #   angelos     — система как stock; оболочка — Pixeloid Sans, терминал и код — Pixeloid Mono, как у angelOS (райс AngelOS;
 #                 шрифты — kamradsmeshnyavy.customizer/fonts/angelos).
 #   room        — система как stock; Pixelify Sans в оболочке, Departure Mono в терминале и коде (райс Cozy Room).
+#   hex         — система как stock; Terminess Nerd Font Mono в оболочке, терминале и коде — райс HEX. Профили райса со своим
+#                 шрифтом: hex-wire — Share Tech Mono, hex-pixel — Departure Mono, hex-crt — VT323 HEX (VT323 Питера Халла, SIL OFL 1.1, без
+#                 лигатур и с кириллицей из Terminus — kamradsmeshnyavy.customizer/fonts/hex, scripts/build-vt323.py; буквы
+#                 узкие, поэтому кегль терминала и VS Code крупнее). В Share Tech Mono кириллицы нет — она из Terminess
+#                 (MONO_FALLBACK).
 #   crt         — система как stock; Terminess Nerd Font Mono в оболочке, терминале и коде, как у Retro (elifouts).
 #   modern      — система как stock; Code New Roman Nerd Font в оболочке, терминале и коде, как у Modern (elifouts).
 #   yami-ui     — пиксельно везде, как в программах самого yami (fontUi): Tiny5 ещё и в приложениях GTK / Qt.
@@ -142,6 +147,10 @@ PROFILES=(
   "crt|crt|$STOCK_FONT|Terminess Nerd Font Mono|Terminess Nerd Font Mono|System as stock; Terminess Nerd Font Mono in the shell, the terminal and code — the Retro CRT rice (elifouts)"
   "monochrome|monochrome|JetBrainsMono Nerd Font|JetBrainsMono Nerd Font|JetBrainsMono Nerd Font|JetBrains Mono Nerd Font everywhere — system, shell, terminal and code, as in the Mono rice (agridyne)"
   "wired|wired|$STOCK_FONT|CaskaydiaCove Nerd Font Mono|CaskaydiaCove Nerd Font|System as stock; CaskaydiaCove Nerd Font in the shell, the terminal and code — the Wired rice (after erdajt/hyprdots)"
+  "hex|hex|$STOCK_FONT|Terminess Nerd Font Mono|Terminess Nerd Font Mono|System as stock; Terminess Nerd Font Mono in the shell, the terminal and code — the HEX rice"
+  "hex-wire|hex|$STOCK_FONT|Share Tech Mono|Share Tech Mono|As hex, but Share Tech Mono (Cyrillic from Terminess) — HEX Mono, Matrix, Netrunner"
+  "hex-pixel|hex|$STOCK_FONT|Departure Mono|Departure Mono|As hex, but the pixel Departure Mono — HEX Pastel, Synthwave"
+  "hex-crt|hex|$STOCK_FONT|VT323 HEX|VT323 HEX|As hex, but VT323, the font of a DEC terminal (with Cyrillic), in a larger size — HEX CRT, Amber"
   "modern|modern|$STOCK_FONT|CodeNewRoman Nerd Font Mono|CodeNewRoman Nerd Font Propo|System as stock; Code New Roman Nerd Font in the shell, the terminal and code — the Modern rice (elifouts)"
   "quest|quest|$STOCK_FONT|Departure Mono|Pixelify Sans|System as stock; the pixel Pixelify Sans in the shell (Press Start 2P in its titles) and Departure Mono in the terminal and code — the Quest rice"
   "quest-dungeon|quest|$STOCK_FONT|Departure Mono|Jacquard 12 Hell|As quest, but the shell titles in the gothic pixel Jacquard 12 Hell — Quest Dungeon"
@@ -153,6 +162,11 @@ PROFILES=(
 
 # Запасной шрифт sans-serif для знаков, которых нет в шрифте профиля (кириллица у Ndot / NType).
 declare -A FALLBACK_SANS=(["nothing-os-test"]="Geist" ["ndot-test"]="DotMatrix Board B Sans")
+
+# Моноширинный без кириллицы и рамок: недостающее — из этого шрифта (kitty symbol_map, ghostty font-codepoint-map,
+# остальным — fontconfig), иначе каждая программа берёт свой случайный.
+declare -A MONO_FALLBACK=(["Share Tech Mono"]="Terminess Nerd Font Mono")
+MONO_FALLBACK_RANGES="U+0400-U+052F,U+2010-U+2027,U+2030-U+205E,U+20A0-U+20BF,U+2116,U+2190-U+21FF,U+2200-U+22FF"
 
 notify() { notify-send -t 4000 "Fonts" "$1" 2>/dev/null || echo "$1" >&2; }
 spec() {
@@ -268,6 +282,8 @@ term_sizes() {
 import json, os, re, sys
 mode, state, vscode = sys.argv[1:]
 GRID = {"editor.fontSize": "20", "terminal.integrated.fontSize": "20"}
+if mode == "vt323":  # буквы VT323 в полтора раза уже обычных: 0.4 кегля против 0.6
+    GRID = {"editor.fontSize": "20", "terminal.integrated.fontSize": "17"}
 # (файл, ключ, регулярка значения): VS Code «"editor.fontSize": 16»; старые ключи kitty / ghostty в state пропускаются
 spots = [(vscode, "editor.fontSize", r'("editor\.fontSize":\s*)([0-9.]+)'),
          (vscode, "terminal.integrated.fontSize", r'("terminal\.integrated\.fontSize":\s*)([0-9.]+)')]
@@ -285,7 +301,7 @@ def write(values):
             text = open(real).read()
             new = re.sub(rx, lambda m: m.group(1) + values[key], text, count=1, flags=re.M)
             if new != text: open(real, "w").write(new)
-if mode == "grid":
+if mode in ("grid", "vt323"):
     if not os.path.exists(state):
         os.makedirs(os.path.dirname(state), exist_ok=True)
         json.dump(current(), open(state, "w"))
@@ -320,6 +336,17 @@ set_mono() {
     sed --follow-symlinks -i "s/family = \".*\"/family = \"$esc\"/g" ~/.config/alacritty/alacritty.toml
   [[ -f ~/.config/foot/foot.ini ]] && sed --follow-symlinks -i "s/^font=[^:]*/font=$esc/" ~/.config/foot/foot.ini
   mkdir -p ~/.config/fontconfig
+  # недостающие знаки (кириллица у Share Tech Mono) — следующим в списке семейств
+  local fallback=${MONO_FALLBACK[$font]:-} extra=
+  [[ -z $fallback ]] || extra="
+  <match target=\"pattern\">
+    <test name=\"family\" qual=\"any\">
+      <string>$font</string>
+    </test>
+    <edit name=\"family\" mode=\"append\" binding=\"strong\">
+      <string>$fallback</string>
+    </edit>
+  </match>"
   cat >~/.config/fontconfig/fonts.conf <<XML
 <?xml version="1.0"?>
 <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
@@ -331,7 +358,7 @@ set_mono() {
     <edit name="family" mode="prepend_first" binding="strong">
       <string>$font</string>
     </edit>
-  </match>
+  </match>$extra
 </fontconfig>
 XML
 }
@@ -342,7 +369,7 @@ XML
 #   term_fonts <stock|custom|accents> <mono> [grid]
 # stock — Maple-настройки основного конфига (варианты Maple, её ss01–ss04, без calt); custom — свои шрифты: варианты
 # auto и calt (лигатуры DotMatrix Mono / Pixel); accents (dot-accents) — ещё и жирное DotMatrix Dot Black.
-# grid — размеры по сетке 5×7: kitty 15.0, ghostty 15.
+# grid — размеры по сетке 5×7: kitty 15.0, ghostty 15; vt323 — крупнее, буквы узкие: kitty 18.0, ghostty 16.
 KITTY_FONTS="$HOME/.config/kitty/fonts.conf"
 GHOSTTY_FONTS="$HOME/.config/ghostty/fonts.conf"
 term_fonts() {
@@ -360,7 +387,11 @@ term_fonts() {
           printf 'bold_font            auto\nbold_italic_font     auto\n'
         fi
       fi
-      [[ -z $grid ]] || echo "font_size 15.0"
+      [[ -z ${MONO_FALLBACK[$font]:-} ]] || echo "symbol_map $MONO_FALLBACK_RANGES ${MONO_FALLBACK[$font]}"
+      # лигатуры fi / ff сжимают две буквы в одну ячейку
+      [[ $font != "Share Tech Mono" ]] || echo "font_features ShareTechMono-Regular -liga -dlig"
+      [[ $grid != grid ]] || echo "font_size 15.0"
+      [[ $grid != vt323 ]] || echo "font_size 18.0"
     } >"$KITTY_FONTS"
     pkill -USR1 kitty || true
   fi
@@ -372,10 +403,13 @@ term_fonts() {
       if [[ $term != stock ]]; then
         # Наборы Maple (ss01–ss04) поменяли бы форму букв других шрифтов, а -calt выключил бы их лигатуры.
         printf 'font-feature = ""\nfont-feature = calt\n'
+        [[ $font != "Share Tech Mono" ]] || printf 'font-feature = -liga\nfont-feature = -dlig\n'
         [[ $term != accents ]] || printf '%s\n' "font-family-bold = DotMatrix Dot" "font-style-bold = Black" \
           "font-family-bold-italic = DotMatrix Dot" "font-style-bold-italic = Black"
       fi
-      [[ -z $grid ]] || echo "font-size = 15"
+      [[ -z ${MONO_FALLBACK[$font]:-} ]] || echo "font-codepoint-map = $MONO_FALLBACK_RANGES=${MONO_FALLBACK[$font]}"
+      [[ $grid != grid ]] || echo "font-size = 15"
+      [[ $grid != vt323 ]] || echo "font-size = 16"
     } >"$GHOSTTY_FONTS"
     pkill -SIGUSR2 ghostty || true
   fi
@@ -472,7 +506,9 @@ apply() {
   "$THEMES/omarchy-zen-theme" sync >/dev/null 2>&1 || true
   local grid=
   grid_profile "$profile" && grid=grid
-  if [[ -n $grid ]]; then term_sizes grid; else term_sizes restore; fi
+  [[ $mono == "VT323 HEX" ]] && grid=vt323
+  # с одного особого размера на другой — через restore: запомненными должны остаться обычные
+  if [[ -n $grid ]]; then term_sizes restore; term_sizes "$grid"; else term_sizes restore; fi
   term_fonts "$(term_mode "$profile" "$mono")" "$mono" "$grid"
   # VS Code: ключи шрифта прячет git-фильтр; обновить stat-кэш, чтобы git status не показывал файл
   "$(dirname "$(realpath "$0")")/../git-filters/vscode-local-refresh" || true
@@ -498,6 +534,7 @@ mono)
   kitty_stock_line
   prof=$(current) grid=
   grid_profile "$prof" && grid=grid
+  [[ $2 == "VT323 HEX" ]] && grid=vt323
   term_fonts "$(term_mode "$prof" "$2")" "$2" "$grid"
   ;;
 build-fonts) build_fonts && notify "DotMatrix Mono / DotMatrix Pixel built" ;;
