@@ -46,8 +46,8 @@
 #                 proxy Titan One (OFL, kamradsmeshnyavy.customizer/fonts/vitreus; японские урезаны до латиницы и кириллицы,
 #                 у Audiowide, Orbitron, Kalam, Fuzzy Bubbles и Titan One кириллицы нет — она из запасного шрифта).
 #   yami        — система как stock; пиксельный Tiny5 во всей оболочке (стиль yami берёт его как шрифт заголовков),
-#                 терминал и код — Terminess (Tiny5 и DotGothic16, OFL — kamradsmeshnyavy.customizer/fonts/yami, из yami).
-#   rumda       — система как stock; пиксельный Dogica Pixel в оболочке, Terminess в терминале — райс Rumda
+#                 терминал и код — DotMatrix Term (Tiny5 и DotGothic16, OFL — kamradsmeshnyavy.customizer/fonts/yami, из yami).
+#   rumda       — система как stock; пиксельный Dogica Pixel в оболочке, DotMatrix Term в терминале — райс Rumda
 #                 (Dogica Pixel — Roberto Mocci, SIL OFL 1.1, kamradsmeshnyavy.customizer/fonts/rumda).
 #   surface     — система как stock; Manrope в оболочке, терминал и код — CMU Typewriter Text, как у surface-dots
 #                 (Manrope, Newsreader, EB Garamond — OFL, Google Fonts; CMU Typewriter — OFL, cm-unicode;
@@ -68,12 +68,12 @@
 #   angelos     — система как stock; оболочка — Pixeloid Sans, терминал и код — Pixeloid Mono, как у angelOS (райс AngelOS;
 #                 шрифты — kamradsmeshnyavy.customizer/fonts/angelos).
 #   room        — система как stock; Pixelify Sans в оболочке, Departure Mono в терминале и коде (райс Cozy Room).
-#   hex         — система как stock; Terminess Nerd Font Mono в оболочке, терминале и коде — райс HEX. Профили райса со своим
+#   hex         — система как stock; DotMatrix Term в оболочке, терминале и коде — райс HEX. Профили райса со своим
 #                 шрифтом: hex-wire — Share Tech Mono, hex-pixel — Departure Mono, hex-crt — VT323 HEX (VT323 Питера Халла, SIL OFL 1.1, без
 #                 лигатур и с кириллицей из Terminus — kamradsmeshnyavy.customizer/fonts/hex, scripts/build-vt323.py; буквы
-#                 узкие, поэтому кегль терминала и VS Code крупнее). В Share Tech Mono кириллицы нет — она из Terminess
+#                 узкие, поэтому кегль терминала и VS Code крупнее). В Share Tech Mono кириллицы нет — она из DotMatrix Term
 #                 (MONO_FALLBACK).
-#   crt         — система как stock; Terminess Nerd Font Mono в оболочке, терминале и коде, как у Retro (elifouts).
+#   crt         — система как stock; DotMatrix Term в оболочке, терминале и коде, как у Retro (elifouts).
 #   modern      — система как stock; Code New Roman Nerd Font в оболочке, терминале и коде, как у Modern (elifouts).
 #   yami-ui     — пиксельно везде, как в программах самого yami (fontUi): Tiny5 ещё и в приложениях GTK / Qt.
 # Caveat, Pangolin, Pixelify Sans и Monaspace Radon (OFL) лежат в kamradsmeshnyavy.customizer/fonts.
@@ -137,18 +137,18 @@ PROFILES=(
   "vitreus-doodle|liquid|$STOCK_FONT|$STOCK_FONT|Kalam|System as stock; Kalam only in the shell titles — the Vitreus Doodle theme"
   "vitreus-paper|liquid|$STOCK_FONT|$STOCK_FONT|Fuzzy Bubbles|System as stock; Fuzzy Bubbles only in the shell titles — the Vitreus Paper theme"
   "vitreus-proxy|liquid|$STOCK_FONT|$STOCK_FONT|Titan One|System as stock; Titan One only in the shell titles — the Vitreus Proxy theme"
-  "yami|yami|$STOCK_FONT|Terminess Nerd Font Mono|Tiny5|System as stock; the pixel Tiny5 in the whole shell (bar, panels, launcher, widgets) and Terminess in the terminal and code — the yami rice"
-  "yami-ui|yami|Tiny5|Terminess Nerd Font Mono|Tiny5|Pixel everywhere like yami's own apps: Tiny5 in GTK / Qt apps (Nautilus, dialogs) and the shell, Terminess in the terminal and code"
-  "rumda|rumda|$STOCK_FONT|Terminess Nerd Font Mono|Dogica Pixel|System as stock; the pixel Dogica Pixel in the shell (bar, panels, launcher) and Terminess in the terminal and code — the Rumda rice"
+  "yami|yami|$STOCK_FONT|DotMatrix Term|Tiny5|System as stock; the pixel Tiny5 in the whole shell (bar, panels, launcher, widgets) and DotMatrix Term in the terminal and code — the yami rice"
+  "yami-ui|yami|Tiny5|DotMatrix Term|Tiny5|Pixel everywhere like yami's own apps: Tiny5 in GTK / Qt apps (Nautilus, dialogs) and the shell, DotMatrix Term in the terminal and code"
+  "rumda|rumda|$STOCK_FONT|DotMatrix Term|Dogica Pixel|System as stock; the pixel Dogica Pixel in the shell (bar, panels, launcher) and DotMatrix Term in the terminal and code — the Rumda rice"
   "surface|surface|$STOCK_FONT|CMU Typewriter Text|Manrope|System as stock; Manrope in the shell (bar, panels, launcher) and the typewriter CMU Typewriter Text in the terminal and code — the surface-dots rice"
   "cozytile|cozytile|$STOCK_FONT|JetBrainsMono Nerd Font|JetBrainsMono Nerd Font|System as stock; JetBrains Mono Nerd Font in the shell, the terminal and code — the Cozytile rice"
   "unit3|unit3|$STOCK_FONT|Share Tech Mono|Share Tech Mono|System as stock; Share Tech Mono in the shell, the terminal and code — the Unit-3 rice (NieR:Automata)"
   "space|space|$STOCK_FONT|JetBrainsMono Nerd Font|JetBrainsMono Nerd Font|System as stock; JetBrains Mono Nerd Font in the shell, the terminal and code — the Space rice (elifouts)"
-  "crt|crt|$STOCK_FONT|Terminess Nerd Font Mono|Terminess Nerd Font Mono|System as stock; Terminess Nerd Font Mono in the shell, the terminal and code — the Retro CRT rice (elifouts)"
+  "crt|crt|$STOCK_FONT|DotMatrix Term|DotMatrix Term|System as stock; DotMatrix Term in the shell, the terminal and code — the Retro CRT rice (elifouts)"
   "monochrome|monochrome|JetBrainsMono Nerd Font|JetBrainsMono Nerd Font|JetBrainsMono Nerd Font|JetBrains Mono Nerd Font everywhere — system, shell, terminal and code, as in the Mono rice (agridyne)"
   "wired|wired|$STOCK_FONT|CaskaydiaCove Nerd Font Mono|CaskaydiaCove Nerd Font|System as stock; CaskaydiaCove Nerd Font in the shell, the terminal and code — the Wired rice (after erdajt/hyprdots)"
-  "hex|hex|$STOCK_FONT|Terminess Nerd Font Mono|Terminess Nerd Font Mono|System as stock; Terminess Nerd Font Mono in the shell, the terminal and code — the HEX rice"
-  "hex-wire|hex|$STOCK_FONT|Share Tech Mono|Share Tech Mono|As hex, but Share Tech Mono (Cyrillic from Terminess) — HEX Mono, Matrix, Netrunner"
+  "hex|hex|$STOCK_FONT|DotMatrix Term|DotMatrix Term|System as stock; DotMatrix Term in the shell, the terminal and code — the HEX rice"
+  "hex-wire|hex|$STOCK_FONT|Share Tech Mono|Share Tech Mono|As hex, but Share Tech Mono (Cyrillic from DotMatrix Term) — HEX Mono, Matrix, Netrunner"
   "hex-pixel|hex|$STOCK_FONT|Departure Mono|Departure Mono|As hex, but the pixel Departure Mono — HEX Pastel, Synthwave"
   "hex-crt|hex|$STOCK_FONT|VT323 HEX|VT323 HEX|As hex, but VT323, the font of a DEC terminal (with Cyrillic), in a larger size — HEX CRT, Amber"
   "modern|modern|$STOCK_FONT|CodeNewRoman Nerd Font Mono|CodeNewRoman Nerd Font Propo|System as stock; Code New Roman Nerd Font in the shell, the terminal and code — the Modern rice (elifouts)"
@@ -165,7 +165,7 @@ declare -A FALLBACK_SANS=(["nothing-os-test"]="Geist" ["ndot-test"]="DotMatrix B
 
 # Моноширинный без кириллицы и рамок: недостающее — из этого шрифта (kitty symbol_map, ghostty font-codepoint-map,
 # остальным — fontconfig), иначе каждая программа берёт свой случайный.
-declare -A MONO_FALLBACK=(["Share Tech Mono"]="Terminess Nerd Font Mono")
+declare -A MONO_FALLBACK=(["Share Tech Mono"]="DotMatrix Term")
 MONO_FALLBACK_RANGES="U+0400-U+052F,U+2010-U+2027,U+2030-U+205E,U+20A0-U+20BF,U+2116,U+2190-U+21FF,U+2200-U+22FF"
 
 notify() { notify-send -t 4000 "Fonts" "$1" 2>/dev/null || echo "$1" >&2; }
@@ -255,6 +255,18 @@ build_board() {
     fc-cache -f "$BUILD_DIR" >/dev/null
 }
 
+# DotMatrix Term — Terminess Nerd Font Mono с русскими «в д и й» и курсивом в ячейке, без лигатур: терминал, код и
+# оболочка райсов Retro CRT, HEX, yami, Rumda и кириллица для Share Tech Mono.
+build_term() {
+  command -v uv >/dev/null || { notify "uv is needed to build DotMatrix Term"; return 1; }
+  [[ -f ${TERMINESS}Mono-Regular.ttf ]] || return 1
+  mkdir -p "$BUILD_DIR"
+  uv run -q --with fonttools python3 -I "$FONT_SCRIPTS/dotmatrix-pixel.py" \
+    "${TERMINESS}Mono-Regular.ttf" "${TERMINESS}Mono-Bold.ttf" "$BUILD_DIR" --term >/dev/null &&
+    cp "$FONT_SCRIPTS/../fonts/OFL.txt" "$BUILD_DIR/" &&
+    fc-cache -f "$BUILD_DIR" >/dev/null
+}
+
 # DotMatrix Mono, DotMatrix Pixel, DotMatrix LED и DotMatrix Board — из официальных шрифтов (fonttools через uv).
 build_fonts() {
   command -v uv >/dev/null || { notify "uv is needed to build DOT-MATRIX fonts"; return 1; }
@@ -266,6 +278,7 @@ build_fonts() {
   fi
   cp "$FONT_SCRIPTS/../fonts/OFL.txt" "$BUILD_DIR/"
   fc-cache -f "$BUILD_DIR" >/dev/null
+  build_term || true
   build_dots || true
   build_board || true
 }
@@ -470,6 +483,10 @@ apply() {
   if [[ $mono == "DotMatrix LED" ]] && ! has_font "$mono"; then
     notify "Building $mono…"
     { has_font "DotMatrix Pixel" || build_fonts; } && build_dots || { notify "Could not build $mono"; exit 1; }
+  fi
+  if [[ $mono == "DotMatrix Term" || ${MONO_FALLBACK[$mono]:-} == "DotMatrix Term" ]] && ! has_font "DotMatrix Term"; then
+    notify "Building DotMatrix Term…"
+    build_term || { notify "Could not build DotMatrix Term. Install: sudo pacman -S ttf-terminus-nerd uv"; exit 1; }
   fi
   if [[ $mono == DotMatrix* ]] && ! has_font "$mono"; then
     notify "Building $mono…"

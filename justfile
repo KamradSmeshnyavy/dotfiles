@@ -126,7 +126,7 @@ wallpaper-fx-outline-install:
 wallpaper-fx-outline-warm *dirs:
     {{justfile_directory()}}/apps/omarchy-shell/plugins/kamradsmeshnyavy.background/scripts/wallpaper-fx-outline warm {{dirs}}
 
-# Собрать DotMatrix Mono (Geist Mono + лигатуры) и DotMatrix Pixel (Terminus: русские «в д и й», курсив, лигатуры)
+# Собрать DotMatrix Mono (Geist Mono + лигатуры) и DotMatrix Pixel (Terminus: русские «в д и й», курсив, лигатуры; DotMatrix Term — без лигатур)
 [linux]
 dotmatrix-fonts:
     {{justfile_directory()}}/scripts/bin/omarchy-font-profile build-fonts

@@ -88,6 +88,9 @@ moveBarWidget`), ⏎ или x — убрать с бара / вернуть. У�
   - Правки сделаны и в контурах, и во встроенных битмапах 12–32 px: на этих размерах FreeType берёт битмап.
     У ghostty 12 pt при масштабе 2 — это 32 px.
   - Исходники Terminus скачиваются с SourceForge (sha256 сверяется) в `~/.cache/dotmatrix-fonts`.
+- **DotMatrix Term** (`dotmatrix-pixel.py --term`) — те же буквы и курсив, что у DotMatrix Pixel, но без лигатур, из
+  Terminess Nerd Font Mono. Заменяет Terminess в терминале, коде и оболочке Retro CRT, HEX, yami и Rumda и даёт кириллицу
+  для Share Tech Mono (Unit-3, HEX). Без него оболочка берёт Terminess.
 - **DotMatrix Board** (Mono и Sans, `dotmatrix-board.py`) — «точки везде» профилей `dots-all-test-a…f`. Пока идёт
   выбор, собираются шесть вариантов точки (`BOARD_VARIANTS` в `omarchy-font-profile`): семейства «DotMatrix Board A…F»,
   A/B/C — круглая 65/72/80 % шага, D/E/F — квадратная (LCD) с теми же размерами.

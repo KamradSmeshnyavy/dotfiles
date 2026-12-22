@@ -13,7 +13,7 @@ import qs.Commons
 SkinBase {
   id: root
 
-  readonly property string term: Qt.fontFamilies().indexOf("Terminess Nerd Font Mono") !== -1 ? "Terminess Nerd Font Mono" : root.mono
+  readonly property string term: ["DotMatrix Term", "Terminess Nerd Font Mono"].find(f => Qt.fontFamilies().indexOf(f) !== -1) || root.mono
   readonly property int size: 14
   readonly property int rowH: 22
   readonly property int rows: 9
