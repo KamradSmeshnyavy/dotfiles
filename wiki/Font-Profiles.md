@@ -12,7 +12,7 @@ omarchy-font-profile list        # every profile with a description
 omarchy-font-profile nothing     # apply one
 ```
 
-Or in the Customizer: Desktop → Widgets → **System fonts**. Styles set a profile too (DOT-MATRIX → `pixel`, Retro →
+Or in the Customizer: Desktop → Widgets → **System fonts**. Styles set a profile too (DOT-MATRIX → `dot`, Retro →
 `retro`, Paper → the paper ones).
 
 > The script and the DotMatrix fonts live in the full dotfiles (`scripts/bin/omarchy-font-profile`); with only the

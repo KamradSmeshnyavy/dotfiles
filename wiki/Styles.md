@@ -28,7 +28,7 @@ parts a style applies (`~/.config/omarchy/customizer/style-apply.json`); "Restor
 | **Retro CRT** | after the Retro style of [elifouts/Dotfiles](https://github.com/elifouts/Dotfiles): an old green-screen terminal — its CRT shader over the whole screen (Super+Alt+C), wallpapers traced into the tube colour, a text bar of readouts, Terminess, its sharp `snap` motion |
 
 | **Modern** | after the Modern style of [elifouts/Dotfiles](https://github.com/elifouts/Dotfiles): dark frosted glass over the wallpaper with colours from it (pywal), bar pills that grow into cards, an island on Super+M, his Home dashboard, a radial launcher with Apps / Commands / Keybinds, a bottom wallpaper carousel, his boot animation, Code New Roman, fluid motion; profiles Default / Sun / Gruvbox / Neon / Zen and colours in the settings sheet (Super+Alt+I) |
-| **DOT-MATRIX** | the Nothing OS look: dot-matrix type, LED meters, hardware cards, windows flush against a bezel frame, the `pixel` font profile |
+| **DOT-MATRIX** | the Nothing OS look: dot-matrix type, LED meters, hardware cards, windows flush against a bezel frame, the `dot` font profile |
 
 Panels of the widgets, OSD and notifications follow the style through `~/.config/omarchy/style.json` (shadows, animation
 speed, material, corners, typeface).

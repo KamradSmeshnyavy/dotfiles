@@ -162,11 +162,14 @@ Three axes: theme — colours and wallpapers, **style** — shape, preset — th
 
 Customizer → Presets → **Style** → DOT-MATRIX (`styles/dotmatrix.json` in the customizer) — DOT-MATRIX on top of the
 current theme: window geometry, bar, lock screen, launcher, widgets, OSD, notifications, animations, transparency,
-blur, sounds, Glyph and the `pixel` font profile, plus the "no gaps" toggle (windows flush against the frame, no
+blur, sounds, Glyph and the `dot` font profile, plus the "no gaps" toggle (windows flush against the frame, no
 window borders; other styles turn it off). Built from the `nothing-hacking` preset. Sections merge into the current
 settings (which widgets are visible is left alone). Flat, Glass, Fluent, Paper, Neon, Neumorph, Brutal, Retro and your
 own styles are in the same list; what to apply is set by the toggles under it
 (`~/.config/omarchy/customizer/style-apply.json`).
+
+Defaults of the style: Super+M — the settings drawer (`settingsPanel: auto` → `drawer`; the instrument panel is
+`instrument`), a light dim behind the launcher (`backdrop: 0.7`).
 
 Customizer → Presets → DOT-MATRIX refers to the style (`"style": "dotmatrix"`) and also sets the `dotmatrix` theme and
 wallpapers. Preset toggles — `~/.config/omarchy/customizer/preset-apply.json`. "Restore the previous setup" is a

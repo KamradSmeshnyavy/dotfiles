@@ -12,7 +12,7 @@ omarchy-font-profile list        # все профили с описанием
 omarchy-font-profile nothing     # применить
 ```
 
-Или в Customizer: Рабочий стол → Виджеты → **Шрифты системы**. Стили тоже ставят профиль (DOT-MATRIX → `pixel`, Retro →
+Или в Customizer: Рабочий стол → Виджеты → **Шрифты системы**. Стили тоже ставят профиль (DOT-MATRIX → `dot`, Retro →
 `retro`, Paper — бумажные).
 
 > Скрипт и шрифты DotMatrix — часть полных dotfiles (`scripts/bin/omarchy-font-profile`); если стоят только плагины,
