@@ -6,6 +6,8 @@
   omarchy-hex-recon --watch 3    снимок каждые 3 с, скорости — разность счётчиков (первый снимок — без скоростей)
   --full                         внешние адреса целиком; без ключа — «142.250.x.x» (обои попадают в записи экрана)
 
+  omarchy-hex-recon xray [--watch 1]   рентген окон: что внутри у каждого видимого окна (см. xray ниже)
+
   self   {name, ip, dev, rx, tx}         этот компьютер; скорости — байт/с
   gw     {ip}                            шлюз, null — сети нет
   lan    [{id, name, ip, rx, tx}]        соседи по локальной сети (кто отвечал)
@@ -217,10 +219,147 @@ def snapshot(r):
     }
 
 
+# ── рентген окон ──
+
+def stat(pid):
+    with open(f"/proc/{pid}/stat") as f:
+        s = f.read()
+    v = s[s.rindex(")") + 2:].split()
+    # родитель, группа переднего плана терминала, такты, потоки, когда запущен
+    return {"ppid": int(v[1]), "pgrp": int(v[2]), "fg": int(v[5]), "ticks": int(v[11]) + int(v[12]), "threads": int(v[17]), "start": int(v[19])}
+
+
+def memory(pid):
+    """PSS: общая память делится между процессами, поэтому сумма по дереву браузера честная. Чужой процесс — RSS."""
+    try:
+        with open(f"/proc/{pid}/smaps_rollup") as f:
+            return int(re.search(r"^Pss:\s+(\d+)", f.read(), re.M)[1]) * 1024
+    except (OSError, TypeError):
+        try:
+            with open(f"/proc/{pid}/statm") as f:
+                return int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE")
+        except OSError:
+            return 0
+
+
+def read(path):
+    try:
+        with open(path, "rb") as f:
+            return f.read().replace(b"\0", b" ").decode("utf-8", "replace").strip()
+    except OSError:
+        return ""
+
+
+def tmux():
+    """Клиент tmux (pid) → [оболочки всех панелей его сеанса], первой — та, что на экране. Программы в tmux — потомки
+    его сервера, а не окна терминала, без этого рентген видел бы пустой терминал."""
+    panes, res = {}, {}
+    for line in out("tmux", "list-panes", "-a", "-F", "#{session_id} #{window_active}#{pane_active} #{pane_pid}").splitlines():
+        sid, act, pid = line.split()
+        panes.setdefault(sid, []).insert(0 if act == "11" else len(panes.get(sid, [])), int(pid))
+    for line in out("tmux", "list-clients", "-F", "#{client_pid} #{session_id}").splitlines() if panes else []:
+        pid, sid = line.split()
+        res[int(pid)] = panes.get(sid, [])
+    return res
+
+
+def xray(old):
+    """Окна, видимые сейчас на мониторах, и их деревья процессов:
+    {wins: [{x, y, w, h, class, title, pid, x11, shared, procs, threads, cpu, mem, up, run, cwd, tmux, conns, listen, more, local}]}
+    cpu — доля одного ядра в % (null в первом снимке); run / cwd — программа на переднем плане терминала; shared — сколько
+    окон у этого процесса (данные у них общие)."""
+    try:
+        clients = json.loads(out("hyprctl", "clients", "-j") or "[]")
+        shown = set()
+        for m in json.loads(out("hyprctl", "monitors", "-j") or "[]"):
+            shown.add((m.get("specialWorkspace") or {}).get("id") or (m.get("activeWorkspace") or {}).get("id"))
+    except ValueError:
+        return {"wins": []}, old
+    wins = [c for c in clients if c.get("mapped") and not c.get("hidden") and (c.get("workspace") or {}).get("id") in shown]
+    # окно во весь экран закрывает соседей по столу
+    full = {c["workspace"]["id"] for c in wins if c.get("fullscreen")}
+    wins = [c for c in wins if c.get("fullscreen") or c["workspace"]["id"] not in full]
+
+    ps, kids = {}, {}
+    for d in os.listdir("/proc"):
+        if d.isdigit():
+            try:
+                ps[int(d)] = stat(d)
+            except (OSError, ValueError, IndexError):
+                pass
+    for pid, p in ps.items():
+        kids.setdefault(p["ppid"], []).append(pid)
+    now, hz = time.monotonic(), os.sysconf("SC_CLK_TCK")
+    dt = now - old["at"] if old else 0
+    uptime = float(read("/proc/uptime").split()[0])
+
+    socks, listen = {}, {}
+    for line in out("ss", "-tunpH", "state", "established").splitlines():
+        f = line.split()
+        dst, port = split(f[4]) if len(f) > 5 else ("", "")
+        for pid in {int(x) for x in re.findall(r"pid=(\d+)", line)}:
+            socks.setdefault(pid, []).append((dst, port))
+    for line in out("ss", "-tlnpH").splitlines():
+        f = line.split()
+        for pid in {int(x) for x in re.findall(r"pid=(\d+)", line)}:
+            listen.setdefault(pid, set()).add(int(split(f[3])[1]))
+
+    res, mux = [], tmux()
+    for c in wins:
+        root, tree, todo = c["pid"], [], [c["pid"]]
+        while todo:
+            p = todo.pop()
+            if p in ps and p not in tree:
+                tree.append(p); todo += kids.get(p, []) + mux.get(p, [])
+        cpu = None
+        if dt > 0:
+            cpu = sum(max(0, ps[p]["ticks"] - old["ticks"].get(p, ps[p]["ticks"])) for p in tree) / hz / dt * 100
+        # терминал: на переднем плане — последняя группа, у которой есть tty
+        run = cwd = ""
+        inner = next((ps[mux[p][0]]["fg"] for p in tree if mux.get(p) and mux[p][0] in ps), 0)
+        front = inner if inner > 0 else next((ps[p]["fg"] for p in tree if p != root and ps[p]["fg"] > 0), 0)
+        if front in ps:
+            run = re.sub(r"^\S*/", "", read(f"/proc/{front}/cmdline")).replace(os.path.expanduser("~"), "~")[:80]
+            try:
+                cwd = os.readlink(f"/proc/{front}/cwd").replace(os.path.expanduser("~"), "~", 1)
+            except OSError:
+                pass
+        far, near = {}, 0
+        for p in tree:
+            for dst, port in socks.get(p, []):
+                if dst.startswith("127.") or dst == "::1":
+                    near += 1
+                else:
+                    k = f"{label(dst)}:{port}"
+                    far[k] = far.get(k, 0) + 1
+        top = sorted(far.items(), key=lambda x: (-x[1], x[0]))
+        ports = sorted(set().union(*(listen.get(p, set()) for p in tree))) if tree else []
+        res.append({
+            "x": c["at"][0], "y": c["at"][1], "w": c["size"][0], "h": c["size"][1], "class": c.get("class", ""),
+            "title": c.get("title", ""), "pid": root, "x11": bool(c.get("xwayland")),
+            "shared": sum(1 for o in clients if o["pid"] == root), "procs": len(tree),
+            "threads": sum(ps[p]["threads"] for p in tree), "cpu": None if cpu is None else round(cpu, 1),
+            "mem": sum(memory(p) for p in tree), "tmux": inner > 0,
+            "up": int(uptime - ps[root]["start"] / hz) if root in ps else 0,
+            "run": run, "cwd": cwd, "conns": [[k, n] for k, n in top[:5]], "more": max(0, len(top) - 5), "local": near,
+            "listen": ports[:6],
+        })
+    return {"wins": res}, {"at": now, "ticks": {p: v["ticks"] for p, v in ps.items()}}
+
+
 def main():
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)
-    r = Rates()
     every = float(sys.argv[sys.argv.index("--watch") + 1]) if "--watch" in sys.argv else 0
+    if "xray" in sys.argv:
+        old = None
+        while True:
+            first = old is None
+            res, old = xray(old)
+            print(json.dumps(res, ensure_ascii=False, separators=(",", ":")), flush=True)
+            if not every:
+                return
+            time.sleep(0.3 if first else every)  # загрузка процессора нужна сразу
+    r = Rates()
     while True:
         print(json.dumps(snapshot(r), ensure_ascii=False, separators=(",", ":")), flush=True)
         if not every:
