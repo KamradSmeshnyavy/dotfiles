@@ -9,7 +9,7 @@
 #   omarchy-lock-themes set <тема>        поставить тему на экран блокировки (lock-design.json)
 #   omarchy-lock-themes preview <тема>    показать тему на экране без блокировки (Esc — закрыть)
 #   omarchy-lock-themes update            обновить скачанное
-#   omarchy-lock-themes sddm <тема>       тема qylock или своя из omarchy-themes/sddm-themes (glyph) на экране входа SDDM (sudo; файлы — оригинал из git, без
+#   omarchy-lock-themes sddm <тема>       тема qylock или своя из omarchy-themes/sddm-themes (glyph, wired, hex, caelestia) на экране входа SDDM (sudo; файлы — оригинал из git, без
 #                                         правки импортов: у SDDM свои SddmComponents, а домашний каталог ему не виден)
 #   omarchy-lock-themes sddm-test <тема>  показать её в настоящем greeter'е SDDM в окне, без sudo и выхода
 #   omarchy-lock-themes sddm reset        вернуть тему входа Omarchy

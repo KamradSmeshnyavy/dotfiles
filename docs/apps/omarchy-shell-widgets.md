@@ -75,6 +75,11 @@ mode can be switched when `power-profiles-daemon` or `tlp-pd` is running; otherw
 `hjkl` move, `Esc` goes back. "Keybinds" lists the live bindings from Hyprland, "Windows" leads to the matching Customizer
 sections, "Lock screen" holds the switches of Caelestia's own lock screen. A page straight away: `quickshell -p /usr/share/omarchy/shell ipc call caelestia settingsPage <id>`.
 
+In Caelestia the system wallpaper and theme pickers open in its launcher's carousel (arrows, search as you type). Its login
+screen for SDDM is `omarchy-themes/sddm-themes/caelestia` — the lock card with sessions, a calendar and power: look at it with
+`omarchy-lock-themes sddm-test caelestia`, install with `omarchy-lock-themes sddm caelestia` (sudo). Colours, wallpaper and
+language are copied at install time: after switching the theme, run the install again. `omarchy-lock-themes sddm reset` — back to stock.
+
 `Super+N` (`omarchy-shell widgets toggleNotifications`) — the notification history; in Caelestia, its sidebar.
 
 **Space** (after the Space style of [elifouts/Dotfiles](https://github.com/elifouts/Dotfiles), GPL-3.0): the dashboard is a visor (`DashSpace.qml` — corner brackets, the clock, cut-corner plates for the system, processor, memory, graphics, link and music with cell meters), Super+M is an onboard computer (`menus/MenuSpace.qml` — a ship in the centre and the sections as planets on a tilted orbit; wheel or `[` `]` turns it, the chosen planet flies in and unfolds into a HUD plate), the player is a NOW PLAYING plate (`players/PlayerSpace.qml`), the workspace overview is his own star map ported as it is (`voyage/`, `overviewStyle: voyage`: take off from the land, fly freely, land on planets; landing in another world recolours the desktop) or a 3D star map (`OverviewStarmap.qml`, `overviewStyle: starmap`, Qt Quick 3D): a galaxy whose core is your workspaces and whose outer belt holds uncharted worlds, and inside a system your windows are planets; route mode (h/l along the route, arrows show where a key leads) or free WASD flight, F switches. Labels decode through noise (`SpaceDecode.qml`, a copy of the bar's).

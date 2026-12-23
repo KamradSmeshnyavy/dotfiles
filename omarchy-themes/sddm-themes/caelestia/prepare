@@ -1,0 +1,87 @@
+#!/usr/bin/python3 -I
+"""Тема входа Caelestia: дописать в копию темы ($1) theme.conf — роли Material и цвета терминала текущей темы Omarchy
+(caelestia.json; тема другая — Caelestia Dark), язык Customizer — и её обои: как есть и размытые (размытие считается
+здесь, а не в greeter'е). ~/.face, если есть, — в портрет. Greeter SDDM домашний каталог не видит.
+Зовёт omarchy-lock-themes sddm / sddm-test."""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+out, home = sys.argv[1], os.path.expanduser("~")
+theme = f"{home}/.local/state/omarchy/current/theme"
+ROLES = ("surface surfaceContainer surfaceContainerHigh surfaceContainerHighest onSurface onSurfaceVariant outline "
+         "outlineVariant primary onPrimary secondary secondaryContainer onSecondaryContainer tertiary error shadow").split()
+DARK = dict(zip(ROLES, "#0a0f0f #131b1a #192120 #1d2827 #dce8e6 #a2adac #6d7876 #3f4a49 #9bd0cc #0d4845 #b0ccc9 #27403e "
+                       "#a9c5c2 #d5efff #fa746f #000000".split()))
+TERM = "#6d7876 #769e00 #56e2c0 #81fcce #76b6b3 #7aaee9 #83d8c9 #dce8e6".split()
+
+
+def load(path, default):
+    try:
+        return json.load(open(path))
+    except (OSError, ValueError):
+        return default
+
+
+t = load(f"{theme}/caelestia.json", None)
+roles = {**DARK, **{k: v for k, v in (t or {}).get("roles", {}).items() if k in ROLES}}
+term = TERM
+if t:
+    try:
+        toml = open(f"{theme}/colors.toml").read()
+        names = "muted red green yellow blue magenta cyan foreground".split()
+        found = [re.search(rf'^(?:color{i}|{n})\s*=\s*"(#[0-9a-fA-F]{{6}})"', toml, re.M) for i, n in enumerate(names)]
+        term = [m.group(1) if m else TERM[i] for i, m in enumerate(found)]
+    except OSError:
+        pass
+
+lang = load(f"{home}/.config/omarchy/customizer.json", {}).get("lang") or os.environ.get("LANG", "en")[:2]
+lines = ["[General]"] + [f"{k}={v}" for k, v in roles.items()] + [f"term{i}={c}" for i, c in enumerate(term)]
+lines += [f"lang={lang}", f"light={str((t or {}).get('mode') == 'light').lower()}"]
+
+try:
+    osr = dict(l.rstrip("\n").split("=", 1) for l in open("/etc/os-release") if "=" in l)
+    lines.append("os=" + osr.get("NAME", "Linux").strip('"'))
+except OSError:
+    pass
+
+# обои: у видео — первый кадр
+wall = os.path.realpath(f"{home}/.local/state/omarchy/current/background")
+tmp = os.path.join(out, "frame.png")
+note = "без обоев"
+if os.path.isfile(wall):
+    src = wall
+    if re.search(r"\.(mp4|m4v|mov|webm|mkv|avi|gif)$", wall, re.I):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wall, "-frames:v", "1", tmp], check=False)
+        src = tmp
+    fit = ["-resize", "2880x1800^", "-gravity", "center", "-extent", "2880x1800"]
+    ok = subprocess.run(["magick", src + "[0]", *fit, "-quality", "90", f"{out}/background.jpg"], check=False).returncode == 0 \
+        and subprocess.run(["magick", f"{out}/background.jpg", "-resize", "20%", "-blur", "0x11", "-quality", "92",
+                            f"{out}/blurred.jpg"], check=False).returncode == 0
+    if ok:
+        lines += ["background=background.jpg", "blurred=blurred.jpg"]
+        note = "обои " + os.path.basename(wall)
+    if os.path.exists(tmp):
+        os.remove(tmp)
+
+for face in (f"{home}/.face", f"{home}/.face.icon"):
+    if os.path.isfile(face):
+        shutil.copy(face, f"{out}/face")
+        lines.append("face=face")
+        break
+
+# значки: системный шрифт greeter видит сам, шрифт из домашнего каталога — копируем
+r = subprocess.run(["fc-match", "-f", "%{family}|%{file}", "Material Symbols Rounded"], capture_output=True, text=True).stdout
+fam, _, path = r.partition("|")
+if "Material Symbols Rounded" not in fam:
+    print("caelestia: нет шрифта Material Symbols Rounded — вместо значков будут пустые места "
+          "(пакет ttf-material-symbols-variable)", file=sys.stderr)
+elif not path.startswith("/usr/"):
+    shutil.copy(path, f"{out}/icons.ttf")
+    lines.append("icons=icons.ttf")
+
+open(os.path.join(out, "theme.conf"), "w").write("\n".join(lines) + "\n")
+print(f"caelestia: палитра {'текущей темы' if t else 'Caelestia Dark'}, {note} → theme.conf")

@@ -1,0 +1,10 @@
+[SddmGreeterTheme]
+Name=caelestia
+Description=Caelestia rice login: the lock card with a clock, a morphing password field, sessions and power
+Type=sddm-theme
+Version=0.1
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=caelestia
+Theme-API=2.0
+QtVersion=6
