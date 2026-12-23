@@ -147,6 +147,7 @@ PROFILES=(
   "crt|crt|$STOCK_FONT|DotMatrix Term|DotMatrix Term|System as stock; DotMatrix Term in the shell, the terminal and code — the Retro CRT rice (elifouts)"
   "monochrome|monochrome|JetBrainsMono Nerd Font|JetBrainsMono Nerd Font|JetBrainsMono Nerd Font|JetBrains Mono Nerd Font everywhere — system, shell, terminal and code, as in the Mono rice (agridyne)"
   "wired|wired|$STOCK_FONT|CaskaydiaCove Nerd Font Mono|CaskaydiaCove Nerd Font|System as stock; CaskaydiaCove Nerd Font in the shell, the terminal and code — the Wired rice (after erdajt/hyprdots)"
+  "caelestia|caelestia|$STOCK_FONT|JetBrainsMono Nerd Font|Google Sans Flex|System as stock; Google Sans Flex in the shell and JetBrains Mono Nerd Font in the terminal and code — the Caelestia rice (caelestia-dots)"
   "hex|hex|$STOCK_FONT|DotMatrix Term|DotMatrix Term|System as stock; DotMatrix Term in the shell, the terminal and code — the HEX rice"
   "hex-wire|hex|$STOCK_FONT|Share Tech Mono|Share Tech Mono|As hex, but Share Tech Mono (Cyrillic from DotMatrix Term) — HEX Mono, Matrix, Netrunner"
   "hex-pixel|hex|$STOCK_FONT|Departure Mono|Departure Mono|As hex, but the pixel Departure Mono — HEX Pastel, Synthwave"

@@ -211,6 +211,14 @@
     ~/.local/share/omarchy-bruteon/shell:
       path: omarchy-themes/rices/bruteon/shell
       if: "[ `uname` = Linux ]"
+    # райс Caelestia (caelestia-dots, порт omacale, GPL-3.0; сабмодуль omarchy-rices): код оболочки — один путь на
+    # все плагины — и его шрифты (Google Sans Flex, Rubik)
+    ~/.local/share/omarchy-caelestia/shell:
+      path: omarchy-themes/rices/caelestia/shell
+      if: "[ `uname` = Linux ]"
+    ~/.local/share/fonts/caelestia:
+      path: omarchy-themes/rices/caelestia/shell/assets/fonts
+      if: "[ `uname` = Linux ]"
     # скрипты райсов elifouts (Space, Retro CRT, Modern) из сабмодуля omarchy-rices
     ~/.local/bin/omarchy-crt-colors:
       path: omarchy-themes/rices/crt/colors.py
@@ -737,6 +745,93 @@
       if: "[ `uname` = Linux ]"
     ~/.config/omarchy/themes/cozytile-carbon-color:
       path: omarchy-themes/rices/cozytile/carbon-color
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-catppuccin-frappe:
+      path: omarchy-themes/rices/caelestia/catppuccin-frappe
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-catppuccin-latte:
+      path: omarchy-themes/rices/caelestia/catppuccin-latte
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-catppuccin-macchiato:
+      path: omarchy-themes/rices/caelestia/catppuccin-macchiato
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-catppuccin-mocha:
+      path: omarchy-themes/rices/caelestia/catppuccin-mocha
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-dark:
+      path: omarchy-themes/rices/caelestia/dark
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-darkgreen-hard:
+      path: omarchy-themes/rices/caelestia/darkgreen-hard
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-darkgreen-medium:
+      path: omarchy-themes/rices/caelestia/darkgreen-medium
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-dracula:
+      path: omarchy-themes/rices/caelestia/dracula
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-everblush:
+      path: omarchy-themes/rices/caelestia/everblush
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-everforest-hard:
+      path: omarchy-themes/rices/caelestia/everforest-hard
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-everforest-medium-dark:
+      path: omarchy-themes/rices/caelestia/everforest-medium-dark
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-everforest-medium-light:
+      path: omarchy-themes/rices/caelestia/everforest-medium-light
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-everforest-soft:
+      path: omarchy-themes/rices/caelestia/everforest-soft
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-gruvbox-hard-dark:
+      path: omarchy-themes/rices/caelestia/gruvbox-hard-dark
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-gruvbox-hard-light:
+      path: omarchy-themes/rices/caelestia/gruvbox-hard-light
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-gruvbox-medium-dark:
+      path: omarchy-themes/rices/caelestia/gruvbox-medium-dark
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-gruvbox-medium-light:
+      path: omarchy-themes/rices/caelestia/gruvbox-medium-light
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-gruvbox-soft-dark:
+      path: omarchy-themes/rices/caelestia/gruvbox-soft-dark
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-gruvbox-soft-light:
+      path: omarchy-themes/rices/caelestia/gruvbox-soft-light
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-light:
+      path: omarchy-themes/rices/caelestia/light
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-nord:
+      path: omarchy-themes/rices/caelestia/nord
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-oldworld:
+      path: omarchy-themes/rices/caelestia/oldworld
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-onedark:
+      path: omarchy-themes/rices/caelestia/onedark
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-rosepine-dawn:
+      path: omarchy-themes/rices/caelestia/rosepine-dawn
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-rosepine-main:
+      path: omarchy-themes/rices/caelestia/rosepine-main
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-rosepine-moon:
+      path: omarchy-themes/rices/caelestia/rosepine-moon
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-shadotheme:
+      path: omarchy-themes/rices/caelestia/shadotheme
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-solarized:
+      path: omarchy-themes/rices/caelestia/solarized
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/caelestia-tokyonight:
+      path: omarchy-themes/rices/caelestia/tokyonight
       if: "[ `uname` = Linux ]"
     ~/.config/omarchy/themes/bruteon-light:
       path: omarchy-themes/rices/bruteon/light

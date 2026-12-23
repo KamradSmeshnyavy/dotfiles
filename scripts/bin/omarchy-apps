@@ -16,6 +16,8 @@ case $rice in
   space) exec omarchy-shell shell summon omarchy.menu '{"menu":"apps","browse":true,"skin":"space"}' ;;
   # Bruteon: его поиск приложений (applets/Search.qml его оболочки, omarchy-rices/bruteon)
   bruteon) exec omarchy-bruteon search ;;
+  # Caelestia: её лаунчер выезжает из нижней рамки
+  caelestia) omarchy-shell caelestia launcher >/dev/null 2>&1 && exit 0 ;;
 esac
 # Остальные: если у лаунчера выбран свой скин (не стоковая карточка list) — список приложений этим же скином,
 # а не стоковая сетка дока другого вида
