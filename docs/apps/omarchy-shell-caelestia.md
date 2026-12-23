@@ -51,11 +51,12 @@ While a live wallpaper is set, `Super+M` → Look shows pause, sound and volume.
 something else plays. Under windows and in full screen `owe` itself stops the video, and the sound with it (Customizer →
 Wallpaper FX → Live wallpapers).
 
-**Colours from the wallpaper** (same place) is the `dynamic-caelestia` theme: Material 3 roles from the picture or a
-representative frame of the video, as in the original (`caelestia-lib`, `generator.cpp`), with the terminal colours shifted
-towards the wallpaper. The theme follows the wallpaper; browsing the carousel leaves it alone, choosing changes it. Schemes:
-Auto (decided by how colourful the picture is), Soft, Vivid, Exact, One tone; light and dark. From a terminal:
-`omarchy-rice-dynamic build caelestia [wallpaper]`. `matugen` computes the roles; without it, a built-in tonal-spot scheme does.
+**Colours from the wallpaper** (same place) is the `dynamic-caelestia` theme, made from the picture or a representative frame
+of the video. The accents are the colours that catch the eye, at their real saturation: a small pink light matters more than
+a large grey wall (`eye.py`; the original takes the most common colour and turns it into a pastel). The second and third
+accents are the picture's next colours, panels take the hue of its dark or light areas, and the terminal follows its mood. The
+theme follows the wallpaper; browsing the carousel leaves it alone, choosing changes it. Schemes: Auto, Soft, Vivid, Exact (no
+saturation limits), One tone; light and dark. From a terminal: `omarchy-rice-dynamic build caelestia [wallpaper]`.
 
 The original's 26 wallpaper transitions are in Customizer → Wallpaper FX → Transitions of Caelestia (`cae-*`) and work in
 any rice.
@@ -73,7 +74,7 @@ More about them: [widgets](omarchy-shell-widgets.md).
 | Switch from a script | `backend/run.py apply variant Caelestia-Notch` in the Customizer plugin (`Caelestia` is Classic) |
 | Presets | Customizer `presets/Caelestia*.json` over `styles/caelestia.json`; the style resets every key a variant may change |
 | Wallpaper tabs | `adapters/services/WallLibrary.qml`, `adapters/scripts/walls.py` (list, thumbnails, clips; cache `~/.cache/omarchy-caelestia/walls`) |
-| Colours from the wallpaper | `dynamic()` in `build.py`; the HCT colour maths is in `hct.py` |
+| Colours from the wallpaper | `eye.py` (finds the colours), `dynamic()` in `build.py`; the HCT colour maths is in `hct.py` |
 | Island, Zen | `adapters/modules/island/Island.qml`, `adapters/modules/background/ZenScene.qml` |
 | Checks | `test/compile/run.sh` — every QML file compiles; `test/host/run.sh` — the shell in a separate process |
 | Login screen | `omarchy-themes/sddm-themes/caelestia` |
