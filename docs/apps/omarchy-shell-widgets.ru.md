@@ -69,6 +69,10 @@ DOT-MATRIX у правого края, вырастает из угла рамк
 `quickshell -p /usr/share/omarchy/shell ipc call caelestia control wifi|bluetooth|vpn|audio|display|power|look`. Режим
 питания переключается, если работает `power-profiles-daemon` или `tlp-pd`; иначе он только показан.
 
+`Super+Alt+I` у Caelestia открывает её собственное окно настроек: `/` — поиск (по-русски и по-английски), стрелки или `hjkl` —
+перемещение, `Esc` — назад. «Клавиши» показывают привязки прямо из Hyprland, «Окна» ведут в нужные разделы Customizer. Сразу
+страница: `quickshell -p /usr/share/omarchy/shell ipc call caelestia settingsPage <id>`.
+
 `Super+N` (`omarchy-shell widgets toggleNotifications`) — история уведомлений, у Caelestia — её боковая панель.
 
 **Space** (по мотивам стиля Space из [elifouts/Dotfiles](https://github.com/elifouts/Dotfiles), GPL-3.0): дашборд — визор (`DashSpace.qml` — уголки, часы, плашки со срезанным углом: система, процессор, память, видеокарта, связь, музыка, шкалы из клеток), Super+M — бортовой компьютер (`menus/MenuSpace.qml` — корабль в центре, разделы — планеты на наклонной орбите; колесо или `[` `]` крутят её, выбранная планета подлетает и разворачивается в плашку HUD), плеер — плашка NOW PLAYING (`players/PlayerSpace.qml`), обзор столов — его звёздная карта, перенесённая как есть (`voyage/`, `overviewStyle: voyage`: взлёт с земли, свободный полёт, посадка на планеты; посадка в другой мир перекрашивает рабочий стол), или 3D-звёздная карта (`OverviewStarmap.qml`, `overviewStyle: starmap`, Qt Quick 3D): галактика, где ядро — твои столы, а внешний пояс — неизведанные миры, внутри системы окна — планеты; режим маршрута (h/l по трассе, стрелки показывают, куда уведёт клавиша) или свободный полёт на WASD, F переключает. Подписи проступают через шум (`SpaceDecode.qml`, копия барной).
