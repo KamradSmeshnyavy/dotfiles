@@ -65,6 +65,14 @@ Night light), 24-segment LED sliders, expandable Wi-Fi/Bluetooth/Audio lists (de
 [omarchy-shell-dotmatrix.md](omarchy-shell-dotmatrix.md)), notification history, session actions with a two-click red
 confirmation.
 
+In the Caelestia rice `Super+M` is its own panel: a column of seven tiles (Wi-Fi, Bluetooth, VPN, sound, display, power,
+look) flows out of the bar, and the chosen section flows out of the column. `↑↓` / `jk` — sections, `Enter` or `→` — inside,
+`Space` — toggle without opening, `1`–`7` — jump, `Esc` — back. A section straight away:
+`quickshell -p /usr/share/omarchy/shell ipc call caelestia control wifi|bluetooth|vpn|audio|display|power|look`. The power
+mode can be switched when `power-profiles-daemon` or `tlp-pd` is running; otherwise it is only shown.
+
+`Super+N` (`omarchy-shell widgets toggleNotifications`) — the notification history; in Caelestia, its sidebar.
+
 **Space** (after the Space style of [elifouts/Dotfiles](https://github.com/elifouts/Dotfiles), GPL-3.0): the dashboard is a visor (`DashSpace.qml` — corner brackets, the clock, cut-corner plates for the system, processor, memory, graphics, link and music with cell meters), Super+M is an onboard computer (`menus/MenuSpace.qml` — a ship in the centre and the sections as planets on a tilted orbit; wheel or `[` `]` turns it, the chosen planet flies in and unfolds into a HUD plate), the player is a NOW PLAYING plate (`players/PlayerSpace.qml`), the workspace overview is his own star map ported as it is (`voyage/`, `overviewStyle: voyage`: take off from the land, fly freely, land on planets; landing in another world recolours the desktop) or a 3D star map (`OverviewStarmap.qml`, `overviewStyle: starmap`, Qt Quick 3D): a galaxy whose core is your workspaces and whose outer belt holds uncharted worlds, and inside a system your windows are planets; route mode (h/l along the route, arrows show where a key leads) or free WASD flight, F switches. Labels decode through noise (`SpaceDecode.qml`, a copy of the bar's).
 
 **Retro CRT** (after the Retro style of [elifouts/Dotfiles](https://github.com/elifouts/Dotfiles), GPL-3.0): the dashboard is his status screen over the whole screen (`DashCrt.qml` — the host name, QUICK KEYS, LIVE LOAD and SESSION cells, SYSTEM / TASKS / NOW PLAYING boxes; it switches on like a tube), the workspace overview lists every window as a table (`OverviewTable.qml`, `overviewStyle: table` — Enter goes there, `x` closes, 1–9 jump to a workspace), Super+M is «Главное меню ЭВМ» (`menus/MenuCrt.qml` — a numbered menu: a digit picks a line, 1–3 open network / Bluetooth / sound in the same frame, 4–7 toggle), the player is a NOW PLAYING box with a cell visualizer (`players/PlayerCrt.qml`). Shared pieces: `Crt{Pal,Type,Box,Button,Tube,Media}.qml` after his `Retro/common`.

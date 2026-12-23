@@ -177,6 +177,8 @@ o.bind("SUPER + CTRL + W", "Edit desktop widgets", "omarchy-shell widgets toggle
 o.bind("SUPER + ALT + D", "Dashboard", "omarchy-shell widgets toggleDashboard")
 -- Панель настроек DOT-MATRIX из правого края / рамки (kamradsmeshnyavy.widgets): Wi-Fi, BT, звук, яркость.
 o.rebind("SUPER + M", "Settings", "omarchy-shell widgets toggleSettings")
+-- Уведомления: история, а у райса Caelestia — её боковая панель (уведомления, запись экрана, выключатели)
+o.bind("SUPER + N", "Notifications", "omarchy-shell widgets toggleNotifications")
 -- Super+Space: у райса AngelOS — его «Пуск» (в нём есть пункт «Omarchy»), у остальных — меню Omarchy, как в стоке
 o.rebind("SUPER + SPACE", "Omarchy menu / AngelOS Start", "omarchy-angelos space")
 
