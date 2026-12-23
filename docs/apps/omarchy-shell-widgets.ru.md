@@ -70,8 +70,8 @@ DOT-MATRIX у правого края, вырастает из угла рамк
 питания переключается, если работает `power-profiles-daemon` или `tlp-pd`; иначе он только показан.
 
 `Super+Alt+I` у Caelestia открывает её собственное окно настроек: `/` — поиск (по-русски и по-английски), стрелки или `hjkl` —
-перемещение, `Esc` — назад. «Клавиши» показывают привязки прямо из Hyprland, «Окна» ведут в нужные разделы Customizer. Сразу
-страница: `quickshell -p /usr/share/omarchy/shell ipc call caelestia settingsPage <id>`.
+перемещение, `Esc` — назад. «Клавиши» показывают привязки прямо из Hyprland, «Окна» ведут в нужные разделы Customizer. На странице
+«Блокировка» — переключатели её экрана блокировки. Сразу страница: `quickshell -p /usr/share/omarchy/shell ipc call caelestia settingsPage <id>`.
 
 `Super+N` (`omarchy-shell widgets toggleNotifications`) — история уведомлений, у Caelestia — её боковая панель.
 

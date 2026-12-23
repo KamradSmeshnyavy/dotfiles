@@ -73,7 +73,7 @@ mode can be switched when `power-profiles-daemon` or `tlp-pd` is running; otherw
 
 `Super+Alt+I` in Caelestia opens its own settings window: `/` searches it (in the shell's language or in English), arrows or
 `hjkl` move, `Esc` goes back. "Keybinds" lists the live bindings from Hyprland, "Windows" leads to the matching Customizer
-sections. A page straight away: `quickshell -p /usr/share/omarchy/shell ipc call caelestia settingsPage <id>`.
+sections, "Lock screen" holds the switches of Caelestia's own lock screen. A page straight away: `quickshell -p /usr/share/omarchy/shell ipc call caelestia settingsPage <id>`.
 
 `Super+N` (`omarchy-shell widgets toggleNotifications`) — the notification history; in Caelestia, its sidebar.
 
