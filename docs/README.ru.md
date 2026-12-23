@@ -21,6 +21,7 @@
 - [Стиль DOT-MATRIX (dot-matrix)](apps/omarchy-shell-dotmatrix.ru.md)
 - [Райс Vitreus (стиль liquid): панели-капли, стыки, OSD, плеер, обои](apps/omarchy-shell-vitreus.ru.md)
 - [Райс Wired (стол из ASCII): части, ASCII-инструменты, загрузка и вход](apps/omarchy-shell-wired.ru.md)
+- [Райс Caelestia: пять вариантов, остров, часы за объектом обоев](apps/omarchy-shell-caelestia.ru.md)
 - [Райс HEX (рабочее место оператора): клавиши, части, файлы, загрузка и вход](apps/omarchy-shell-hex.ru.md)
 - [Команды лаунчера omarchy-shell (`>…`)](apps/omarchy-shell-launcher-commands.ru.md)
 - [Экран блокировки omarchy-shell: дизайны](apps/omarchy-shell-lock.ru.md)

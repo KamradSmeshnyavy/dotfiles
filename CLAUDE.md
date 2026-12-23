@@ -82,6 +82,9 @@ dotfiles/
 Райс AngelOS (`rices/angelos`, порт angelOS by MixaDoDs, MIT) — на его же коде: `vendor.py` копирует его оболочку в
 `angelos/shell/` (не править руками — правки в `adapters/` или `vendor.json`, затем `python3 vendor.py`), плагины грузят её
 из `~/.local/share/omarchy-angelos/shell` (`Ang*.qml`); проверка — `test/compile`, `test/host`, IPC `angelos`.
+Райс Caelestia (`rices/caelestia`, порт omacale, GPL-3.0) устроен так же: `shell/` собирает `vendor.py` из `adapters/` и `vendor.json`, руками не
+править; пять вариантов формы — ключ `look.variant` и пресеты `Caelestia-*` в Customizer; проверки — `test/compile/run.sh`, `test/host/run.sh`;
+страница — `docs/apps/omarchy-shell-caelestia.md`.
 
 Свои плагины omarchy-shell — тоже сабмодули, это отдельные публичные репо (правка = коммит и пуш в
 сабмодуле, затем коммит нового указателя в dotfiles): `kamradsmeshnyavy.bar` → omarchy-bar-skins,
