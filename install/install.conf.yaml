@@ -219,6 +219,9 @@
     ~/.local/share/fonts/caelestia:
       path: omarchy-themes/rices/caelestia/shell/assets/fonts
       if: "[ `uname` = Linux ]"
+    ~/.config/fontconfig/conf.d/61-caelestia-fonts.conf:
+      path: omarchy-themes/rices/caelestia/fontconfig/61-caelestia-fonts.conf
+      if: "[ `uname` = Linux ]"
     # скрипты райсов elifouts (Space, Retro CRT, Modern) из сабмодуля omarchy-rices
     ~/.local/bin/omarchy-crt-colors:
       path: omarchy-themes/rices/crt/colors.py
