@@ -247,6 +247,9 @@
     ~/.config/systemd/user/wallpaper-fx-keep.path:
       path: apps/omarchy-shell/plugins/kamradsmeshnyavy.background/systemd/wallpaper-fx-keep.path
       if: "[ `uname` = Linux ]"
+    ~/.config/systemd/user/owed.service.d/sound.conf:
+      path: apps/omarchy-shell/plugins/kamradsmeshnyavy.background/systemd/owed-sound.conf
+      if: "[ `uname` = Linux ]"
     ~/.config/systemd/user/wallpaper-fx-keep.service:
       path: apps/omarchy-shell/plugins/kamradsmeshnyavy.background/systemd/wallpaper-fx-keep.service
       if: "[ `uname` = Linux ]"

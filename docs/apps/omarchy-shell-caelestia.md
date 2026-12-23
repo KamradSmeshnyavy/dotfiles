@@ -34,6 +34,32 @@ sidebar, middle — play / pause, wheel — volume. In fullscreen it is hidden a
 the object covers the digits only partly — no digit is ever hidden more than half. No object — the clock stands on the
 calmest part of the picture. It fades out behind tiled windows. Lines of the song need lyrics found for the track.
 
+## Wallpapers
+
+The carousel (`Super+Space`, then `>wallpaper `, or `Super+M` → Look → Wallpaper) has three tabs; Up / Down switches the
+tab, Left / Right browses:
+
+- **Theme** — the current theme's wallpapers;
+- **Library** — the folders in `launcher.wallpaperFolders` (`~/Pictures/Wallpapers` by default, with subfolders);
+- **Live** — videos and GIFs from the library and every installed theme; the launcher action is `>live wallpapers`.
+
+Live wallpapers move while you browse: a short silent clip on the card, and the video itself on the desktop through `owe`,
+Omarchy's wallpaper engine (there is no second video engine). Leave without choosing and the previous wallpaper comes back.
+To turn it off: Settings → Launcher → Live wallpaper preview.
+
+While a live wallpaper is set, `Super+M` → Look shows pause, sound and volume. Sound is off by default and goes silent while
+something else plays. Under windows and in full screen `owe` itself stops the video, and the sound with it (Customizer →
+Wallpaper FX → Live wallpapers).
+
+**Colours from the wallpaper** (same place) is the `dynamic-caelestia` theme: Material 3 roles from the picture or a
+representative frame of the video, as in the original (`caelestia-lib`, `generator.cpp`), with the terminal colours shifted
+towards the wallpaper. The theme follows the wallpaper; browsing the carousel leaves it alone, choosing changes it. Schemes:
+Auto (decided by how colourful the picture is), Soft, Vivid, Exact, One tone; light and dark. From a terminal:
+`omarchy-rice-dynamic build caelestia [wallpaper]`. `matugen` computes the roles; without it, a built-in tonal-spot scheme does.
+
+The original's 26 wallpaper transitions are in Customizer → Wallpaper FX → Transitions of Caelestia (`cae-*`) and work in
+any rice.
+
 ## Keys
 
 `Super+M` — quick panel, `Super+N` — sidebar, `Super+Alt+D` — dashboard, `Super+Alt+I` — settings, `Super+Space` — launcher.
@@ -46,6 +72,8 @@ More about them: [widgets](omarchy-shell-widgets.md).
 | Settings | `~/.config/omarchy/caelestia/settings.json`, re-read live; the variant is `look.variant` (`classic`, `glass`, `notch`, `zen`, `slate`) |
 | Switch from a script | `backend/run.py apply variant Caelestia-Notch` in the Customizer plugin (`Caelestia` is Classic) |
 | Presets | Customizer `presets/Caelestia*.json` over `styles/caelestia.json`; the style resets every key a variant may change |
+| Wallpaper tabs | `adapters/services/WallLibrary.qml`, `adapters/scripts/walls.py` (list, thumbnails, clips; cache `~/.cache/omarchy-caelestia/walls`) |
+| Colours from the wallpaper | `dynamic()` in `build.py`; the HCT colour maths is in `hct.py` |
 | Island, Zen | `adapters/modules/island/Island.qml`, `adapters/modules/background/ZenScene.qml` |
 | Checks | `test/compile/run.sh` — every QML file compiles; `test/host/run.sh` — the shell in a separate process |
 | Login screen | `omarchy-themes/sddm-themes/caelestia` |

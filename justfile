@@ -112,7 +112,7 @@ shaders-wallpaper:
     #!/usr/bin/env bash
     set -e
     cd {{justfile_directory()}}/apps/omarchy-shell/plugins/kamradsmeshnyavy.background/shaders
-    for s in transition look hxedge hxrain; do
+    for s in transition look hxedge hxrain $(cd caelestia && printf 'caelestia/%s\n' *.frag | sed 's/\.frag$//'); do
       /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -O -o $s.frag.qsb $s.frag
     done
 
