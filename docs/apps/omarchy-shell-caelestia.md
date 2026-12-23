@@ -55,7 +55,9 @@ Wallpaper FX → Live wallpapers).
 of the video. The accents are the colours that catch the eye, at their real saturation: a small pink light matters more than
 a large grey wall (`eye.py`; the original takes the most common colour and turns it into a pastel). The second and third
 accents are the picture's next colours, panels take the hue of its dark or light areas, and the terminal and code highlighting also use only the picture's colours: with no green in it, a grey or another of its
-colours takes that slot. The exception is red for errors, which is always there. The
+colours takes that slot. The exception is red for errors, which is always there.
+Chosen separately from the scheme: the leading colour (the most striking one or the second: blue or pink for a blue lake under a
+pink sunset) and the panel background (neutral or the wallpaper's own colour): `--lead bright|second`, `--panels dark|colour`. The
 theme follows the wallpaper; browsing the carousel leaves it alone, choosing changes it. Schemes: Auto, Soft, Vivid, Exact (no
 saturation limits), One tone; light and dark. From a terminal: `omarchy-rice-dynamic build caelestia [wallpaper]`.
 
