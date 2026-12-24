@@ -122,6 +122,20 @@ Drag a file to the side of the screen or to that corner and the panel opens by i
 icon to take all. The shelf keeps only paths (`~/.local/state/omarchy/caelestia-shelf.json`), the files stay where they are.
 Both cards can be turned off in Settings → Panels → Utilities.
 
+**Webcam mirror** — in the same panel (or `omarchy-shell caelestia mirror`): look at yourself before a call, flip the picture, take a
+photo (`~/Pictures`), switch cameras. The camera is on only while the panel is open.
+
+**Dictation** — a button among the quick toggles (or `omarchy-shell caelestia dictation`). It starts the program chosen in Omarchy
+(Voxtype or Superwhisper) and offers to install Voxtype if there is none. While it listens, the island shows the time, the bar a red
+icon; a click on either stops it.
+
+**Clipboard** — colours (hex, rgb, hsl) and palettes are shown as swatches, the preview gives a colour in all three notations; links have an
+icon of the site kind and open with `Alt+Enter`. Nothing is looked up on the network.
+
+**Clock and tray** — eight clock styles (plain, contrast, badge, flip board, dots, hands, ring, binary) for the bar and the island:
+Settings → "Variant" or Taskbar → Clock. Tray icons: as they are, grey or in one colour (Taskbar → Tray). The logo of the bar is Arch by
+default; others are in "Logo and power".
+
 **Countdown**: shutting down, rebooting and logging out wait 5 seconds. Pressing again goes at once; `Esc`, another button or
 closing the menu cancels. The length is in Settings → Panels → Session (0 turns it off).
 
