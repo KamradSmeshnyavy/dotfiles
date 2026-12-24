@@ -10,6 +10,9 @@
                         Indicator Enhanced, Better Find Bar, Floating History, Floating Status Bar, Load Bar, прозрачность,
                         его userChrome, JetBrains Mono, прозрачные новая вкладка и Bonjourr, настройки Bonjourr как у него
   omarchy-zen plain     снять закрепление: вид снова по теме и стилю Customizer
+  omarchy-zen eco on|off облегчённый режим: окно непрозрачное, без модов Transparent Zen и Animations Plus и анимаций
+                        модов; цвета и вид темы остаются. Флаг — ~/.config/omarchy/zen.json, применяет omarchy-zen-theme sync
+                        (Zen открыт — после его закрытия)
   omarchy-zen status    профили и что применено
 """
 import configparser
@@ -352,8 +355,31 @@ def status():
             print("моды: нет")
 
 
+ZEN_CFG = HOME / ".config/omarchy/zen.json"
+
+
+def eco(arg):
+    """Облегчённый режим Zen: флаг в zen.json, применяет omarchy-zen-theme apply (при закрытом Zen)."""
+    try:
+        d = json.loads(ZEN_CFG.read_text())
+    except (OSError, ValueError):
+        d = {}
+    if arg not in ("on", "off"):
+        print("облегчённый режим:", "включён" if d.get("eco") else "выключен")
+        return
+    d["eco"] = arg == "on"
+    ZEN_CFG.parent.mkdir(parents=True, exist_ok=True)
+    ZEN_CFG.write_text(json.dumps(d, indent=2) + "\n")
+    # sync сам пересобирает вид и prefs; при открытом Zen откладывает их до закрытия (уведомление «Перезапустить»)
+    theme = Path(os.path.realpath(__file__)).parents[2] / "omarchy-themes/scripts/omarchy-zen-theme"
+    subprocess.run([str(theme), "sync"], check=False)
+    print("облегчённый режим", "включён" if d["eco"] else "выключен")
+
+
 def main(argv):
     cmd = argv[1] if len(argv) > 1 else "status"
+    if cmd == "eco":
+        return eco(argv[2] if len(argv) > 2 else "")
     {"migrate": migrate, "mono": mono, "plain": plain, "status": status}.get(cmd, lambda: (print(__doc__.strip()), sys.exit(1)))()
 
 
