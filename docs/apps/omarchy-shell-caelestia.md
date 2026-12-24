@@ -80,6 +80,19 @@ Reading, Idle and screen, plus the wallpaper look and the font set in Wallpaper 
 kamradsmeshnyavy.widgets) through `SheetStore.qml`. "Undo changes on this page" returns what the variant and Customizer set;
 gaps, border and rounding belong to Customizer itself and are undone there.
 
+**Launcher modes**: `>files` finds files in the home folder with `fd` (words in any order, the newest files when empty):
+`Enter` opens, `Shift+Enter` copies the path, `Alt+Enter` opens the folder, `Ctrl+Enter` puts it on the shelf; a preview is
+shown next to the list. `>keys` (`Super+Ctrl+;`) is a sheet of every Hyprland binding by topic, with search; titles and topics
+are in `adapters/i18n/keys.json`, unknown bindings go to "Other" under their own description.
+
+**Utilities panel** (bottom corner): *From the screen* reads text, a QR code or a colour; the *shelf* keeps files for later.
+Drag a file to the side of the screen or to that corner and the panel opens by itself; drag a tile out to take one file, the
+icon to take all. The shelf keeps only paths (`~/.local/state/omarchy/caelestia-shelf.json`), the files stay where they are.
+Both cards can be turned off in Settings → Panels → Utilities.
+
+**Countdown**: shutting down, rebooting and logging out wait 5 seconds. Pressing again goes at once; `Esc`, another button or
+closing the menu cancels. The length is in Settings → Panels → Session (0 turns it off).
+
 `fastfetch` in every Caelestia theme shows the Caelestia logo in the theme's colours and a strip of them below. kitty and
 Ghostty get a picture, tmux and other terminals the same logo drawn with characters; a window narrower than 70 columns gets none.
 

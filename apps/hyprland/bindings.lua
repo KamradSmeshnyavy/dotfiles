@@ -47,7 +47,8 @@ o.bind("Break", "Previous track", "playerctl previous", { locked = true })
 hl.unbind("SUPER + S")
 o.bind("SUPER + S", "Toggle window split", hl.dsp.layout("togglesplit"))
 o.bind("SUPER + semicolon", "Toggle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
-o.bind("SUPER + CTRL + semicolon", "Keybindings Cheatsheet", "omarchy-menu-keybindings")
+-- у райса Caelestia своя шпаргалка; у остальных такой команды нет, и откроется список Omarchy
+o.bind("SUPER + CTRL + semicolon", "Keybindings Cheatsheet", "omarchy-shell caelestia keys >/dev/null || omarchy-menu-keybindings")
 
 hl.unbind("SUPER + D")
 hl.unbind("SUPER + SHIFT + D")
