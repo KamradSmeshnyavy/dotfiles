@@ -22,6 +22,12 @@ Customizer → Rices → Caelestia (dark and light).
 | **Zen** | the bar is hidden and comes out at the left edge; the desktop has a large clock **behind** the object of the wallpaper, the lines of the song and a visualiser |
 | **Slate** | a dense bar at the top with the window icons in the workspaces, square corners, small gaps, no shadows |
 
+**Settings of a variant** — `Super+Alt+I` → "Variant": thumbnails of every variant, the edge the bar sits on (in Notch: bottom,
+left or right, the top belongs to the island), its thickness and contents, the frame and the rounding, and below them each
+variant's own: the glass of Glass, what the island of Notch shows, the clock of Zen, its size and the song line. Changes are kept
+for each variant separately (`~/.config/omarchy/caelestia/variants.json`); "Original look of the variant" forgets them, and a
+preset from the Customizer applies the variant without them.
+
 ### Notch: what the island shows
 
 In order of importance: volume / brightness → a notification → a timer or a focus session → music → the clock. Pointing
@@ -109,7 +115,7 @@ More about them: [widgets](omarchy-shell-widgets.md).
 | | |
 | --- | --- |
 | Settings | `~/.config/omarchy/caelestia/settings.json`, re-read live; the variant is `look.variant` (`classic`, `glass`, `notch`, `zen`, `slate`) |
-| Switch from a script | `backend/run.py apply variant Caelestia-Notch` in the Customizer plugin (`Caelestia` is Classic) |
+| Switch from a script | `backend/run.py apply variant Caelestia-Notch` in the Customizer plugin (`Caelestia` is Classic); `variant-reset` is the original look |
 | Presets | Customizer `presets/Caelestia*.json` over `styles/caelestia.json`; the style resets every key a variant may change |
 | Wallpaper tabs | `adapters/services/WallLibrary.qml`, `adapters/scripts/walls.py` (list, thumbnails, clips; cache `~/.cache/omarchy-caelestia/walls`) |
 | Colours from the wallpaper | `eye.py` (finds the colours), `dynamic()` in `build.py`; the HCT colour maths is in `hct.py` |
