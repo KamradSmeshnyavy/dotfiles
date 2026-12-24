@@ -136,6 +136,10 @@ icon of the site kind and open with `Alt+Enter`. Nothing is looked up on the net
 Settings → "Variant" or Taskbar → Clock. Tray icons: as they are, grey or in one colour (Taskbar → Tray). The logo of the bar is Arch by
 default; others are in "Logo and power".
 
+**Battery** — nine styles as well (icon, icon and number, number inside, DOT-MATRIX, segments, ring, line, terminal, hearts):
+Taskbar → Status icons → "Battery style", key `bar.status.batteryStyle`. In a side bar the scales stand upright; while charging the
+next division blinks, in DOT-MATRIX a light runs to the end of the row. Red — 20 % and less on battery.
+
 **Countdown**: shutting down, rebooting and logging out wait 5 seconds. Pressing again goes at once; `Esc`, another button or
 closing the menu cancels. The length is in Settings → Panels → Session (0 turns it off).
 
