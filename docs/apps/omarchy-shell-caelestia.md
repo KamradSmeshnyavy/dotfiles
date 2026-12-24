@@ -21,12 +21,31 @@ Customizer → Rices → Caelestia (dark and light).
 | **Notch** | no frame: a live island at the top, a dock with the running apps at the bottom |
 | **Zen** | the bar is hidden and comes out at the left edge; the desktop has a large clock **behind** the object of the wallpaper, the lines of the song and a visualiser |
 | **Slate** | a dense bar at the top with the window icons in the workspaces, square corners, small gaps, no shadows |
+| **Matrix** | one line runs along the frame and round every open panel; scales, rings and workspaces are made of dots, headings are in a pixel font. The colours can come from the theme or be black and white with one signal colour |
+| **Islands** | no frame: three islands float over the wallpaper — workspaces, the clock with the track, status. The middle one grows into the dashboard or the launcher |
+| **Solo** | a single dynamic island and nothing else: under the pointer it opens into a bar, and every panel grows out of it |
+| **Skew** | everything at one angle: slanted bar pieces and panels, the launcher is a row of slices, volume is a row of ticks at the bottom |
+| **Duo** | a thin line at the top (window title, clock, status) and a dock at the bottom that magnifies under the pointer; the launcher grows out of the dock |
 
 **Settings of a variant** — `Super+Alt+I` → "Variant": thumbnails of every variant, the edge the bar sits on (in Notch: bottom,
 left or right, the top belongs to the island), its thickness and contents, the frame and the rounding, and below them each
-variant's own: the glass of Glass, what the island of Notch shows, the clock of Zen, its size and the song line. Changes are kept
+variant's own: the glass of Glass, what the island of Notch and Solo shows, the clock of Zen, its size and the song line, the line and
+the dots of Matrix, the distance from the screen edges in Islands, Solo and Skew, the magnification and hiding of the dock in Duo.
+Changes are kept
 for each variant separately (`~/.config/omarchy/caelestia/variants.json`); "Original look of the variant" forgets them, and a
 preset from the Customizer applies the variant without them.
+
+### Solo, Islands, Skew, Duo: details
+
+- **Solo** — the island shows the same as in Notch, and for a second the workspace you have switched to. The bar is only there while
+  the pointer is on it (or after the bar focus key); music playing adds a player row under it. "Keep its row free" off — the
+  island hangs over the windows.
+- **Islands and Skew** — the bar can be on any edge, the clock stays at the top. If the dashboard does not fit between the pieces
+  of the bar, it drops under the bar instead.
+- **Skew** — `←` / `→` or the wheel walk along the slices; the Omarchy menu, the clipboard and files stay a list. The Super+M panel,
+  the sidebar and settings are straight, and so are the windows: Hyprland cannot slant them.
+- **Duo** — the dock is the same list as "Apps" of the bar (pins, groups, folders). Right click — the menu of the app, middle click
+  — a new window. There is no application menu (File, Edit…): Wayland apps do not give it to the shell.
 
 ### Notch: what the island shows
 
@@ -114,7 +133,7 @@ More about them: [widgets](omarchy-shell-widgets.md).
 
 | | |
 | --- | --- |
-| Settings | `~/.config/omarchy/caelestia/settings.json`, re-read live; the variant is `look.variant` (`classic`, `glass`, `notch`, `zen`, `slate`) |
+| Settings | `~/.config/omarchy/caelestia/settings.json`, re-read live; the variant is `look.variant` (`classic`, `glass`, `notch`, `zen`, `slate`, `matrix`, `islands`, `solo`, `skew`, `duo`) |
 | Switch from a script | `backend/run.py apply variant Caelestia-Notch` in the Customizer plugin (`Caelestia` is Classic); `variant-reset` is the original look |
 | Presets | Customizer `presets/Caelestia*.json` over `styles/caelestia.json`; the style resets every key a variant may change |
 | Wallpaper tabs | `adapters/services/WallLibrary.qml`, `adapters/scripts/walls.py` (list, thumbnails, clips; cache `~/.cache/omarchy-caelestia/walls`) |
