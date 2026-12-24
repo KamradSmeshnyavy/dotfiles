@@ -178,6 +178,13 @@
     ~/.config/omarchy/themed/bruteon.json.tpl:
       path: omarchy-themes/themed/bruteon.json.tpl
       if: "[ `uname` = Linux ]"
+    # Omarchy берёт только первое слово Exec. Уникальное имя исключает /usr/bin/helium-browser.
+    ~/.local/bin/helium-omarchy:
+      path: omarchy-themes/scripts/helium-browser
+      if: "[ `uname` = Linux ]"
+    ~/.local/share/applications/helium.desktop:
+      path: apps/browser/configs/helium/helium.desktop
+      if: "[ `uname` = Linux ] && [ -x /usr/bin/helium-browser ]"
     ~/.local/bin/helium-browser:
       path: omarchy-themes/scripts/helium-browser
       if: "[ `uname` = Linux ]"

@@ -14,7 +14,7 @@
         "engine": "dynamicTheme",
         "stylesheet": "",
         "darkSchemeBackgroundColor": "#14161a",
-        "darkSchemeTextColor": "#dcd7cf",
+        "darkSchemeTextColor": "#d8d6d3",
         "lightSchemeBackgroundColor": "#dcdad7",
         "lightSchemeTextColor": "#181a1b",
         "scrollbarColor": "auto",

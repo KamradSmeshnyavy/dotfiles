@@ -17,20 +17,21 @@ Dark Reader, Stylus and Surfingkeys in Helium, Firefox and Zen follow the curren
 | `scripts/omarchy-stylus-serve` + `systemd/omarchy-stylus-server.service` | serve the styles on `127.0.0.1:47860–47875` (Stylus throttles per host:port) |
 | `scripts/helium-browser` | `~/.local/bin` wrapper: runs `omarchy-darkreader apply` and `omarchy-surfingkeys apply`, then starts Helium through `omarchy-stylus helium-launch` |
 
-Dark Reader, Stylus and Surfingkeys read their data only at startup, so a new theme reaches the browser
-on its next launch, and is active the moment it starts. Stylus' own update check (interval 8760 h, and
-never sooner than a minute after start) is only a fallback (`prime`).
+After a theme change, fully close and reopen the browser. Firefox and Zen apply styles
+before startup. Helium installs them during startup, which can take a few seconds.
 
 - **Firefox.** While Firefox is closed, `omarchy-stylus` builds each changed style with Stylus' own
   `worker.js` and `less.js` (taken from the installed XPI, run under node) and writes it straight into the
   `stylish` IndexedDB. The result is byte-identical to what Stylus produces itself: same sections, same
   `originalDigest` = sha1 of the source, user variable values kept.
-- **Helium.** Chromium's IndexedDB is not writable from outside, so the wrapper starts Helium with
-  `--remote-debugging-pipe` when the style set changed since the last launch. The control channel is a
-  pair of pipes owned by the wrapper only; no port is opened. Over it, the wrapper calls
-  `API.updater.checkAllStyles()` in Stylus' service worker, and Stylus fetches and installs the styles
-  within seconds. Closing the pipe would quit Chromium, so the wrapper stays as Helium's parent until it
-  exits.
+- **Helium.** The local desktop entry calls `helium-omarchy`, a second name for the wrapper
+  that avoids a collision with the system launcher. On the first launch after a theme change,
+  the wrapper waits for Stylus to load its database, then uses `API.usercss.install()` in the
+  service worker to install missing or changed styles from `www/import.json`. It preserves
+  disabled styles and variable values. The wrapper checks the stored source and compiled
+  sections before recording success in `primed.json`. Failures appear in
+  `~/.local/state/omarchy/stylus/log.txt` and are retried on the next launch.
+  The private CDP pipe stays open until Helium exits. No debugging port is opened.
 
 If a browser is open during a theme or font-profile change, `omarchy-darkreader` shows a notification
 with a **Перезапустить** button. It sends SIGTERM to the browser's main process (a clean quit that saves
@@ -137,7 +138,8 @@ hook, `omarchy-font-profile`, Customizer style apply).
 1. `install/install.py` links everything above (Linux entries in `install/install.conf.yaml`).
 2. `omarchy pkg add python-plyvel`
 3. `systemctl --user enable --now omarchy-stylus-server`
-4. Run `omarchy-themes/scripts/omarchy-stylus sync`, then in Stylus: Manage → Import
+4. Install Stylus and run `omarchy-themes/scripts/omarchy-stylus sync`. Start Helium from the application menu.
+5. Only in Firefox and Zen, open Stylus → Manage → Import and select
    `~/.local/state/omarchy/stylus/www/import.json` (once). Do not edit the update interval field.
 
 State and backups live in `~/.local/state/omarchy/{darkreader,stylus,surfingkeys}/`. Firefox needs `node`

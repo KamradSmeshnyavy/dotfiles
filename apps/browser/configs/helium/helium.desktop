@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=Helium Browser
+GenericName=Web Browser
+GenericName[ru]=Веб-браузер
+Icon=helium-browser
+Exec=helium-omarchy %U
+StartupNotify=true
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=application/pdf;application/rdf+xml;application/rss+xml;application/xhtml+xml;application/xhtml_xml;application/xml;image/gif;image/jpeg;image/png;image/webp;text/html;text/xml;x-scheme-handler/http;x-scheme-handler/https;
+Actions=new-window;new-private-window;
+
+[Desktop Action new-window]
+Name=New Window
+Name[ru]=Новое окно
+Exec=helium-omarchy
+
+[Desktop Action new-private-window]
+Name=New Incognito Window
+Name[ru]=Новое окно в режиме инкогнито
+Exec=helium-omarchy --incognito

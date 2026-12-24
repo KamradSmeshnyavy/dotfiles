@@ -15,12 +15,12 @@ omarchy-stylus-server.service на http://127.0.0.1:47860–47875. У каждо
   * Firefox — пока он закрыт, стили собираются тем же кодом Stylus (stylus-compile.cjs,
     node) и пишутся прямо в его базу IndexedDB (firefox_idb.py);
   * Helium — обёртка helium-browser запускает его через `helium-launch`: по pipe CDP
-    (без порта) Stylus сразу проверяет обновления.
+    (без порта) Stylus устанавливает и проверяет стили.
 Запасной путь — `prime`: Stylus сам проверит обновления через минуту после запуска.
 Стили, которые раньше отдавались, а в текущем наборе их нет, заменяются пустой
 заглушкой и перестают действовать.
 
-Один раз: импортировать www/import.json в Stylus (Управление → Импорт).
+Firefox и Zen: один раз импортировать www/import.json в Stylus (Управление → Импорт).
 
 Использование:
   omarchy-stylus sync              # из хука theme-set: пересобрать стили под тему
@@ -535,6 +535,9 @@ def build():
             name += "-1"
         url = style_url(name)
         code = code[:m.start()] + lib + "\n" + block + code[m.end():]
+        # В Google Drive и pronouns.cc у нескольких вызовов нет [] для
+        # извлечения значения из ruleset. Less отвергает такой CSS целиком.
+        code = re.sub(r"(#lib\.rgbify\(@\w+\));", r"\1[];", code)
         code = fix_board(name, code, pal)
         code = set_update_url(code, url)
         write_atomic(WWW / f"{name}.user.css", code)
@@ -866,14 +869,9 @@ def install_firefox():
 
 PRIMERS = {"helium": prime_helium, "firefox": install_firefox, "zen": as_zen(install_firefox)}
 
-# --- Helium: проверка обновлений сразу при запуске через CDP по pipe ---------
-# Обёртка helium-browser запускает Helium через `omarchy-stylus helium-launch`. Если набор
-# стилей изменился с прошлого применения, Helium стартует с --remote-debugging-pipe: канал
-# управления — только пара pipe у этого процесса, порт не открывается. Через него в service
-# worker Stylus вызывается API.updater.checkAllStyles(), и Stylus за секунды сам забирает
-# стили с локального сервера. Закрытие pipe завершает Chromium, поэтому процесс остаётся
-# родителем Helium до его выхода (спит на чтении pipe).
-
+# --- Helium: установка через service worker Stylus по закрытому каналу CDP ---
+# Старый helium-cdp означал только завершение проверки обновлений, даже при ошибках.
+HELIUM_VERIFIED = "helium-verified"
 HELIUM_BIN = "/usr/bin/helium-browser"
 HELIUM_STYLUS_ID = "clngdbkpkpeebahjckkjfobafhncgmne"
 
@@ -905,7 +903,9 @@ class _Pipe:
         msg = {"id": self.n, "method": method, "params": params or {}}
         if session:
             msg["sessionId"] = session
-        os.write(self.wfd, json.dumps(msg).encode() + b"\0")
+        data = memoryview(json.dumps(msg).encode() + b"\0")
+        while data:
+            data = data[os.write(self.wfd, data):]
         return self.n
 
     def wait(self, pred, timeout):
@@ -927,12 +927,85 @@ class _Pipe:
         return self.wait(lambda m: m.get("id") == i, timeout)
 
 
-def _stylus_check(cdp):
-    """Дождаться service worker Stylus и выполнить проверку обновлений. True — успешно."""
+def _install_helium(cdp, sid, digest):
+    def evaluate(expression):
+        reply = cdp.call("Runtime.evaluate", {"expression": expression, "awaitPromise": True,
+                                              "returnByValue": True}, sid, timeout=60)
+        result = (reply or {}).get("result", {})
+        if not reply or "error" in reply:
+            raise ConnectionError("нет ответа Stylus")
+        if "exceptionDetails" in result or "value" not in result.get("result", {}):
+            raise RuntimeError(result.get("result", {}).get("description", "нет ответа Stylus")[:240])
+        return result["result"]["value"]
+
+    # API появляется до загрузки базы. Пустая карта в этот момент ещё не означает
+    # чистый профиль. Передаём исходники по одному, без зависимости от HTTP и ETag.
+    for _ in range(60):
+        urls = evaluate("""(async () => {
+            await self._busy;
+            if (!self.API?.styles?.getAll || !self.API?.usercss?.install) return null;
+            return API.styles.getAll().map(s => s.updateUrl).filter(Boolean);
+        })()""")
+        if urls is not None:
+            break
+        time.sleep(0.5)
+    else:
+        raise RuntimeError("API Stylus недоступен")
+
+    items = json.loads((WWW / "import.json").read_text())[1:]
+    actual = hashlib.sha256("".join(s["sourceCode"] for s in items).encode()).hexdigest()[:16]
+    if not items or digest != actual:
+        raise ValueError("сборка стилей изменилась")
+    sources = {s["updateUrl"]: s["sourceCode"] for s in items}
+    # Обновляем также старые адреса шрифтов и заглушки, если они уже установлены.
+    for name in load_json(SERVED, {}):
+        url = style_url(name)
+        if url in urls and url not in sources:
+            sources[url] = (WWW / f"{name}.user.css").read_text()
+            if name in LEGACY_FONT_STYLES and style_url("dotmatrix-fonts") not in urls:
+                sources.pop(style_url("dotmatrix-fonts"), None)
+
+    install = """(async (updateUrl, sourceCode) => {
+        const {styles, usercss} = API;
+        const matches = styles.getAll().filter(s => s.updateUrl === updateUrl);
+        if (matches.length > 1) throw Error("duplicate updateUrl");
+        const old = matches[0];
+        if (old?.sourceCode === sourceCode && old.sections?.length) return "same";
+        const style = await usercss.buildMeta({sourceCode});
+        if (style.updateUrl !== updateUrl) throw Error("unexpected updateUrl");
+        // Без id Stylus ищет дубликат по имени и namespace даже среди чужих стилей.
+        if (!old && usercss.find(style)) throw Error("name/namespace conflict");
+        if (old) {
+            style.id = old.id;
+            style.enabled = old.enabled;
+        }
+        const saved = await usercss.install(style, {dup: old});
+        const current = styles.get(saved.id);
+        if (current?.sourceCode !== sourceCode || !current.sections?.length ||
+            current.updateUrl !== updateUrl || (old && current.enabled !== old.enabled))
+            throw Error("verification failed");
+        return "installed";
+    })"""
+    changed = failed = 0
+    for url, code in sources.items():
+        try:
+            status = evaluate(f"{install}({json.dumps(url)}, {json.dumps(code)})")
+            if status not in ("same", "installed"):
+                raise RuntimeError("неизвестный ответ Stylus")
+            changed += status == "installed"
+        except RuntimeError as e:
+            log(f"helium: {url}: {e}")
+            failed += 1
+    log(f"helium: проверено {len(sources) - failed}/{len(sources)}, установлено {changed}, ошибок {failed}")
+    return not failed and load_json(BUILD, {}).get("digest") == digest
+
+
+def _stylus_check(cdp, digest):
+    """Дождаться service worker Stylus и установить стили. True — успешно."""
     def is_sw(m):
         info = m.get("params", {}).get("targetInfo", {})
         return (m.get("method") in ("Target.targetCreated", "Target.targetInfoChanged")
-                and info.get("type") == "service_worker" and HELIUM_STYLUS_ID in info.get("url", ""))
+                and info.get("type") == "service_worker" and info.get("url", "").startswith(f"chrome-extension://{HELIUM_STYLUS_ID}/"))
     cdp.send("Target.setDiscoverTargets", {"discover": True})
     sw, waker = cdp.wait(is_sw, 5), None
     if not sw:
@@ -940,6 +1013,9 @@ def _stylus_check(cdp):
         r = cdp.call("Target.createTarget", {"url": f"chrome-extension://{HELIUM_STYLUS_ID}/options.html",
                                              "hidden": True, "background": True})
         waker = r and r.get("result", {}).get("targetId")
+        # Событие запуска воркера могло прийти до ответа createTarget.
+        cdp.send("Target.setDiscoverTargets", {"discover": False})
+        cdp.send("Target.setDiscoverTargets", {"discover": True})
         sw = cdp.wait(is_sw, 30)
     try:
         if not sw:
@@ -949,27 +1025,36 @@ def _stylus_check(cdp):
         sid = att and att.get("result", {}).get("sessionId")
         if not sid:
             return False
-        for _ in range(60):  # API появляется после инициализации воркера
-            r = cdp.call("Runtime.evaluate", {"expression": "typeof self.API?.updater?.checkAllStyles",
-                                              "returnByValue": True}, sid)
-            if r and r.get("result", {}).get("result", {}).get("value") == "function":
-                break
-            time.sleep(0.5)
-        r = cdp.call("Runtime.evaluate", {"expression": "API.updater.checkAllStyles().then(() => 'done')",
-                                          "awaitPromise": True, "returnByValue": True}, sid, timeout=300)
-        ok = bool(r) and r.get("result", {}).get("result", {}).get("value") == "done"
-        cdp.call("Target.detachFromTarget", {"sessionId": sid})
-        return ok
+        try:
+            return _install_helium(cdp, sid, digest)
+        finally:
+            cdp.call("Target.detachFromTarget", {"sessionId": sid})
     finally:
         if waker:
             cdp.call("Target.closeTarget", {"targetId": waker})
         cdp.send("Target.setDiscoverTargets", {"discover": False})
 
 
+def record_prime(key, digest):
+    # Firefox и Zen могут закончить сборку одновременно с запуском Helium.
+    # Читаем общие отметки заново под блокировкой, чтобы не потерять чужую.
+    import fcntl
+    with open(STATE / "primed.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        primed = load_json(PRIMED, {})
+        if "digest" in primed:
+            primed = {"helium": primed["digest"]}
+        if digest is None:
+            primed.pop(key, None)
+        else:
+            primed[key] = digest
+        write_atomic(PRIMED, json.dumps(primed) + "\n")
+
+
 def helium_launch(args):
     import subprocess
     build = load_json(BUILD, {}).get("digest")
-    applied = load_json(PRIMED, {}).get("helium-cdp")
+    applied = load_json(PRIMED, {}).get(HELIUM_VERIFIED)
     if running("helium") or not build or build == applied:
         os.execv(HELIUM_BIN, [HELIUM_BIN, *args])
 
@@ -987,14 +1072,16 @@ def helium_launch(args):
     cdp = _Pipe(r4, w3)
     t0 = time.time()
     try:
-        ok = _stylus_check(cdp)
+        # Даже частичная установка меняет прежнюю тему.
+        if applied:
+            record_prime(HELIUM_VERIFIED, None)
+        ok = _stylus_check(cdp, build)
+        if ok:
+            record_prime(HELIUM_VERIFIED, build)
     except Exception as e:  # Helium уже запущен — второй запуск из fallback не нужен
         ok = False
         log(f"helium: CDP ({e!r})")
     if ok:
-        primed = load_json(PRIMED, {})
-        primed["helium-cdp"] = build
-        write_atomic(PRIMED, json.dumps(primed) + "\n")
         log(f"helium: Stylus обновил стили при запуске ({time.time() - t0:.0f} с)")
     else:
         log("helium: проверка через CDP не удалась — повторится при следующем запуске")
@@ -1026,16 +1113,15 @@ def prime_one(browser):
         if running(browser):
             return "running"
         res = PRIMERS[browser]()
-        return finish_prime(browser, key, build, primed, res)
+        return finish_prime(browser, key, build, res)
 
 
-def finish_prime(browser, key, build, primed, res):
+def finish_prime(browser, key, build, res):
     if res is False:
         return "failed"
     if res is None:  # сработал только запасной prime — при следующем закрытии попробовать снова
         return "done"
-    primed[key] = build
-    write_atomic(PRIMED, json.dumps(primed) + "\n")
+    record_prime(key, build)
     if browser == "helium":
         log("prime helium: Stylus проверит обновления через минуту после запуска")
     return "done"

@@ -87,7 +87,7 @@ HELIUM_EXT_ID = "eimadpbcbfnmbkopoojfekhnkhdbieeh"
 BROWSERS = {
     # restart — запуск после «Перезапустить» с восстановлением вкладок (у Firefox ещё
     # browser.sessionstore.resume_session_once, см. relaunch).
-    "helium": {"name": "Helium", "processes": ["helium"], "restart": ["helium-browser", "--restore-last-session"]},
+    "helium": {"name": "Helium", "processes": ["helium"], "restart": [str(HOME / ".local/bin/helium-browser"), "--restore-last-session"]},
     "firefox": {"name": "Firefox", "processes": ["firefox", "firefox-bin"], "restart": ["firefox"]},
     # Zen — тот же Gecko, что Firefox: те же базы и prefs.js, свой каталог профилей (omarchy-zen)
     "zen": {"name": "Zen", "processes": ["zen-bin", "zen"], "restart": ["zen-browser"]},
