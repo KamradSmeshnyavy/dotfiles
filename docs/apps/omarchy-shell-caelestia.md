@@ -69,6 +69,17 @@ lazygit and other apps; the terminal's 16 colours stay the same. *Original* is t
 rest. *Calm* keeps two colours, for functions and for values, and leaves everything else neutral. In the last two, errors are
 always a real red, even if the wallpaper has none (`syntax.py`).
 
+**Shell colours** (`Super+M` → Look, or Settings → Wallpaper & style): *One colour* mixes the second colour from the main one,
+*Theme colours* takes the second and third from the theme, *By role* also gives them meaning: the main colour is what is
+chosen, the second what is on and how much, the third the clock, weather and calendar. If the second colour is almost grey,
+what is on keeps the main one.
+
+**Options shared by every rice** are in the settings window too: Windows, Effects, Window animations, Mouse and keyboard,
+Reading, Idle and screen, plus the wallpaper look and the font set in Wallpaper & style. The pages are in
+`adapters/modules/settings/SheetPages.js`; values are read and applied by the shared settings sheet (`sheet.py` of
+kamradsmeshnyavy.widgets) through `SheetStore.qml`. "Undo changes on this page" returns what the variant and Customizer set;
+gaps, border and rounding belong to Customizer itself and are undone there.
+
 `fastfetch` in every Caelestia theme shows the Caelestia logo in the theme's colours and a strip of them below. kitty and
 Ghostty get a picture, tmux and other terminals the same logo drawn with characters; a window narrower than 70 columns gets none.
 
