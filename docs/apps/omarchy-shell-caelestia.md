@@ -21,7 +21,7 @@ Customizer → Rices → Caelestia (dark and light).
 | **Notch** | no frame: a live island at the top, a dock with the running apps at the bottom |
 | **Zen** | the bar is hidden and comes out at the left edge; the desktop has a large clock **behind** the object of the wallpaper, the lines of the song and a visualiser |
 | **Slate** | a dense bar at the top with the window icons in the workspaces, square corners, small gaps, no shadows |
-| **Matrix** | one line runs along the frame and round every open panel; scales, rings and workspaces are made of dots, headings are in a pixel font. The colours can come from the theme or be black and white with one signal colour |
+| **Matrix** | one line runs along the frame and round every open panel; scales, rings and workspaces are made of dots, so are the clock and big numbers. The text is in the system font (`omarchy font`), or, if you like, a pixel one or Google Sans. The colours can come from the theme or be black and white with one signal colour |
 | **Islands** | no frame: three islands float over the wallpaper — workspaces, the clock with the track, status. The middle one grows into the dashboard or the launcher |
 | **Solo** | a single dynamic island and nothing else: under the pointer it opens into a bar, and every panel grows out of it |
 | **Skew** | everything at one angle: slanted bar pieces and panels, the launcher is a row of slices, volume is a row of ticks at the bottom |
@@ -29,8 +29,8 @@ Customizer → Rices → Caelestia (dark and light).
 
 **Settings of a variant** — `Super+Alt+I` → "Variant": thumbnails of every variant, the edge the bar sits on (in Notch: bottom,
 left or right, the top belongs to the island), its thickness and contents, the frame and the rounding, and below them each
-variant's own: the glass of Glass, what the island of Notch and Solo shows, the clock of Zen, its size and the song line, the line and
-the dots of Matrix, the distance from the screen edges in Islands, Solo and Skew, the magnification and hiding of the dock in Duo.
+variant's own: the glass of Glass, what the island of Notch, Solo, Islands and Skew shows, the clock of Zen, its size and the song line, the line,
+the dots and the font of Matrix, the distance from the screen edges in Islands, Solo and Skew, the magnification and hiding of the dock in Duo.
 Changes are kept
 for each variant separately (`~/.config/omarchy/caelestia/variants.json`); "Original look of the variant" forgets them, and a
 preset from the Customizer applies the variant without them.
@@ -56,6 +56,9 @@ bar, the frame and each other, and the frame rounds the outer corners. It is Oma
 In order of importance: volume / brightness → a notification → a timer or a focus session → music → the clock. Pointing
 at it opens more (date and weather, player buttons). Left click — dashboard (on a notification — its action), right click —
 sidebar, middle — play / pause, wheel — volume. In fullscreen it is hidden and notifications come as ordinary cards.
+
+While a song is sung, its current line stands in place of the title (also in Solo, Islands and Skew); in the breaks, and when
+lrclib.net has no synced lyrics, it is the title. Off — "Song line" in the settings of the variant.
 
 ### Zen: where the clock goes
 
