@@ -107,3 +107,5 @@ logs/
 .tmp/
 temp/
 **/*backup*
+
+**/.claude/settings.local.json
