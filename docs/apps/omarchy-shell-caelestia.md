@@ -63,6 +63,12 @@ saturation limits), One tone, Pywal (the 16 most common colours, as in Modern; t
 light and dark. While the theme follows the wallpaper, the carousel shows a strip under the selected card: the exact colours it
 would set. The first look at a wallpaper takes a moment, then it is remembered (`omarchy-rice-dynamic palette caelestia <files>`). From a terminal: `omarchy-rice-dynamic build caelestia [wallpaper]`.
 
+**Colours in code** (same place, `--code classic|accent|calm`) decides what each wallpaper colour paints in nvim, Helix, VS Code,
+lazygit and other apps; the terminal's 16 colours stay the same. *Original* is the original's layout, tied to terminal slots.
+*Accent* goes by importance: functions get the main colour, keywords the second, types the third, strings the calmest of the
+rest. *Calm* keeps two colours, for functions and for values, and leaves everything else neutral. In the last two, errors are
+always a real red, even if the wallpaper has none (`syntax.py`).
+
 `fastfetch` in every Caelestia theme shows the Caelestia logo in the theme's colours and a strip of them below. kitty and
 Ghostty get a picture, tmux and other terminals the same logo drawn with characters; a window narrower than 70 columns gets none.
 
