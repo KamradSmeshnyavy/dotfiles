@@ -35,12 +35,16 @@ Changes are kept
 for each variant separately (`~/.config/omarchy/caelestia/variants.json`); "Original look of the variant" forgets them, and a
 preset from the Customizer applies the variant without them.
 
+**Windows flush with the bar** (Classic, Glass, Matrix; off by default) — no gaps and no borders, as in DOT-MATRIX: windows touch the
+bar, the frame and each other, and the frame rounds the outer corners. It is Omarchy's own "no gaps" toggle plus `windowFlush` in
+`~/.config/omarchy/customizer/windows.json`; your gaps and rounding come back when it is off.
+
 ### Solo, Islands, Skew, Duo: details
 
 - **Solo** — the island shows the same as in Notch, and for a second the workspace you have switched to. The bar is only there while
-  the pointer is on it (or after the bar focus key); music playing adds a player row under it. "Keep its row free" off — the
+  the pointer is on it (or after the bar focus key); music playing adds a player row under it. Wi-Fi, sound and tray menus hang from the bar. "Keep its row free" off — the
   island hangs over the windows.
-- **Islands and Skew** — the bar can be on any edge, the clock stays at the top. If the dashboard does not fit between the pieces
+- **Islands and Skew** — the bar can be on any edge, the clock stays at the top; pointing at it opens the dashboard. If the dashboard does not fit between the pieces
   of the bar, it drops under the bar instead.
 - **Skew** — `←` / `→` or the wheel walk along the slices; the Omarchy menu, the clipboard and files stay a list. The Super+M panel,
   the sidebar and settings are straight, and so are the windows: Hyprland cannot slant them.
