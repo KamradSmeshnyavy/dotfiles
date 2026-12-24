@@ -59,7 +59,12 @@ colours takes that slot. The exception is red for errors, which is always there.
 Chosen separately from the scheme: the leading colour (the most striking one or the second: blue or pink for a blue lake under a
 pink sunset) and the panel background (neutral or the wallpaper's own colour): `--lead bright|second`, `--panels dark|colour`. The
 theme follows the wallpaper; browsing the carousel leaves it alone, choosing changes it. Schemes: Auto, Soft, Vivid, Exact (no
-saturation limits), One tone; light and dark. From a terminal: `omarchy-rice-dynamic build caelestia [wallpaper]`.
+saturation limits), One tone, Pywal (the 16 most common colours, as in Modern; the too dark ones are lifted until they read);
+light and dark. While the theme follows the wallpaper, the carousel shows a strip under the selected card: the exact colours it
+would set. The first look at a wallpaper takes a moment, then it is remembered (`omarchy-rice-dynamic palette caelestia <files>`). From a terminal: `omarchy-rice-dynamic build caelestia [wallpaper]`.
+
+`fastfetch` in every Caelestia theme shows the Caelestia logo in the theme's colours and a strip of them below. kitty and
+Ghostty get a picture, tmux and other terminals the same logo drawn with characters; a window narrower than 70 columns gets none.
 
 The original's 26 wallpaper transitions are in Customizer → Wallpaper FX → Transitions of Caelestia (`cae-*`) and work in
 any rice.
