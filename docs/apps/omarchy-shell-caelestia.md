@@ -132,7 +132,7 @@ icon; a click on either stops it.
 **Clipboard** — colours (hex, rgb, hsl) and palettes are shown as swatches, the preview gives a colour in all three notations; links have an
 icon of the site kind and open with `Alt+Enter`. Nothing is looked up on the network.
 
-**Clock and tray** — eight clock styles (plain, contrast, badge, flip board, dots, hands, ring, binary) for the bar and the island:
+**Clock and tray** — nine clock styles (plain, contrast, badge, flip board, dots, DOT-MATRIX, hands, ring, binary) for the bar and the island:
 Settings → "Variant" or Taskbar → Clock. Tray icons: as they are, grey or in one colour (Taskbar → Tray). The logo of the bar is Arch by
 default; others are in "Logo and power".
 
