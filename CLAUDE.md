@@ -113,6 +113,7 @@ omarchy-desktop-widgets (виджеты, дашборд, меню выключе
 Райс HEX (`rices/hex`, id `hex`, свой, 13 профилей + своя палитра `omarchy-hex-colors`): роли и вид профиля — в `hex.json` темы,
 обои рисует `hexart.py` при сборке (в git их нет); QML-префикс частей — `Hx`; `HxPal.qml` (пока в bar/modules, background, widgets, osd, notifications/components, lock/designs, menu и image-picker) — одинаковый во всех плагинах.
 `HxDecode.qml` (расшифровка надписей) — одинаковый в bar/modules и widgets; шейдер окон `hxdecode.frag` — `just shaders-widgets`.
+Окна модулей бара (звук, сеть, меню трея) срастаются с баром в облике райса: `PopLook.qml` в bar, таблица `own` — новому райсу нужна строка там.
 Дашборд HEX — `DashHex.qml` в widgets (данные — `omarchy-hex-recon board` / `log`), обзор столов — `OverviewHx.qml` (`tree`),
 заставка входа — `BootHx.qml` (`boot`); OSD — `HxOsd.qml`, уведомления — `HxCard.qml`;
 блокировка — `Hex.qml` в lock/designs (`HxRain.qml` и `hxrain.frag` в `designs/hex/` — копии из background, правку переносить); лаунчер — `HxView.qml` в menu;

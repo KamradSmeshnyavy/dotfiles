@@ -140,6 +140,14 @@ out onto the desktop wear the same look inside their card, without the separator
 line). Off for one module — `"riceStyle": false` in its entry in `shell.json`; for the whole bar —
 `"riceModules": false` in `bar-skin.json` (Customizer → Bar Tweaks → Modules → "Added modules wear the rice's look").
 
+## Module windows follow the rice
+
+Windows of the modules and tray menus are one shape with the bar, in the look of the rice (`PopLook.qml`, table `own`: joint,
+corners, outline, title strip, steps; what is not set there comes from the skin). Per rice — the table in the plugin's
+README, "Module windows". A new rice needs only a line in `own`; without it the window repeats the skin. Vitreus
+(`PopDress.qml`) and Caelestia have their own. `"mergePopups": false` in the skin switches it off. Places of dragged windows
+are in `~/.config/omarchy/pop-places.json`.
+
 ## Flexible modules
 
 A layout entry with `"flex": true` gives up its length when the modules don't fit along the bar: it shrinks, down to

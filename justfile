@@ -121,6 +121,11 @@ shaders-wallpaper:
 shaders-picker:
     cd {{justfile_directory()}}/apps/omarchy-shell/plugins/kamradsmeshnyavy.image-picker/shaders && /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -O -o hxdither.frag.qsb hxdither.frag
 
+# Собрать шейдер бумаги для окон Cozy Room (kamradsmeshnyavy.bar)
+[linux]
+shaders-bar:
+    cd {{justfile_directory()}}/apps/omarchy-shell/plugins/kamradsmeshnyavy.bar/shaders && /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -O -o popink.frag.qsb popink.frag
+
 # Собрать шейдер «расшифровки» окон HEX (kamradsmeshnyavy.widgets)
 [linux]
 shaders-widgets:
