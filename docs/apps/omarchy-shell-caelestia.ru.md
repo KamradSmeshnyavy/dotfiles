@@ -142,6 +142,12 @@ tmux и других терминалах — тот же логотип из с
 
 26 переходов обоев оригинала — в Customizer → Переходы обоев → Переходы Caelestia (`cae-*`); работают в любом райсе.
 
+## Установка
+
+`install.sh --with caelestia` из Customizer ставит плагины, темы и код оболочки; какая программа для чего нужна —
+[README райса](https://github.com/KamradSmeshnyavy/omarchy-rices/blob/main/caelestia/README.ru.md). В этих dotfiles всё делает
+`just link`.
+
 ## Клавиши
 
 `Super+M` — быстрая панель, `Super+N` — боковая панель, `Super+Alt+D` — дашборд, `Super+Alt+I` — настройки,

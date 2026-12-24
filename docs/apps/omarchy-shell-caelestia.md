@@ -145,6 +145,12 @@ Ghostty get a picture, tmux and other terminals the same logo drawn with charact
 The original's 26 wallpaper transitions are in Customizer → Wallpaper FX → Transitions of Caelestia (`cae-*`) and work in
 any rice.
 
+## Install
+
+`install.sh --with caelestia` of the Customizer adds the plugins, the themes and the shell code; what each optional program is for —
+[README of the rice](https://github.com/KamradSmeshnyavy/omarchy-rices/blob/main/caelestia/README.md). In these dotfiles
+`just link` does it.
+
 ## Keys
 
 `Super+M` — quick panel, `Super+N` — sidebar, `Super+Alt+D` — dashboard, `Super+Alt+I` — settings, `Super+Space` — launcher.
