@@ -57,7 +57,7 @@ Item {
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
-    onLoaded: { try { geo.exported = JSON.parse(text()) || {} } catch (e) { geo.exported = {} } }
+    onLoaded: { soon.restart(); try { geo.exported = JSON.parse(text()) || {} } catch (e) { geo.exported = {} } }
   }
   FileView {
     path: Quickshell.env("HOME") + "/.config/omarchy/bar-skin.json"
@@ -92,8 +92,17 @@ Item {
     }
   }
   function refresh() { if (!probe.running) probe.running = true }
-  // бар мог ещё не подняться (оболочку только что перезапустили) — спрашивать, пока не найдётся; потом — изредка
-  // (бар переставили на другой край)
-  Timer { interval: geo.barLayer.width > 0 ? 15000 : 1000; running: true; repeat: true; onTriggered: geo.refresh() }
+  // Слой бара открылся или закрылся, сменился монитор — Hyprland скажет сам. Опрос нужен лишь на случай, когда событие
+  // пропущено: первые секунды — часто (оболочку только что перезапустили), дальше — раз в минуту. У райсов со своей
+  // оболочкой слоя omarchy-bar нет вовсе, и прежний ежесекундный опрос не кончался никогда.
+  property int tries: 0
+  Timer { interval: geo.barLayer.width === 0 && geo.tries < 15 ? 1000 : 60000; running: true; repeat: true; onTriggered: { geo.tries++; geo.refresh() } }
+  Timer { id: soon; interval: 250; onTriggered: geo.refresh() }
+  Connections {
+    target: Hyprland
+    function onRawEvent(e) {
+      if ((e.name === "openlayer" || e.name === "closelayer") ? e.data === "omarchy-bar" : e.name === "monitoraddedv2" || e.name === "monitorremoved" || e.name === "configreloaded") soon.restart()
+    }
+  }
   Component.onCompleted: refresh()
 }

@@ -177,3 +177,15 @@ More about them: [widgets](omarchy-shell-widgets.md).
 | Island, Zen | `adapters/modules/island/Island.qml`, `adapters/modules/background/ZenScene.qml` |
 | Checks | `test/compile/run.sh` — every QML file compiles; `test/host/run.sh` — the shell in a separate process |
 | Login screen | `omarchy-themes/sddm-themes/caelestia` |
+
+### Keeping it cheap
+
+Any running animation makes Qt redraw the whole window at the refresh rate, even when it moves something off screen. So:
+
+- decoration that moves while music plays (cover, wave, drifting shapes) and the gauges share one 30 Hz tick:
+  `adapters/services/Ticks.qml`, subscribed to through `adapters/components/Ticker.qml`;
+- pages of the dashboard that are not on screen do not animate (`live: root.active`);
+- a value that creeps (song position) is set, not animated; only a jump of more than 2 % glides;
+- no `ClippingRectangle` or `layer` around content that changes all the time: each one adds a frame per change.
+
+Measured in an isolated session, frames per second of the open dashboard: 72 → 5 without a player, 85 → 44 with music.
