@@ -289,19 +289,48 @@ CSS
   fi
 }
 
-# kitty / ghostty: style.conf с отступами окна и формой курсора стиля (omarchy-style-form). kitty подключает
-# его через globinclude, ghostty — config-file = ?style.conf; без стиля файл пустой. Перечитываются сигналом.
+# terminal_theme_opacity <kitty|ghostty>: прозрачность фона, заданная автором темы. С Omarchy 4.6 у тем, установленных
+# из git, конфиги терминалов отбрасываются (они могут запускать программы) и собираются из шаблонов — без прозрачности.
+# Берём из исходной темы только число: из файла этого терминала, а если там нет — другого, затем alacritty.toml.
+# Прозрачность уже есть в собранном файле (свои темы) — ничего не выводим.
+terminal_theme_opacity() {
+  local app=$1 src name value='([01]|[01]?\.[0-9]+|1\.0*)' file key found
+  local order='kitty.conf background_opacity
+ghostty.conf background-opacity'
+  [[ $app == ghostty ]] && order=$(tac <<<"$order")
+  grep -qsE '^[[:space:]]*background[_-]opacity[[:space:]=]' "$THEME/$app.conf" && return
+  src=$THEME
+  if [[ -z ${OMARCHY_APP_THEME_DIR:-} ]]; then
+    name=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null)
+    [[ -n $name ]] || return
+    src=$HOME/.config/omarchy/themes/$name
+  fi
+  while read -r file key; do
+    [[ -f $src/$file ]] || continue
+    found=$(sed -nE "s/^[[:space:]]*$key[[:space:]=]+$value[[:space:]]*(#.*)?\$/\1/p" "$src/$file" | tail -n 1)
+    [[ -n $found ]] || continue
+    printf '# omarchy-app-themes: прозрачность темы из её %s\n' "$file"
+    if [[ $app == ghostty ]]; then echo "background-opacity = $found"; else echo "background_opacity $found"; fi
+    return
+  done <<<"$order"$'\nalacritty.toml opacity'
+}
+
+# kitty / ghostty: style.conf с отступами окна и формой курсора стиля (omarchy-style-form) и прозрачностью темы.
+# kitty подключает его через globinclude, ghostty — config-file = ?style.conf; нечего задавать — файл пустой.
+# Перечитываются сигналом; --require-handler — чтобы SIGUSR2 не убил служебные команды ghostty (+ssh, +list-themes):
+# обработчик есть только у окна.
 apply_terminals() {
   local app conf form
   for app in kitty ghostty; do
     [[ -d $HOME/.config/$app ]] || continue
     conf=$HOME/.config/$app/style.conf
     form=$("$SCRIPTS/omarchy-style-form" "$app" "$THEME" 2>/dev/null) || form=""
+    form+=${form:+$'\n'}$(terminal_theme_opacity "$app")
     [[ -f $conf && $(cat "$conf") == "$form" ]] && continue
     printf '%s\n' "$form" >"$conf"
   done
   pkill -USR1 -x kitty 2>/dev/null || true
-  pkill -SIGUSR2 -x ghostty 2>/dev/null || true
+  pkill -SIGUSR2 --require-handler -x ghostty 2>/dev/null || true
 }
 
 write_env() {

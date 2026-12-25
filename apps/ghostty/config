@@ -21,7 +21,8 @@ window-decoration = false
 # background-blur-radius = 64
 
 # ---- Буфер обмена и Мышь ----
-clipboard-read = allow
+# читать буфер программам (OSC 52) — только с разрешения; писать можно
+clipboard-read = ask
 clipboard-write = allow
 mouse-hide-while-typing = true
 
@@ -83,7 +84,8 @@ custom-shader-animation = true
 cursor-style = block
 cursor-style-blink = false
 shell-integration = detect
-shell-integration-features = no-cursor
+# ssh-env: на серверы уходит TERM=xterm-256color — xterm-ghostty там не знают
+shell-integration-features = no-cursor,ssh-env
 
 # keybinds
 # key-remap = super=alt
