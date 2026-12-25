@@ -101,10 +101,17 @@ lazygit and other apps; the terminal's 16 colours stay the same. *Original* is t
 rest. *Calm* keeps two colours, for functions and for values, and leaves everything else neutral. In the last two, errors are
 always a real red, even if the wallpaper has none (`syntax.py`).
 
-**Shell colours** (`Super+M` → Look, or Settings → Wallpaper & style): *One colour* mixes the second colour from the main one,
-*Theme colours* takes the second and third from the theme, *By role* also gives them meaning: the main colour is what is
-chosen, the second what is on and how much, the third the clock, weather and calendar. If the second colour is almost grey,
-what is on keeps the main one.
+**Shell colours** (`Super+M` → Look, or Settings → Wallpaper & style):
+
+- *Omarchy theme* — the theme's colours as they are, the way DOT-MATRIX takes them: its background, text and accent untouched,
+  its own card and selection colours. What is on lights up in the text colour, what is chosen in the accent; the second and
+  third are other theme colours unlike the accent. Matrix does not darken the background here. Only pale secondary text
+  changes: it is raised until it reads;
+- *One colour* — the theme's background and text, with the second colour mixed from the accent;
+- *Material* — a Material 3 palette built from one colour (the theme's accent or a picked swatch), which also tints the
+  background and text. Caelestia's own themes bring their exact scheme;
+- *By role* — Material, with a meaning for each colour: the main one is what is chosen, the second what is on and how much,
+  the third the clock, weather and calendar. If the second colour is almost grey, what is on keeps the main one.
 
 **Options shared by every rice** are in the settings window too: Windows, Effects, Window animations, Mouse and keyboard,
 Reading, Idle and screen, plus the wallpaper look and the font set in Wallpaper & style. The pages are in
