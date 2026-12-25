@@ -95,7 +95,7 @@ SkinBase {
       Repeater {
         model: [
           { g: "\uf00a", cmd: "" },
-          { g: "\uf07b", cmd: "nautilus --new-window" },
+          { g: "\uf07b", cmd: "omarchy-launch-files" },
           { g: "\uf2d0", cmd: "omarchy-shell widgets toggleOverview" },
           { g: "\uf1a0", cmd: "xdg-open https://duckduckgo.com" }
         ]
