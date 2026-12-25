@@ -136,6 +136,11 @@ icon of the site kind and open with `Alt+Enter`. Nothing is looked up on the net
 Settings → "Variant" or Taskbar → Clock. Tray icons: as they are, grey or in one colour (Taskbar → Tray). The logo of the bar is Arch by
 default; others are in "Logo and power".
 
+**Side menu** (`Super+N`) — notifications on top, the tools under them as a row of tiles: a click opens one card, a second click closes it. A lit
+tile is on (keep awake, the camera, files on the shelf); while the screen is recorded the tile is red with the time. Right click on
+"Awake" switches it at once, on a running recording — stops it. Settings → Sidebar → "Tools as tiles" (`sidebar.tiles`) brings all the
+cards back; the separate tools panel always shows them all.
+
 **Battery** — nine styles as well (icon, icon and number, number inside, DOT-MATRIX, segments, ring, line, terminal, hearts):
 Taskbar → Status icons → "Battery style", key `bar.status.batteryStyle`. In a side bar the scales stand upright; while charging the
 next division blinks, in DOT-MATRIX a light runs to the end of the row. Red — 20 % and less on battery.
