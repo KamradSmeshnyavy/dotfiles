@@ -2,7 +2,7 @@
   "name": "dot-matrix-caelestia",
   "theme": "dot-matrix",
   "style": "caelestia",
-  "wallpaper": "~/.config/omarchy/themes/dot-matrix/backgrounds/01-night.png",
+  "wallpaper": "~/dotfiles/omarchy-themes/rices/dot-matrix/backgrounds/01-night.png",
   "anims": "caelestia",
   "opacity": "soft",
   "blur": "medium",
@@ -153,8 +153,7 @@
     "cornerScale": 1.4,
     "typeface": "shell",
     "id": "caelestia",
-    "base": "glass",
-    "rice": "caelestia"
+    "base": "glass"
   },
   "caelestia": {
     "appearance": {
@@ -228,7 +227,7 @@
         "showDate": false,
         "showIcon": true,
         "showSeconds": false,
-        "style": "dots"
+        "style": "plain"
       },
       "excludedScreens": [],
       "layout": {
