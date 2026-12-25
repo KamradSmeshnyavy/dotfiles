@@ -45,6 +45,8 @@ apps/kitty/style.conf
 apps/ghostty/style.conf
 # omarchy-font-profile: шрифты терминалов по профилю (основной конфиг держит stock)
 apps/kitty/fonts.conf
+# omarchy-kitty-look: выбранный вид kitty
+apps/kitty/look
 apps/kitty/shader.conf
 apps/ghostty/shader.conf
 apps/ghostty/fonts.conf

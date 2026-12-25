@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Вид kitty: прежний или как в ghostty. Открытые окна перечитывают конфиг сразу.
+#   omarchy-kitty-look            что включено
+#   omarchy-kitty-look classic    прежний вид kitty (до подгонки под ghostty)
+#   omarchy-kitty-look ghostty    как в ghostty (по умолчанию)
+#   omarchy-kitty-look toggle     переключить
+# Настройки видов — apps/kitty/look-<вид>.conf, выбор — неотслеживаемый файл look рядом с kitty.conf.
+set -euo pipefail
+
+dir=${KITTY_CONFIG_DIRECTORY:-$HOME/.config/kitty}
+now=ghostty
+[[ ! -r $dir/look || $(<"$dir/look") != classic ]] || now=classic
+
+case ${1:-status} in
+  status) echo "$now"; exit ;;
+  classic | ghostty) new=$1 ;;
+  toggle) [[ $now == classic ]] && new=ghostty || new=classic ;;
+  -h | --help) sed -n '2,7s/^# \{0,1\}//p' "$0"; exit ;;
+  *) echo "Нет такого вида: $1 (есть classic, ghostty, toggle, status)" >&2; exit 2 ;;
+esac
+
+[[ -f $dir/look-$new.conf ]] || { echo "Нет файла $dir/look-$new.conf" >&2; exit 1; }
+printf '%s\n' "$new" >"$dir/look"
+pkill -USR1 -x kitty || true
+echo "kitty: $new"
