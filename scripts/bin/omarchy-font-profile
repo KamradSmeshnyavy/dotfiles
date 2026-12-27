@@ -73,6 +73,9 @@
 #                 лигатур и с кириллицей из Terminus — kamradsmeshnyavy.customizer/fonts/hex, scripts/build-vt323.py; буквы
 #                 узкие, поэтому кегль терминала и VS Code крупнее). В Share Tech Mono кириллицы нет — она из DotMatrix Term
 #                 (MONO_FALLBACK).
+#   guardian    — система как stock; Inter в оболочке, терминал и код — JetBrains Mono (райс Guardian; карты и крупные имена —
+#                 антиквой Forum). Inter — The Inter Project Authors, Forum — Денис Машаров, оба SIL OFL 1.1;
+#                 kamradsmeshnyavy.customizer/fonts/guardian.
 #   crt         — система как stock; DotMatrix Term в оболочке, терминале и коде, как у Retro (elifouts).
 #   modern      — система как stock; Code New Roman Nerd Font в оболочке, терминале и коде, как у Modern (elifouts).
 #   yami-ui     — пиксельно везде, как в программах самого yami (fontUi): Tiny5 ещё и в приложениях GTK / Qt.
@@ -152,6 +155,7 @@ PROFILES=(
   "hex-wire|hex|$STOCK_FONT|Share Tech Mono|Share Tech Mono|As hex, but Share Tech Mono (Cyrillic from DotMatrix Term) — HEX Mono, Matrix, Netrunner"
   "hex-pixel|hex|$STOCK_FONT|Departure Mono|Departure Mono|As hex, but the pixel Departure Mono — HEX Pastel, Synthwave"
   "hex-crt|hex|$STOCK_FONT|VT323 HEX|VT323 HEX|As hex, but VT323, the font of a DEC terminal (with Cyrillic), in a larger size — HEX CRT, Amber"
+  "guardian|guardian|$STOCK_FONT|JetBrainsMono Nerd Font|Inter|System as stock; Inter in the shell and JetBrains Mono Nerd Font in the terminal and code — the Guardian rice"
   "modern|modern|$STOCK_FONT|CodeNewRoman Nerd Font Mono|CodeNewRoman Nerd Font Propo|System as stock; Code New Roman Nerd Font in the shell, the terminal and code — the Modern rice (elifouts)"
   "quest|quest|$STOCK_FONT|Departure Mono|Pixelify Sans|System as stock; the pixel Pixelify Sans in the shell (Press Start 2P in its titles) and Departure Mono in the terminal and code — the Quest rice"
   "quest-dungeon|quest|$STOCK_FONT|Departure Mono|Jacquard 12 Hell|As quest, but the shell titles in the gothic pixel Jacquard 12 Hell — Quest Dungeon"
