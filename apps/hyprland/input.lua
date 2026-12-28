@@ -20,6 +20,7 @@ hl.config({
 
 -- Жесты тачпада: четыре пальца (три заняты drag_3fg). В стороны — рабочие столы,
 -- вверх — обзор столов, вниз — дашборд (оба — плагин kamradsmeshnyavy.widgets).
+gestures_4 = { "horizontal", "up", "down" } -- режим niri (hypr/niri.lua в Customizer) снимает их и ставит свои
 hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
 hl.gesture({ fingers = 4, direction = "up", action = function() hl.exec_cmd("omarchy-shell widgets toggleOverview") end })
 hl.gesture({ fingers = 4, direction = "down", action = function() hl.exec_cmd("omarchy-shell widgets toggleDashboard") end })

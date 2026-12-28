@@ -57,6 +57,7 @@ toggles. Package updates improve the defaults without rewriting these files.
 | `Super + Tab` | smart float toggle |
 | `Super + ;` / `Super + Ctrl + ;` | toggle workspace layout / keybindings cheatsheet |
 | `Super + P` | tape layout: the main window on the left, the others in a column that scrolls to the focused one; again — the previous layout (`hypr/tape.lua` in the Customizer, no Hyprland plugins; shares are in Customizer → Windows) |
+| `Super + Ctrl + Alt + P` | niri mode for any rice (see below); again — everything as it was |
 | `Pause`, `Scroll_Lock`, `Break` | play/pause, next, previous (work on the lock screen too) |
 | `F19` | switch keyboard layout (sent by kanata; `all`, because mouseless sits in between) |
 | 4 fingers ← → / ↑ / ↓ | workspaces / overview / dashboard |
@@ -68,6 +69,29 @@ gets scale 2 from Hyprland, so the factor doubles it: omasnap saw a 720×450 scr
 wrapper `scripts/bin/omasnap` (→ `~/.local/bin`, first in `PATH`) starts it with `QT_SCALE_FACTOR=1`, so every way of
 taking a screenshot is covered and nothing else changes. OCR (`Super + Ctrl + PrtSc`) reads Russian and English
 (`OMARCHY_OCR_LANGS` in `env.lua`) once `tesseract-data-rus` is installed.
+
+## Niri mode
+
+`Super + Ctrl + Alt + P` turns the workspaces into a stack of strips, as in niri: a workspace is an endless row of columns (Hyprland's own
+`scrolling` layout), workspaces change from top to bottom, empty numbers are skipped and there is always one new workspace at the bottom. No
+Hyprland plugins: it is all in the Customizer's `hypr/niri.lua`. The mode is remembered in `~/.local/state/omarchy/niri`; the keys and gestures below work only while it is on.
+
+| Keys | Action |
+| --- | --- |
+| `Super + ← →` / `H L` | column on the left, on the right |
+| `Super + ↑ ↓` / `K J` | window in the column, from its edge — the next workspace |
+| `Super + Shift +` the same | move the column; the window — inside the column or to the next workspace |
+| `Super + Ctrl + ↑ ↓` | the whole column to the next workspace |
+| `Super + PgUp / PgDn`, `Super + wheel` | workspaces; `Super + Ctrl + wheel` — columns |
+| `Super + Home / End` | first, last column |
+| `Super + [` / `]` | join the next column or leave the own one |
+| `Super + R` | next column width (resize mode moves to `Super + Shift + R`) |
+| `Super + Ctrl + Home / End` | centre the column / widen it to the free space |
+| 4 fingers ← → / ↑ ↓ / pinch in | the strip / workspaces / overview |
+| `` Super + ` `` | overview: the workspace zooms out, the whole strip and the neighbours are visible; arrows, `Enter`, `Shift + arrows` move, `Delete` closes, windows can be dragged |
+
+Column width, a lone column filling the screen, focus in the middle and the overview scale are in Customizer → Windows and in the settings panel, group "Niri mode".
+The four-finger gestures that the mode takes off for the time are listed in `gestures_4` in `input.lua`.
 
 ## Look
 

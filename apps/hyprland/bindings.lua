@@ -56,6 +56,12 @@ o.rebind("SUPER + CTRL + SHIFT + S", "Toggle window split", hl.dsp.layout("toggl
 o.rebind("SUPER + CTRL + ALT + G", "ChatGPT", { webapp = "https://chatgpt.com" })
 o.rebind("SUPER + SHIFT + ALT + S", "Google Maps", { webapp = "https://maps.google.com/", focus = true })
 o.bind("SUPER + semicolon", "Toggle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
+-- Режим niri: бесконечная лента колонок, столы стопкой, свои клавиши и обзор (hypr/niri.lua в Customizer); ещё раз — как было
+o.bind("SUPER + CTRL + ALT + P", "Niri mode: scrolling columns, workspaces in a stack", function()
+	if Niri then
+		Niri.toggle()
+	end
+end)
 -- Главное окно слева, остальные — лентой справа (раскладка — hypr/tape.lua в Customizer); ещё раз — прежняя раскладка
 o.bind("SUPER + P", "Tape layout: main window and a scrolling column", function()
 	if Tape then

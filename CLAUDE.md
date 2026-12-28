@@ -120,9 +120,13 @@ omarchy-desktop-widgets (виджеты, дашборд, меню выключе
 (буфер обмена, `nodes/clips.py`), `NdOver` (обзор столов); меню Omarchy в том же виде — `NdView.qml` в menu.
 Системное у Nodes: `Nodes.qml` в lock/designs (выход доигрывает `Service.qml` — `exitMs`, `leaving`), `NdOsd.qml` в osd, `NdPass.qml` в widgets — окно пароля sudo
 (`scripts/bin/omarchy-sudo` → `omarchy-askpass` → сокет; polkit стоковый), панель настроек — `sheet/SheetNd.qml`; `NdPal`, `NdBox`, `NdT` лежат и там.
+Системные страницы настроек (звук, сеть, Bluetooth, экран, питание) — `sheet/SysShared.qml`: отдаёт строки, облик их рисует (пока только `SheetNd`: `extra: SysShared.tabs`);
+правило — любое действие доступно с клавиатуры. Открыть страницу: `host.openPage("sound")` или `omarchy-shell widgets openPrefsPage sound`.
 Инструменты Nodes в widgets: `NdTimer` / `NdTime`, `NdNote`, `NdHole`, `NdShot`, `NdVol`, `NdInfo`, `NdKeys`, `NdEmoji`, помощники — `nodes/*.py`, события — `nodes/bridge.lua`; `NdHub` (режим узлов; список панелей — `names` / `homes`, убранные — `off` в `nodes-hub.json`), `NdLyrics`, `NdStory` (запись 9:16), `NdSong`, `NdEdge` (громкость у левого края), `NdLow` (серый экран), `NdSnd` (звуки, пакеты `nodes` и `nodes-video`), шейдеры `nd*.frag` — `just shaders-widgets` (`ndgrey.frag` — шейдер Hyprland, ему qsb не нужен)
 (набранные символы из Hyprland не выходят; `NodesBridge.hush` ставит блокировка). `NdSquare.qml` одинаковый в widgets и osd. Отпечаток в окне sudo — `omarchy-askpass --watch`.
 Раскладка «лента» (Super+P, для любого райса) — `hypr/tape.lua` в Customizer (`hl.layout.register`, имя `lua:tape`).
+Режим niri (Super+Ctrl+Alt+P, для любого райса) — `hypr/niri.lua` в Customizer (клавиши, жесты, столы стопкой; `Niri.*`; грузится последним, состояние — `~/.local/state/omarchy/niri`),
+обзор — `OverviewNiri.qml` в widgets. Слой с исключительной клавиатурой фокус окну не отдаёт, а команды ленты действуют на окно с фокусом: см. `lend` там же.
 Окна модулей бара (звук, сеть, меню трея) срастаются с баром в облике райса: `PopLook.qml` в bar, таблица `own` — новому райсу нужна строка там.
 Дашборд HEX — `DashHex.qml` в widgets (данные — `omarchy-hex-recon board` / `log`), обзор столов — `OverviewHx.qml` (`tree`),
 заставка входа — `BootHx.qml` (`boot`); OSD — `HxOsd.qml`, уведомления — `HxCard.qml`;
