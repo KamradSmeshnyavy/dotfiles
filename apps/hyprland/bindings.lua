@@ -36,8 +36,25 @@ o.bind("Scroll_Lock", "Next track", "playerctl next", { locked = true })
 o.bind("Break", "Previous track", "playerctl previous", { locked = true })
 
 -- Window Management
-hl.unbind("SUPER + S")
-o.bind("SUPER + S", "Toggle window split", hl.dsp.layout("togglesplit"))
+-- Три scratchpad: Super + A / S / D — открыть и убрать, с Shift — отправить туда окно (D — обычный scratchpad Omarchy)
+for key, name in pairs({ A = "a", S = "s", D = "scratchpad" }) do
+	o.rebind("SUPER + " .. key, "Scratchpad " .. key, hl.dsp.workspace.toggle_special(name))
+	o.rebind(
+		"SUPER + SHIFT + " .. key,
+		"Move window to scratchpad " .. key,
+		hl.dsp.window.move({ workspace = "special:" .. name, follow = false })
+	)
+end
+-- что стояло на этих клавишах
+o.rebind("SUPER + CTRL + ALT + A", "Select all", function()
+	hl.dispatch(hl.dsp.send_key_state({ mods = "CTRL", key = "A", state = "down" }))
+	hl.timer(function()
+		hl.dispatch(hl.dsp.send_key_state({ mods = "CTRL", key = "A", state = "up" }))
+	end, { timeout = 50, type = "oneshot" })
+end)
+o.rebind("SUPER + CTRL + SHIFT + S", "Toggle window split", hl.dsp.layout("togglesplit"))
+o.rebind("SUPER + CTRL + ALT + G", "ChatGPT", { webapp = "https://chatgpt.com" })
+o.rebind("SUPER + SHIFT + ALT + S", "Google Maps", { webapp = "https://maps.google.com/", focus = true })
 o.bind("SUPER + semicolon", "Toggle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
 -- Главное окно слева, остальные — лентой справа (раскладка — hypr/tape.lua в Customizer); ещё раз — прежняя раскладка
 o.bind("SUPER + P", "Tape layout: main window and a scrolling column", function()
@@ -48,17 +65,8 @@ end)
 -- у райса Caelestia своя шпаргалка; у остальных такой команды нет, и откроется список Omarchy
 o.bind("SUPER + CTRL + semicolon", "Keybindings Cheatsheet", "omarchy-shell caelestia keys >/dev/null || omarchy-menu-keybindings")
 
-hl.unbind("SUPER + D")
-hl.unbind("SUPER + SHIFT + D")
 hl.unbind("SUPER + CTRL + D")
-
 o.bind("SUPER + CTRL + D", "Move to workspace 0", hl.dsp.window.move({ workspace = "+0" }))
-o.bind(
-	"SUPER + SHIFT + D",
-	"Move window to scratchpad",
-	hl.dsp.window.move({ workspace = "special:scratchpad", follow = false })
-)
-o.bind("SUPER + D", "Toggle scratchpad", hl.dsp.workspace.toggle_special("scratchpad"))
 
 hl.unbind("SUPER + H")
 hl.unbind("SUPER + J")

@@ -1,3 +1,15 @@
+-- У райса Nodes затемнение неактивных окон своё (0.22, как на видео): его задаёт тема, здесь его не перебиваем
+local dim_strength = 0.1
+do
+	local f = io.open((os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state") .. "/omarchy/current/theme.name")
+	if f then
+		if (f:read("*l") or ""):find("^nodes%-") then
+			dim_strength = nil
+		end
+		f:close()
+	end
+end
+
 -- General look and feel overrides
 hl.config({
 	general = {
@@ -13,7 +25,7 @@ hl.config({
 		inactive_opacity = 0.90,
 		fullscreen_opacity = 1.0,
 		dim_inactive = true,
-		dim_strength = 0.1,
+		dim_strength = dim_strength,
 		blur = {
 			enabled = true,
 			size = 6,

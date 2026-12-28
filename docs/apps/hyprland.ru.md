@@ -52,8 +52,8 @@
 | `Super + H/J/K/L` | умный фокус (разумно ходит между плавающими и тайловыми) |
 | `Super + Shift + H/J/K/L` | поменять окна местами |
 | `Super + Ctrl + H/J/K/L` | размер; `Super + R` — режим изменения размера |
-| `Super + S` / `Super + .` / `Super + Shift + .` | направление сплита / consume / expel |
-| `Super + D` | scratchpad |
+| `Super + Ctrl + Shift + S` / `Super + .` / `Super + Shift + .` | направление сплита / consume / expel |
+| `Super + A` / `S` / `D` | три scratchpad: открыть и убрать; с `Shift` — отправить туда окно. Выделить всё — `Super + Ctrl + Alt + A` |
 | `Super + Tab` | умное переключение float |
 | `Super + ;` / `Super + Ctrl + ;` | раскладка рабочего стола / шпаргалка биндов |
 | `Super + P` | раскладка «лента»: главное окно слева, остальные столбцом справа, и он едет к окну с фокусом; ещё раз — прежняя раскладка (`hypr/tape.lua` в Customizer, без плагинов Hyprland; доли — Customizer → Windows) |

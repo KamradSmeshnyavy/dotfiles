@@ -52,8 +52,8 @@ toggles. Package updates improve the defaults without rewriting these files.
 | `Super + H/J/K/L` | smart focus (moves between floating and tiled sensibly) |
 | `Super + Shift + H/J/K/L` | swap window |
 | `Super + Ctrl + H/J/K/L` | resize; `Super + R` — resize submap |
-| `Super + S` / `Super + .` / `Super + Shift + .` | toggle split / consume / expel |
-| `Super + D` | scratchpad |
+| `Super + Ctrl + Shift + S` / `Super + .` / `Super + Shift + .` | toggle split / consume / expel |
+| `Super + A` / `S` / `D` | three scratchpads: show and hide; with `Shift` — send the window there. Select all is `Super + Ctrl + Alt + A` |
 | `Super + Tab` | smart float toggle |
 | `Super + ;` / `Super + Ctrl + ;` | toggle workspace layout / keybindings cheatsheet |
 | `Super + P` | tape layout: the main window on the left, the others in a column that scrolls to the focused one; again — the previous layout (`hypr/tape.lua` in the Customizer, no Hyprland plugins; shares are in Customizer → Windows) |
