@@ -56,6 +56,7 @@ toggles. Package updates improve the defaults without rewriting these files.
 | `Super + D` | scratchpad |
 | `Super + Tab` | smart float toggle |
 | `Super + ;` / `Super + Ctrl + ;` | toggle workspace layout / keybindings cheatsheet |
+| `Super + P` | tape layout: the main window on the left, the others in a column that scrolls to the focused one; again — the previous layout (`hypr/tape.lua` in the Customizer, no Hyprland plugins; shares are in Customizer → Windows) |
 | `Pause`, `Scroll_Lock`, `Break` | play/pause, next, previous (work on the lock screen too) |
 | `F19` | switch keyboard layout (sent by kanata; `all`, because mouseless sits in between) |
 | 4 fingers ← → / ↑ / ↓ | workspaces / overview / dashboard |

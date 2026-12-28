@@ -39,6 +39,12 @@ o.bind("Break", "Previous track", "playerctl previous", { locked = true })
 hl.unbind("SUPER + S")
 o.bind("SUPER + S", "Toggle window split", hl.dsp.layout("togglesplit"))
 o.bind("SUPER + semicolon", "Toggle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
+-- Главное окно слева, остальные — лентой справа (раскладка — hypr/tape.lua в Customizer); ещё раз — прежняя раскладка
+o.bind("SUPER + P", "Tape layout: main window and a scrolling column", function()
+	if Tape then
+		Tape.toggle()
+	end
+end)
 -- у райса Caelestia своя шпаргалка; у остальных такой команды нет, и откроется список Omarchy
 o.bind("SUPER + CTRL + semicolon", "Keybindings Cheatsheet", "omarchy-shell caelestia keys >/dev/null || omarchy-menu-keybindings")
 

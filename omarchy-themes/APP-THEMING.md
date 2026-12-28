@@ -26,10 +26,12 @@
 | `fastfetch.jsonc` | `~/.config/fastfetch/config.jsonc` | fastfetch читает сам |
 | `fzf.opts` | `~/.local/state/omarchy/app-themes/fzf.opts` | `FZF_DEFAULT_OPTS_FILE` в `env.nu` / `.zshrc` |
 | `starship.toml` (или в корне темы — у райсов Retro / Space / Modern) | `~/.local/state/omarchy/app-themes/starship.toml` | `STARSHIP_CONFIG` в `env.nu` / `.zshrc`; без своего — `shells/starship.toml`. Цвета — имена ANSI, следуют палитре терминала. cava темы Omarchy красит сам (`cava_theme`) |
+| `delta.gitconfig` | `~/.local/state/omarchy/app-themes/delta.gitconfig` | `[include]` в `tui/git/config`, перекрывает `[delta "colibri"]`; у остальных тем пустой |
 
 Если у темы нет `apps/yatline.lua` или `apps/fzf.opts`, скрипт генерирует их из её `colors.toml`
 (`scripts/omarchy-yatline-theme`, `scripts/omarchy-fzf-theme` → `~/.local/state/omarchy/app-themes/generated-*`);
 `apps/yatline-palette.toml` (ключи как в `colors.toml`) перекрывает цвета — так сделаны rose-pine-hacker*.
+Свой ключ `permission_write` — буква `w` в правах (без него — `red`).
 
 delta не задаёт `syntax-theme`, поэтому берёт `BAT_THEME` из `env` темы (efter — Catppuccin Mocha, остальные — ansi).
 

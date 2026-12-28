@@ -181,3 +181,10 @@ Customizer → Пресеты → DOT-MATRIX ссылается на стиль 
   (демон hyprsunset не убивается).
 - Тема `omarchy-themes/rices/dot-matrix` — только цвета и обои; Plymouth и SDDM лежат отдельно в `omarchy-themes/dot-matrix-boot`
   и ставятся вручную.
+- `dot-matrix-v2` и `dot-matrix-v2-cool` — более яркие версии темы на пяти серых
+  ([README](https://github.com/KamradSmeshnyavy/omarchy-rices/blob/main/dot-matrix-v2/README.ru.md)); оригинал не меняется.
+  `dot-matrix-v2-classic` — палитра оригинала, от v2 только цвета tmux, Nushell и Starship.
+- `dot-matrix-v3`, `-cool`, `-tint`, `-classic` (палитра оригинала) — тот же стиль на правилах (одно состояние выглядит одинаково везде, красный только у
+  ошибок, delta в цветах темы): [README](https://github.com/KamradSmeshnyavy/omarchy-rices/blob/main/dot-matrix-v3/README.ru.md).
+- `dot-matrix-v4`, `-cool`, `-tint`, `-classic` — v3 со спокойным кодом: жирные только объявления и ключевые слова, вызовы обычные:
+  [README](https://github.com/KamradSmeshnyavy/omarchy-rices/blob/main/dot-matrix-v4/README.ru.md).

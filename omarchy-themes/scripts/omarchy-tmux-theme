@@ -18,8 +18,13 @@ ANSI = {
     "rosewater": "colour15", "lavender": "colour12", "maroon": "colour9",
 }
 
+# Цвета вкладок задают только некоторые темы (их apps/tmux.conf читается следом); без сброса они
+# остались бы в работающем tmux и после перехода на другую тему.
+OPTIONAL = ["win_cur", "win_fg"]
+
 def generate_tmux_vars():
-    return "\n".join(f'set -g @om_{name} "{colour}"' for name, colour in ANSI.items())
+    return "\n".join([f'set -gu @om_{name}' for name in OPTIONAL]
+                     + [f'set -g @om_{name} "{colour}"' for name, colour in ANSI.items()])
 
 if __name__ == "__main__":
     try:

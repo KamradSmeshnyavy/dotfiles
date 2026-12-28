@@ -26,11 +26,12 @@ to `app-defaults/<file>` (the previous behaviour: terminal colours or the app's 
 | `fastfetch.jsonc` | `~/.config/fastfetch/config.jsonc` | read by fastfetch itself |
 | `fzf.opts` | `~/.local/state/omarchy/app-themes/fzf.opts` | `FZF_DEFAULT_OPTS_FILE` in `env.nu` / `.zshrc` |
 | `starship.toml` (or at the theme root — the Retro / Space / Modern rices) | `~/.local/state/omarchy/app-themes/starship.toml` | `STARSHIP_CONFIG` in `env.nu` / `.zshrc`; without one — `shells/starship.toml`. Colours are ANSI names, so they follow the terminal palette. cava is themed by Omarchy itself (`cava_theme`) |
+| `delta.gitconfig` | `~/.local/state/omarchy/app-themes/delta.gitconfig` | `[include]` in `tui/git/config`, overrides `[delta "colibri"]`; empty for the other themes |
 
 If a theme has no `apps/yatline.lua` or `apps/fzf.opts`, the script generates them from its `colors.toml`
 (`scripts/omarchy-yatline-theme`, `scripts/omarchy-fzf-theme` → `~/.local/state/omarchy/app-themes/generated-*`);
 `apps/yatline-palette.toml` (same keys as `colors.toml`) overrides the colours — that is how rose-pine-hacker*
-is done.
+is done. `permission_write` is an extra key for the `w` in permissions (falls back to `red`).
 
 delta sets no `syntax-theme`, so it takes `BAT_THEME` from the theme's `env` (efter — Catppuccin Mocha,
 the rest — ansi).

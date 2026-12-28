@@ -29,6 +29,8 @@ declare -A SLOTS=(
   [fzf.opts]=$STATE/app-themes/fzf.opts
   # приглашение Starship: STARSHIP_CONFIG (env.nu, .zshrc); у райсов — starship.toml в корне темы (Retro, Space, Modern)
   [starship.toml]=$STATE/app-themes/starship.toml
+  # цвета delta: tui/git/config подключает файл после .delta.gitconfig
+  [delta.gitconfig]=$STATE/app-themes/delta.gitconfig
   # опции -o для wl-kbptr: читает apps/hyprland/scripts/kbptr-wrapper.sh
   [wl-kbptr.opts]=$STATE/app-themes/wl-kbptr.opts
 )

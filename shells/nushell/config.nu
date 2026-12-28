@@ -221,6 +221,10 @@ const mac_module = if $nu.os-info.name == macos { "./platform/mac.nu" } else { n
 source $window_module
 source $mac_module
 
+# sudo с окном пароля райса Nodes — когда скрипт установлен (just link)
+const sudo_module = if ("~/.local/bin/omarchy-sudo" | path expand | path exists) { "./platform/sudo.nu" } else { null }
+source $sudo_module
+
 source ./plugins/plugins.nu
 source ./platform/kitty.nu
 source ./aliases/alias.nu

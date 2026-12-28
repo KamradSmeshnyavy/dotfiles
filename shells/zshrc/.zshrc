@@ -205,6 +205,9 @@ alias podname=''
 # HTTP requests with xh!
 alias http="xh"
 
+# sudo с окном пароля райса Nodes (scripts/bin/omarchy-sudo); с другим райсом — обычный sudo
+command -v omarchy-sudo >/dev/null && alias sudo=omarchy-sudo
+
 # VI Mode!!!
 bindkey jj vi-cmd-mode
 

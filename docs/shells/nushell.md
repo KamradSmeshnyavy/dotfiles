@@ -19,5 +19,7 @@ The main shell: it treats data as structured tables rather than plain text.
 - **Behaviour:** `rm` always goes to the trash (`always_trash: true`); `edit_mode: vi` with the cursor shape following
   the vi mode (block, blinking block, blinking underscore).
 - **Terminal integration:** extended OSC sequences and the Kitty keyboard protocol (`use_kitty_protocol: true`).
+- **sudo:** an alias of `omarchy-sudo` when that script is installed (`platform/sudo.nu`); with the Nodes rice the password is asked in
+  a window (it also shows the fingerprint reader waiting), with any other rice it is the plain sudo.
 - **Hooks and plugins:** an `env_change` hook for `direnv` (load / unload project environments); a customised completion
   menu; plugin GC (`stop_after: 10sec`); `mise.nu` for runtimes.

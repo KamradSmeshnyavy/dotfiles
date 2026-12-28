@@ -189,3 +189,10 @@ backup taken before the first preset or style. "Reset window geometry" removes g
   (the hyprsunset daemon is not killed).
 - The `omarchy-themes/rices/dot-matrix` theme is only colours and wallpapers; Plymouth and SDDM live separately in
   `omarchy-themes/dot-matrix-boot` and are installed by hand.
+- `dot-matrix-v2` and `dot-matrix-v2-cool` are brighter versions of the theme with five greys
+  ([README](https://github.com/KamradSmeshnyavy/omarchy-rices/blob/main/dot-matrix-v2/README.md)); the original is unchanged.
+  `dot-matrix-v2-classic` keeps the original palette and takes only the tmux, Nushell and Starship colours from v2.
+- `dot-matrix-v3`, `-cool`, `-tint`, `-classic` (the original palette) — the same style built on rules (one state looks the same in every app, red only for
+  errors, themed delta): [README](https://github.com/KamradSmeshnyavy/omarchy-rices/blob/main/dot-matrix-v3/README.md).
+- `dot-matrix-v4`, `-cool`, `-tint`, `-classic` — v3 with calmer code: bold only for declarations and keywords, calls are plain:
+  [README](https://github.com/KamradSmeshnyavy/omarchy-rices/blob/main/dot-matrix-v4/README.md).

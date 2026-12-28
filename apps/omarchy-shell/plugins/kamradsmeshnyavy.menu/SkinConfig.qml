@@ -76,6 +76,8 @@ Item {
     "wired": "WiredView.qml",
     // Райс HEX (свой): fzf — строка «$ exec», совпавшие буквы, справа предпросмотр .desktop.
     "hex": "HxView.qml",
+    // Райс Nodes (по видео u/Sturdy_Individual, код свой): дерево — поле поиска и строки на стволе.
+    "nodes": "NdView.qml",
     "drum": "DrumView.qml",
     "tarot": "TarotView.qml",
     "metro": "MetroView.qml",

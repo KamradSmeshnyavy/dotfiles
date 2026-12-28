@@ -1,0 +1,236 @@
+#!/usr/bin/python3 -I
+"""Askpass для sudo: спрашивает пароль окном райса Nodes (NdPass.qml в kamradsmeshnyavy.widgets), не вышло — в терминале.
+
+Зовёт его sudo -A (см. omarchy-sudo). Пароль приходит через сокет в каталоге 0700 внутри XDG_RUNTIME_DIR и уходит в
+stdout — его читает только sudo; ни в аргументах, ни в файлах, ни в журнале его нет.
+
+omarchy-askpass --watch PID — то же окно на время датчика отпечатка: его sudo спрашивает раньше пароля и без askpass.
+Сами мы ничего не проверяем: fprintd рассказывает на системной шине, что ждёт палец и чем кончилась попытка, а
+/proc — что sudo уже запустил команду или зовёт askpass. Пароль этой частью не проходит.
+"""
+import getpass
+import json
+import os
+import re
+import selectors
+import shlex
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+
+WAIT = 300  # секунд на ответ
+WATCH = 900  # секунд следим за датчиком: после неверного пароля sudo спрашивает палец заново
+
+
+def caller(pid):
+    """Команда, для которой нужен пароль: строка запуска sudo без нашего -A."""
+    try:
+        with open(f"/proc/{pid}/cmdline", "rb") as f:
+            args = [a.decode(errors="replace") for a in f.read().split(b"\0")[:-1]]
+    except OSError:
+        return "sudo"
+    if not args or os.path.basename(args[0]) != "sudo":
+        return "sudo"
+    rest = args[1:]
+    if rest[:1] == ["-A"]:
+        rest = rest[1:]
+    line = " ".join(["sudo", *(shlex.quote(a) for a in rest)])
+    return "".join(c if c.isprintable() else " " for c in line)[:200]
+
+
+def knock(job, srv):
+    """Попросить у оболочки окно: соединение с ним; False — отказ: человек уже закрыл окно; None — окна не будет."""
+    try:
+        for _ in range(15):  # после неверного пароля прошлое окно ещё закрывается
+            r = subprocess.run(["omarchy-shell", "widgets", "sudo", json.dumps(job)], stdin=subprocess.DEVNULL,
+                               capture_output=True, text=True, timeout=3)
+            if r.stdout.strip() != "busy":
+                break
+            time.sleep(0.15)
+        if r.stdout.strip() == "no":
+            return False
+        return srv.accept()[0] if r.stdout.strip() == "ok" else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def window(prompt):
+    """Пароль; False — отменили; None — окна нет."""
+    run = os.environ.get("XDG_RUNTIME_DIR")
+    if not run or not os.environ.get("WAYLAND_DISPLAY"):
+        return None
+    sudo = os.getppid()
+    with tempfile.TemporaryDirectory(prefix="omarchy-askpass-", dir=run) as d:
+        path = os.path.join(d, "s")
+        with socket.socket(socket.AF_UNIX) as srv:
+            srv.bind(path)
+            srv.listen(1)
+            srv.settimeout(3)
+            conn = knock({"sock": path, "prompt": prompt, "title": caller(sudo), "pid": sudo}, srv)
+            if not conn:
+                return conn
+        with conn:
+            conn.settimeout(1)
+            got, end = b"", time.monotonic() + WAIT
+            while b"\n" not in got:
+                if time.monotonic() > end or os.getppid() != sudo:  # не дождались или sudo уже нет
+                    return False
+                try:
+                    part = conn.recv(4096)
+                except TimeoutError:
+                    continue
+                if not part:
+                    return None  # оболочка перезапустилась или умерла
+                got += part
+    line = got.split(b"\n", 1)[0]
+    return line[1:] if line[:1] == b"P" else False
+
+
+# ── датчик отпечатка ──
+SENSOR = "net.reactivated.Fprint"
+
+
+def limits():
+    """Попыток и секунд на датчик — как в /etc/pam.d/sudo; не указаны — как у самого pam_fprintd."""
+    out = {"max-tries": 3, "timeout": 30}
+    try:
+        with open("/etc/pam.d/sudo") as f:
+            line = next((x for x in f if re.match(r"\s*auth\b.*pam_fprintd", x)), "")
+    except OSError:
+        line = ""
+    out.update((k, int(v)) for k, v in re.findall(r"(max-tries|timeout)=(-?\d+)", line))
+    return out
+
+
+def args(pid):
+    try:
+        with open(f"/proc/{pid}/cmdline", "rb") as f:
+            return [os.path.basename(a.decode(errors="replace")) for a in f.read().split(b"\0")[:-1]]
+    except OSError:
+        return []
+
+
+def stage(sudo):
+    """Чем занят sudo: auth — проверяет; askpass — зовёт askpass; ran — запустил команду; fork — потомок ещё без имени; gone."""
+    own = args(sudo)
+    if not own:
+        return "gone"
+    if own[0] != "sudo":
+        return "ran"
+    try:
+        with open(f"/proc/{sudo}/task/{sudo}/children") as f:
+            kids = [args(k) for k in f.read().split()]
+    except OSError:
+        return "gone"
+    if any("omarchy-askpass" in k[:4] for k in kids):
+        return "askpass"
+    kids = [k for k in kids if "omarchy-hw-laptop-closed" not in k]
+    return "ran" if any(k and k != own for k in kids) else "fork" if kids else "auth"
+
+
+def watch(sudo):
+    run = os.environ.get("XDG_RUNTIME_DIR")
+    if not run:
+        return
+    end = time.monotonic() + 2
+    while args(sudo)[:1] != ["sudo"]:  # omarchy-sudo вот-вот станет sudo
+        if time.monotonic() > end or not args(sudo):
+            return
+        time.sleep(0.01)
+    bus = subprocess.Popen(["gdbus", "monitor", "--system", "--dest", SENSOR], stdin=subprocess.DEVNULL,
+                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    conn = None
+    try:
+        with tempfile.TemporaryDirectory(prefix="omarchy-askpass-", dir=run) as d, \
+                socket.socket(socket.AF_UNIX) as srv, selectors.DefaultSelector() as sel:
+            path = os.path.join(d, "s")
+            srv.bind(path)
+            srv.listen(1)
+            srv.settimeout(3)
+            os.set_blocking(bus.stdout.fileno(), False)
+            sel.register(bus.stdout, selectors.EVENT_READ)
+            lim, tail, forks, since, end = limits(), b"", 0, 0.0, time.monotonic() + WATCH
+
+            def tell(word):
+                if conn:
+                    conn.sendall(word.encode() + b"\n")
+
+            while time.monotonic() < end:
+                lines = []
+                for key, _ in sel.select(0.05):
+                    if key.fileobj is conn:
+                        return  # окно закрыли: дальше sudo живёт в терминале
+                    part = bus.stdout.read() or b""
+                    if not part:
+                        return
+                    *lines, tail = (tail + part).split(b"\n")
+                for raw in lines:
+                    line = raw.decode(errors="replace")
+                    if line.startswith("The name"):  # слушаем с опозданием: датчик мог уже ждать
+                        r = subprocess.run(["busctl", "--timeout=2", "get-property", SENSOR, "/net/reactivated/Fprint/Device/0",
+                                            SENSOR + ".Device", "finger-needed"], capture_output=True, text=True)
+                        line = "'finger-needed': <true>" if r.stdout.strip() == "b true" else ""
+                    if "'finger-needed': <true>" in line and stage(sudo) == "auth":
+                        since = time.monotonic()
+                        if not conn:
+                            conn = knock({"sock": path, "finger": True, "title": caller(sudo), "pid": sudo,
+                                          "tries": lim["max-tries"], "wait": lim["timeout"]}, srv)
+                            if not conn:
+                                return
+                            conn.settimeout(1)
+                            sel.register(conn, selectors.EVENT_READ)
+                        else:
+                            tell("need")
+                    elif "'finger-present': <" in line:
+                        tell("on" if "'finger-present': <true>" in line else "off")
+                    elif "VerifyStatus" in line:
+                        late = lim["timeout"] > 0 and time.monotonic() - since > lim["timeout"] - 0.5
+                        tell("ok" if "'verify-match'" in line else "" if late else
+                             "miss" if "'verify-no-match'" in line else "again")
+                now = stage(sudo)
+                forks = forks + 1 if now == "fork" else 0
+                if now == "askpass":
+                    if conn:  # дальше окно говорит с askpass; откажет пароль — датчик начнётся сначала
+                        tell("pass")
+                        sel.unregister(conn)
+                        conn.close()
+                        conn = None
+                elif now in ("ran", "gone") or forks > 5:
+                    tell("bye" if now == "gone" else "ok")
+                    return
+    finally:
+        if conn:
+            conn.close()
+        bus.terminate()
+        bus.wait()
+
+
+def main():
+    # Ctrl+C в терминале, закрытый терминал, убитый sudo — убрать за собой; окно закроется вместе с сокетом
+    for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        signal.signal(s, signal.default_int_handler)
+    if len(sys.argv) == 3 and sys.argv[1] == "--watch" and sys.argv[2].isdigit():
+        try:
+            watch(int(sys.argv[2]))
+        except (KeyboardInterrupt, OSError, subprocess.SubprocessError):
+            pass
+        return 0
+    raw = sys.argv[1] if len(sys.argv) > 1 else "[sudo] password: "
+    try:
+        got = window(raw.strip())
+        if got is None:
+            got = getpass.getpass(raw).encode()
+    except (KeyboardInterrupt, EOFError, OSError):
+        return 1
+    if got is False:
+        return 1
+    sys.stdout.buffer.write(got + b"\n")
+    sys.stdout.buffer.flush()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

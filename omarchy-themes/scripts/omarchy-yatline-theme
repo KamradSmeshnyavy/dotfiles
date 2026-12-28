@@ -22,6 +22,8 @@ FALLBACKS = {
     "blue": ["color4"],
     "magenta": ["color5"],
     "cyan": ["color6"],
+    # буква w в правах; свой ключ — для тем, где красный значит только ошибку
+    "permission_write": ["red", "color1"],
 }
 
 # Глифы Nerd Font кодами: при правке файла они не теряются
@@ -84,7 +86,7 @@ return {{
 
 			permissions_t_fg = "{get("green")}",
 			permissions_r_fg = "{get("yellow")}",
-			permissions_w_fg = "{get("red")}",
+			permissions_w_fg = "{get("permission_write")}",
 			permissions_x_fg = "{get("cyan")}",
 			permissions_s_fg = "{get("accent")}",
 

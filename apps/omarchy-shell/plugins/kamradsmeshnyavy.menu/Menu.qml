@@ -43,6 +43,8 @@ Item {
       root.openExistingMenu(bid)
     } else {
       root.openRoute(payload.initialMenu || payload.menu || "root")
+      // filter — открыть с уже набранным текстом («:fire», «!g …»): так центр Nodes отдаёт сюда быстрые режимы
+      if (typeof payload.filter === "string" && payload.filter !== "" && root.opened) root.setFilter(payload.filter)
     }
   }
 

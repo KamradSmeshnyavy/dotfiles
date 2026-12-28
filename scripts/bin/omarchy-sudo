@@ -1,0 +1,36 @@
+#!/bin/bash
+# sudo с окном пароля райса Nodes: добавляет -A и свой askpass, когда включён этот райс и мы за своим экраном.
+# Во всех других случаях — обычный sudo с теми же аргументами. Оболочки зовут его псевдонимом `sudo`.
+real=/usr/bin/sudo
+
+window() {
+	[[ -n $WAYLAND_DISPLAY && -z $SSH_CONNECTION$SUDO_ASKPASS && -t 2 ]] || return 1
+	command -v omarchy-askpass >/dev/null || return 1
+	command grep -qE '"(rice|id)": *"nodes"' "$HOME/.config/omarchy/style.json" 2>/dev/null || return 1
+	# ключи самого sudo стоят до команды: где пароль берут иначе (-S, -A, -n) или не нужен (-k, -K, -h, -V), окно ни к чему
+	while (($#)); do
+		case $1 in
+		--) return 0 ;;
+		--stdin | --askpass | --non-interactive | --reset-timestamp | --remove-timestamp | --help | --version | --prompt*) return 1 ;;
+		--user | --group | --host | --chroot | --chdir | --close-from | --other-user | --role | --type | --command-timeout) shift 2 || return 1 ;;
+		--*) shift ;;
+		-*[SAnkKVp]*) return 1 ;;
+		-h) return 1 ;;
+		-[ugCDRTUrt]) shift 2 || return 1 ;;
+		-*) shift ;;
+		*) return 0 ;;
+		esac
+	done
+	return 0
+}
+
+if window "$@"; then
+	ask=$(command -v omarchy-askpass)
+	# датчик отпечатка sudo спрашивает раньше пароля и без askpass: за ним смотрит отдельный процесс (не потомок sudo),
+	# $$ после exec — это сам sudo
+	if command grep -qE '^\s*auth\b.*pam_fprintd' /etc/pam.d/sudo 2>/dev/null; then
+		setsid -f "$ask" --watch $$ </dev/null >/dev/null 2>&1
+	fi
+	SUDO_ASKPASS=$ask exec "$real" -A "$@"
+fi
+exec "$real" "$@"

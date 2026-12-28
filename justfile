@@ -129,7 +129,7 @@ shaders-bar:
 # Собрать шейдер «расшифровки» окон HEX (kamradsmeshnyavy.widgets)
 [linux]
 shaders-widgets:
-    cd {{justfile_directory()}}/apps/omarchy-shell/plugins/kamradsmeshnyavy.widgets/shaders && /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -O -o hxdecode.frag.qsb hxdecode.frag
+    cd {{justfile_directory()}}/apps/omarchy-shell/plugins/kamradsmeshnyavy.widgets/shaders && for f in hxdecode ndwater ndmosaic nddiamond; do /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -O -o $f.frag.qsb $f.frag || exit 1; done
 
 # Переход outline: venv с BiRefNet для вырезки персонажей (NPU/GPU Intel — intel-npu-driver, intel-compute-runtime)
 [linux]

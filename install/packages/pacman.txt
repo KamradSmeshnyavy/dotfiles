@@ -27,6 +27,7 @@ nnn
 nushell
 oh-my-posh
 procs
+python-pykakasi
 qutebrowser
 ripgrep
 rmpc

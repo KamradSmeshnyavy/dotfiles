@@ -113,6 +113,16 @@ omarchy-desktop-widgets (виджеты, дашборд, меню выключе
 Райс HEX (`rices/hex`, id `hex`, свой, 13 профилей + своя палитра `omarchy-hex-colors`): роли и вид профиля — в `hex.json` темы,
 обои рисует `hexart.py` при сборке (в git их нет); QML-префикс частей — `Hx`; `HxPal.qml` (пока в bar/modules, background, widgets, osd, notifications/components, lock/designs, menu и image-picker) — одинаковый во всех плагинах.
 `HxDecode.qml` (расшифровка надписей) — одинаковый в bar/modules и widgets; шейдер окон `hxdecode.frag` — `just shaders-widgets`.
+Настройка одного райса в `settings.json` Customizer — с полями `rice`, `group`, `short`, затем `python3 …widgets/sheet/rice-schema.py` (страница Rice в Super+Alt+I;
+`--check` проверяет). Клавиши райса — `keys.lua` темы, его загружает `hypr/customizer.lua`. Райс Nodes (`rices/nodes`, id `nodes`): `NdPal.qml` одинаковый
+в bar/modules, widgets, notifications, menu, `NdBox.qml` — в widgets, notifications и menu, `NdT.qml` — в widgets и menu. Центр (Super+Space) — `NdCross.qml` в widgets: панели вокруг часов отдают ему список
+`cells`, фокус, мышь и рамку ведёт он сам; события — `nd cross …` и `nd pull …`. Страницы вместо часов — `NdApps` (лаунчер), `NdClip`
+(буфер обмена, `nodes/clips.py`), `NdOver` (обзор столов); меню Omarchy в том же виде — `NdView.qml` в menu.
+Системное у Nodes: `Nodes.qml` в lock/designs (выход доигрывает `Service.qml` — `exitMs`, `leaving`), `NdOsd.qml` в osd, `NdPass.qml` в widgets — окно пароля sudo
+(`scripts/bin/omarchy-sudo` → `omarchy-askpass` → сокет; polkit стоковый), панель настроек — `sheet/SheetNd.qml`; `NdPal`, `NdBox`, `NdT` лежат и там.
+Инструменты Nodes в widgets: `NdTimer` / `NdTime`, `NdNote`, `NdHole`, `NdShot`, `NdVol`, `NdInfo`, `NdKeys`, `NdEmoji`, помощники — `nodes/*.py`, события — `nodes/bridge.lua`; `NdHub` (режим узлов), `NdLyrics`, `NdStory` (запись 9:16), `NdSong`, `NdEdge` (громкость у левого края), `NdLow` (серый экран), `NdSnd` (звуки, пакет `nodes`), шейдеры `nd*.frag` — `just shaders-widgets` (`ndgrey.frag` — шейдер Hyprland, ему qsb не нужен)
+(набранные символы из Hyprland не выходят; `NodesBridge.hush` ставит блокировка). `NdSquare.qml` одинаковый в widgets и osd. Отпечаток в окне sudo — `omarchy-askpass --watch`.
+Раскладка «лента» (Super+P, для любого райса) — `hypr/tape.lua` в Customizer (`hl.layout.register`, имя `lua:tape`).
 Окна модулей бара (звук, сеть, меню трея) срастаются с баром в облике райса: `PopLook.qml` в bar, таблица `own` — новому райсу нужна строка там.
 Дашборд HEX — `DashHex.qml` в widgets (данные — `omarchy-hex-recon board` / `log`), обзор столов — `OverviewHx.qml` (`tree`),
 заставка входа — `BootHx.qml` (`boot`); OSD — `HxOsd.qml`, уведомления — `HxCard.qml`;

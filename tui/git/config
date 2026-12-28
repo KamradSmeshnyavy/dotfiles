@@ -86,6 +86,8 @@
 # Delta Settings
 [include]
     path = .delta.gitconfig
+    # цвета темы Omarchy (слот omarchy-app-themes); файла нет — git его пропускает
+    path = ~/.local/state/omarchy/app-themes/delta.gitconfig
 
 # remote alias
 [url "git@github.com:"]

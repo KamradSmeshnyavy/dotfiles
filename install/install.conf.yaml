@@ -316,6 +316,12 @@
     ~/.local/bin/omarchy-kitty-look:
       path: scripts/bin/omarchy-kitty-look
       if: "[ `uname` = Linux ]"
+    ~/.local/bin/omarchy-sudo:
+      path: scripts/bin/omarchy-sudo
+      if: "[ `uname` = Linux ]"
+    ~/.local/bin/omarchy-askpass:
+      path: scripts/bin/omarchy-askpass
+      if: "[ `uname` = Linux ]"
     ~/.local/bin/omarchy-qconsole-return:
       path: scripts/bin/omarchy-qconsole-return
       if: "[ `uname` = Linux ]"
@@ -869,6 +875,39 @@
       if: "[ `uname` = Linux ]"
     ~/.config/omarchy/themes/dot-matrix:
       path: omarchy-themes/rices/dot-matrix
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/dot-matrix-v2:
+      path: omarchy-themes/rices/dot-matrix-v2/neutral
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/dot-matrix-v2-cool:
+      path: omarchy-themes/rices/dot-matrix-v2/cool
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/dot-matrix-v2-classic:
+      path: omarchy-themes/rices/dot-matrix-v2/classic
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/dot-matrix-v3:
+      path: omarchy-themes/rices/dot-matrix-v3/neutral
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/dot-matrix-v3-cool:
+      path: omarchy-themes/rices/dot-matrix-v3/cool
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/dot-matrix-v3-tint:
+      path: omarchy-themes/rices/dot-matrix-v3/tint
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/dot-matrix-v3-classic:
+      path: omarchy-themes/rices/dot-matrix-v3/classic
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/dot-matrix-v4:
+      path: omarchy-themes/rices/dot-matrix-v4/neutral
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/dot-matrix-v4-cool:
+      path: omarchy-themes/rices/dot-matrix-v4/cool
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/dot-matrix-v4-tint:
+      path: omarchy-themes/rices/dot-matrix-v4/tint
+      if: "[ `uname` = Linux ]"
+    ~/.config/omarchy/themes/dot-matrix-v4-classic:
+      path: omarchy-themes/rices/dot-matrix-v4/classic
       if: "[ `uname` = Linux ]"
     # Шрифты стиля DOT-MATRIX (Doto, Space Grotesk, Space Mono) живут в плагине customizer.
     ~/.local/share/fonts/dotmatrix:

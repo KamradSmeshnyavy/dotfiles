@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """ """
 
+import os
 import platform
 import subprocess
 import sys
@@ -134,6 +135,11 @@ def run_dotbot(config_file):
         "-c",
         str(config_path),
     ] + sys.argv[1:]
+
+    # Dotbot выполняет `if` и `shell` через $SHELL. В nushell `[ … ]` — просто список: условие всегда верно, а `||` —
+    # ошибка; команды конфига написаны для POSIX sh.
+    if os.name != "nt":
+        os.environ["SHELL"] = "/bin/sh"
 
     return run_command(cmd)
 
