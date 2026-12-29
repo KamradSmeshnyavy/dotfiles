@@ -56,4 +56,8 @@ for name in "$event" "${FALLBACK[$event]:-}"; do
 done
 [[ -n $file ]] || exit 0
 
-setsid -f pw-play --volume "$volume" "$file" >/dev/null 2>&1
+# Без своей задержки (--latency 0; pw-play на это ворчит, но играет): со 100 мс по умолчанию PipeWire на каждый звук переключал
+# размер блока 1024 → 2048 и обратно, и музыка без своей задержки (Spotify) прерывалась. Имя omarchy-sound — чтобы микшеры
+# не показывали щелчок программой; роль и restore-props — чтобы он не делил громкость с музыкой.
+setsid -f pw-play --latency 0 --media-role Notification \
+  -P '{ node.name=omarchy-sound application.name=omarchy-sound state.restore-props=false }' --volume "$volume" "$file" >/dev/null 2>&1
