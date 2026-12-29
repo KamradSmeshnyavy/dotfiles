@@ -19,7 +19,7 @@ Dark Reader, Stylus and Surfingkeys in Helium, Firefox and Zen follow the curren
 | `scripts/helium-browser` | `~/.local/bin` wrapper: runs `omarchy-darkreader apply` and `omarchy-surfingkeys apply`, then starts Helium through `omarchy-stylus helium-launch` |
 
 After a theme change, fully close and reopen the browser. Firefox and Zen apply styles
-before startup. Helium installs them during startup, which can take a few seconds.
+before startup. Helium gets them in a short windowless run before the real one, 3–6 seconds.
 
 - **Firefox.** While Firefox is closed, `omarchy-stylus` builds each changed style with Stylus' own
   `worker.js` and `less.js` (taken from the installed XPI, run under node) and writes it straight into the
@@ -27,12 +27,14 @@ before startup. Helium installs them during startup, which can take a few second
   `originalDigest` = sha1 of the source, user variable values kept.
 - **Helium.** The local desktop entry calls `helium-omarchy`, a second name for the wrapper
   that avoids a collision with the system launcher. On the first launch after a theme change,
-  the wrapper waits for Stylus to load its database, then uses `API.usercss.install()` in the
+  the wrapper starts Helium without windows, waits for Stylus to load its database, then uses `API.usercss.install()` in the
   service worker to install missing or changed styles from `www/import.json`. It preserves
   disabled styles and variable values. The wrapper checks the stored source and compiled
   sections before recording success in `primed.json`. Failures appear in
   `~/.local/state/omarchy/stylus/log.txt` and are retried on the next launch.
-  The private CDP pipe stays open until Helium exits. No debugging port is opened.
+  The wrapper then closes that Helium and starts the normal one, so the previous session's tabs stay intact. The private
+  CDP pipe must not stay on the browser you use: with it `navigator.webdriver` is `true`, and Cloudflare refuses the
+  "are you human" check (ChatGPT, pwn.college). No debugging port is opened.
 
 If a browser is open during a theme or font-profile change, `omarchy-darkreader` shows a notification
 with a **Перезапустить** button. It sends SIGTERM to the browser's main process (a clean quit that saves
@@ -62,7 +64,16 @@ The browsers themselves follow the theme too, so pages look the same in both:
 - **Theme look for sites.** A theme may ship a `web.css`: `@-moz-document` blocks with `{{name}}` for palette colours
   (Catppuccin role names, plus `accent` and `on_accent`) and `@styled` for "all sites that have a style". It is appended
   to the DOT-MATRIX fonts style. Nodes uses it for square corners, thin frames, the selection, scrollbars and touches for
-  Gmail, YouTube, GitHub, Google, Wikipedia, ArchWiki, chess.com and lichess.
+  Gmail, YouTube, GitHub, Google, Wikipedia, ArchWiki, chess.com, lichess, Habr, pwn.college and Codeberg. `@dark` before
+  a condition limits the block to dark themes.
+- **Dark Reader colours matched to the palette.** Dark Reader leaves dark sites almost as they are. It keeps every
+  recalculated colour in a `--darkreader-<kind>-<colour>` variable, and `browser-templates/surfingkeys/web-tint.js` gives
+  those new values: the page background becomes the theme's (layers keep their steps), greys become the theme's greys,
+  blues become the accent. Red, green and yellow stay. The script lives in the Surfingkeys settings, so it covers any
+  site, but only for themes with a `web.css`; in a light theme it leaves dark sites alone. On a heavy page it costs
+  0.3–0.9 s of CPU per load. Right after a settings change the first tab may open without it; reload the page.
+- **Built-in list of dark sites.** Dark Reader switches itself off on 1318 sites. `DARK_SITES` in `web_look.py` turns it
+  back on (`enabledFor`) for Steam, HackTheBox and others. Do not add Discord: its login QR code becomes unreadable.
 - **Accent.** Stylus passes the values of a style's `@var` lines to Less as `modifyVars`, and those win over anything
   written in the code, so the accent cannot be set in the override block: it stayed `mauve`, which in grey themes is the
   text colour (white buttons with white text). `default_accent()` moves the default in the `accentColor` list to

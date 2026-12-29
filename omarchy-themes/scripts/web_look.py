@@ -20,6 +20,12 @@ VERIFIED = {"7tv", "advent-of-code", "alacritty-org", "arch-wiki", "brave-search
             "hackage", "hacker-news", "hoogle", "jisho", "keybr-com", "learn-x-in-y-minutes", "lichess", "listenbrainz",
             "lobsters", "mdbook", "mdn", "modrinth", "neovim-io", "nixos-search", "nixos-wiki", "react-dev", "spotify-web",
             "wikipedia", "youtube"}
+# Сайты из встроенного списка тёмных: там Dark Reader сам себя выключает, и цвета остаются чужими. У темы с web.css он
+# включается и на них, а краски под палитру подгоняет browser-templates/surfingkeys/web-tint.js. Входа в Discord здесь нет
+# нарочно: QR-код там становится тёмным на тёмном.
+DARK_SITES = ["store.steampowered.com", "steamcommunity.com", "help.steampowered.com", "hackthebox.com", "www.hackthebox.com",
+              "app.hackthebox.com", "academy.hackthebox.com", "account.hackthebox.com", "ctf.hackthebox.com", "0x00sec.org",
+              "codepen.io", "codewars.com", "caniuse.com", "brew.sh", "blackarch.org", "developers.cloudflare.com", "crunchyroll.com"]
 RX_DOC = re.compile(r"@-moz-document\s+([^{]*)\{")
 RX_COND = re.compile(r"(domain|url-prefix|url|regexp)\(\s*(\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'|[^)\"']*)\s*\)")
 
@@ -55,7 +61,8 @@ def dark_reader_patterns(conds):
 
 
 def look_blocks(text, values):
-    """Файл web.css темы → [(условия, css)]. {{имя}} — цвет из values, «@styled» вместо условия — все сайты со стилями."""
+    """Файл web.css темы → [(условия, css)]. {{имя}} — цвет из values, «@styled» вместо условия — все сайты со стилями,
+    «@dark» перед условием — только в тёмной теме (разбирает omarchy-stylus)."""
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
     text = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], text)
     out, i = [], 0
@@ -77,3 +84,12 @@ def theme_file(name, theme_dir, theme_name):
         if p and p.is_file():
             return p
     return None
+
+
+def tint(theme_dir, theme_name, colors):
+    """Скрипт для настроек Surfingkeys, который подгоняет краски Dark Reader под палитру. Только у тем с web.css."""
+    if not theme_file("web.css", theme_dir, theme_name):
+        return ""
+    import json
+    src = Path(__file__).resolve().parent.parent / "browser-templates/surfingkeys/web-tint.js"
+    return src.read_text().replace("__PALETTE__", json.dumps(colors))

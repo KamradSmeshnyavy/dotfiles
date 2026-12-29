@@ -222,6 +222,8 @@ def resolve():
     if isinstance(settings.get("disabledFor"), list):
         settings["disabledFor"] = list(dict.fromkeys(
             [s for s in settings["disabledFor"] if s not in DARK_READER_SITES] + load_json(STYLED_SITES, [])))
+    if settings["theme"].get("mode") == 1 and web_look.theme_file("web.css", THEME_DIR, name):
+        settings["enabledFor"] = list(dict.fromkeys(settings.get("enabledFor", []) + web_look.DARK_SITES))
     prefs = browser_prefs()
     digest = hashlib.sha256(json.dumps([settings, prefs], sort_keys=True).encode()).hexdigest()[:16]
     pending = {"theme_name": name, "source": source, "full": full, "digest": digest, "settings": settings,

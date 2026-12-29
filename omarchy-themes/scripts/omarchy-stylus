@@ -591,6 +591,9 @@ def look(pal, owned):
     except KeyError as e:
         log(f"{src}: неизвестный цвет {e}, облик сайтов пропущен")
         return []
+    # «@dark …» — блок только для тёмной темы: изначально тёмные сайты в светлой остаются тёмными, цвета темы там не читаются
+    dark = sum(hex_rgb(pal["base"])) < 384
+    blocks = [(cond.removeprefix("@dark").strip(), css) for cond, css in blocks if dark or not cond.startswith("@dark")]
     return [(owned if cond == "@styled" else web_look.conditions(f"@-moz-document {cond} {{"), css) for cond, css in blocks]
 
 
@@ -1146,7 +1149,7 @@ def _stylus_check(cdp, digest):
         return (m.get("method") in ("Target.targetCreated", "Target.targetInfoChanged")
                 and info.get("type") == "service_worker" and info.get("url", "").startswith(f"chrome-extension://{HELIUM_STYLUS_ID}/"))
     cdp.send("Target.setDiscoverTargets", {"discover": True})
-    sw, waker = cdp.wait(is_sw, 5), None
+    sw, waker = cdp.wait(is_sw, 1), None   # без окон воркер сам не просыпается — ждать нечего
     if not sw:
         # Воркер спит: будит его скрытая (без вкладки) страница расширения.
         r = cdp.call("Target.createTarget", {"url": f"chrome-extension://{HELIUM_STYLUS_ID}/options.html",
@@ -1191,12 +1194,19 @@ def record_prime(key, digest):
 
 
 def helium_launch(args):
-    import subprocess
+    """Новые стили ставятся отдельным коротким запуском без окон, потом стартует обычный Helium. С каналом отладки Chromium
+    ставит navigator.webdriver = true, и пока браузер так работал весь сеанс, Cloudflare не пропускал проверку «вы человек»."""
     build = load_json(BUILD, {}).get("digest")
-    applied = load_json(PRIMED, {}).get(HELIUM_VERIFIED)
-    if running("helium") or not build or build == applied:
-        os.execv(HELIUM_BIN, [HELIUM_BIN, *args])
+    if not running("helium") and build and build != load_json(PRIMED, {}).get(HELIUM_VERIFIED):
+        try:
+            helium_install(build)
+        except Exception as e:  # стили подождут следующего запуска, браузер открыться обязан
+            log(f"helium: CDP ({e!r})")
+    os.execv(HELIUM_BIN, [HELIUM_BIN, *args])
 
+
+def helium_install(build, extra=()):
+    import subprocess
     r3, w3 = os.pipe()  # Helium читает команды из fd 3
     r4, w4 = os.pipe()  # и пишет ответы в fd 4
 
@@ -1205,27 +1215,32 @@ def helium_launch(args):
         os.dup2(a, 3)
         os.dup2(b, 4)
 
-    proc = subprocess.Popen([HELIUM_BIN, "--remote-debugging-pipe", *args], preexec_fn=fds, pass_fds=(3, 4))
+    # --no-startup-window: ни окна, ни вкладок — прошлый сеанс остаётся нетронутым для настоящего запуска
+    proc = subprocess.Popen([HELIUM_BIN, "--remote-debugging-pipe", "--no-startup-window", *extra], preexec_fn=fds, pass_fds=(3, 4))
     os.close(r3)
     os.close(w4)
     cdp = _Pipe(r4, w3)
     t0 = time.time()
+    ok = False
     try:
         # Даже частичная установка меняет прежнюю тему.
-        if applied:
-            record_prime(HELIUM_VERIFIED, None)
+        record_prime(HELIUM_VERIFIED, None)
         ok = _stylus_check(cdp, build)
         if ok:
             record_prime(HELIUM_VERIFIED, build)
-    except Exception as e:  # Helium уже запущен — второй запуск из fallback не нужен
-        ok = False
-        log(f"helium: CDP ({e!r})")
-    if ok:
-        log(f"helium: Stylus обновил стили при запуске ({time.time() - t0:.0f} с)")
-    else:
-        log("helium: проверка через CDP не удалась — повторится при следующем запуске")
-    # Дальше только вычитываем pipe (событий нет) и ждём выхода Helium.
-    sys.exit(proc.wait())
+    finally:
+        try:
+            cdp.send("Browser.close")
+        except OSError:
+            pass
+        try:
+            proc.wait(10)
+        except subprocess.TimeoutExpired:
+            proc.terminate()
+            proc.wait(5)
+    log(f"helium: стили обновлены перед запуском ({time.time() - t0:.1f} с)" if ok
+        else "helium: проверка через CDP не удалась — повторится при следующем запуске")
+    return ok
 
 
 def prime_one(browser):

@@ -31,6 +31,10 @@ import time
 import tomllib
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import web_look
+
 HOME = Path.home()
 CURRENT = HOME / ".local/state/omarchy/current"
 THEME_DIR = CURRENT / "theme"
@@ -193,6 +197,12 @@ def resolve():
     # внутрь блока темы (между `const hintsCss` и `settings.theme`) — чтобы заменялось вместе с ним
     if "settings.theme = `" in block and "omarchy-sk-color-scheme" not in block:
         block = block.replace("settings.theme = `", COLOR_SCHEME_FIX + "settings.theme = `", 1)
+        with open(THEME_DIR / "colors.toml", "rb") as f:
+            col = tomllib.load(f)
+        col = col.get("colors", col)
+        if all(isinstance(col.get(k), str) for k in ("background", "foreground", "accent")):
+            colors = {"base": col["background"], "text": col["foreground"], "accent": col["accent"]}
+            block = block.replace("settings.theme = `", web_look.tint(THEME_DIR, name, colors) + "settings.theme = `", 1)
     STATE.mkdir(parents=True, exist_ok=True)
     PENDING.write_text(block + "\n")
     log(f"тема '{name}': {source}")
