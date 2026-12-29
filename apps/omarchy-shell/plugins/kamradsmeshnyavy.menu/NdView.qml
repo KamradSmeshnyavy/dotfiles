@@ -39,7 +39,19 @@ SkinBase {
   property real rise: 0
   property bool moving: false            // первый кадр показан
   // Menu.qml держит окно, пока меню гаснет. Верно и у открытого: иначе между «закрыто» и «держать» окно успевало пропасть
-  readonly property bool holding: rise > 0.004
+  readonly property bool holding: rise > 0.004 || warm
+  // Создать окно — это ~60 мс, пока вся оболочка стоит: «>» в центре подвисал. Поэтому, пока открыт центр, окно меню уже
+  // есть — пустое, прозрачное и без ввода (Menu.qml: mask, keyboardFocus), а уходит оно вместе с центром.
+  property bool warm: false
+  Timer { id: heat; interval: 450; onTriggered: root.warm = true }     // после анимации самого центра
+  Connections {
+    target: Hyprland
+    function onRawEvent(e) {
+      if (e.data !== "omarchy-nodes-cross") return
+      if (e.name === "openlayer") heat.restart()
+      else if (e.name === "closelayer") { heat.stop(); root.warm = false }
+    }
+  }
   property bool guest: false             // открыто из центра (запомнено при открытии)
   function tell(what) { if (guest) Hyprland.dispatch("hl.dsp.event('nd menu " + what + "')") }
   property bool tied: false              // живость привязана (SkinBase создаётся с live = true)
