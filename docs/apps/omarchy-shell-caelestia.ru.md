@@ -167,7 +167,7 @@ tmux и других терминалах — тот же логотип из с
 ## Клавиши
 
 `Super+M` — быстрая панель, `Super+N` — боковая панель, `Super+Alt+D` — дашборд, `Super+Alt+I` — настройки,
-`Super+Space` — лаунчер. Подробнее — [виджеты](omarchy-shell-widgets.ru.md).
+`Super+Alt+Space` — лаунчер, `Super+Space` — центр. Подробнее — [виджеты](omarchy-shell-widgets.ru.md).
 
 ## Внутри
 

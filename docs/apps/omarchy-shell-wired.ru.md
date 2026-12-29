@@ -40,7 +40,7 @@
 | Super+M | widgets `menus/MenuWired.qml` | «layers»: разделы стопкой карточек, j / k — глубже, Enter раскрывает (списки Wi-Fi, Bluetooth, звука; страницы display, uplink, power) |
 | Настройки | widgets `sheet/SheetWired.qml` (Super+Alt+I) | окно-карточка, разделы строками `[ NN ] раздел` |
 | Плеер | widgets `players/PlayerWired.qml` (Super+Alt+M) | карточка «now playing», столбики уровня, прогресс блоками |
-| Лаунчер | menu `WiredView.qml` (Super+Space) | режимы vim: insert (ввод), normal (j/k, gg/G, Ctrl+d/u, `/`, Enter), visual (`v` отмечает, Enter запускает все отмеченные) — плагин меню сначала спрашивает `keys(event)` скина |
+| Лаунчер | menu `WiredView.qml` (Super+Alt+Space) | режимы vim: insert (ввод), normal (j/k, gg/G, Ctrl+d/u, `/`, Enter), visual (`v` отмечает, Enter запускает все отмеченные) — плагин меню сначала спрашивает `keys(event)` скина |
 | Замок | lock `designs/Wired.qml` | ASCII-портрет оператора, блочные часы, окно «session sealed» |
 | OSD, уведомления | osd `WiredOsd.qml`, notifications `components/WiredCard.qml` | карточки как на дашборде |
 | Пикер обоев | стиль image-picker `wired` | прямые карточки, скругление 6 |

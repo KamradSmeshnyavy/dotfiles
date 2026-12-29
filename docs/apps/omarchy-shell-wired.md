@@ -40,7 +40,7 @@ build time (below). One entry in Customizer → Rices; the palettes are its prof
 | Super+M | widgets `menus/MenuWired.qml` | «layers»: sections stacked like cards, j / k dive deeper, Enter opens one (Wi-Fi, Bluetooth, audio lists; display, uplink, power pages) |
 | Settings | widgets `sheet/SheetWired.qml` (Super+Alt+I) | card window, sections as `[ NN ] name` rows |
 | Player | widgets `players/PlayerWired.qml` (Super+Alt+M) | «now playing» card, level bars, block progress |
-| Launcher | menu `WiredView.qml` (Super+Space) | vim modes: insert (type), normal (j/k, gg/G, Ctrl+d/u, `/`, Enter), visual (`v` marks, Enter starts all marked) — the menu plugin asks a skin's `keys(event)` first |
+| Launcher | menu `WiredView.qml` (Super+Alt+Space) | vim modes: insert (type), normal (j/k, gg/G, Ctrl+d/u, `/`, Enter), visual (`v` marks, Enter starts all marked) — the menu plugin asks a skin's `keys(event)` first |
 | Lock | lock `designs/Wired.qml` | the operator's portrait in ASCII, a block clock, a «session sealed» window |
 | OSD, notifications | osd `WiredOsd.qml`, notifications `components/WiredCard.qml` | cards like the dashboard's |
 | Wallpaper picker | image-picker style `wired` | straight cards, corner 6 |

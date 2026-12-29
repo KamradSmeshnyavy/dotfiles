@@ -32,6 +32,8 @@ Item {
     root.skinOverride = typeof payload.skin === "string" && skinConfig.known.indexOf(payload.skin) !== -1 ? payload.skin : ""
     root.programsFromApps = false
     root.returnTo = typeof payload.returnTo === "string" ? payload.returnTo : ""
+    // from — откуда пришли: «centre» — из центра Nodes, поле поиска уже стоит на экране; wash — его притемнение стола
+    root.cameFrom = { from: String(payload.from || ""), wash: Number(payload.wash) || 0 }
 
     if (payload.mode === "select" || payload.mode === "input") {
       root.openDmenu(payload)
@@ -48,8 +50,16 @@ Item {
     }
   }
 
+  property var cameFrom: ({ from: "", wash: 0 })
+
   function close() {
     root.cancel()
+  }
+
+  // дописать в поиск набранное, пока меню открывалось (центр Nodes)
+  function more(text) {
+    if (root.opened) root.setFilter(root.filterText + text)
+    return "ok"
   }
 
   function refresh() {
@@ -1717,7 +1727,9 @@ Item {
         view.background = Qt.binding(function() { return Commons.Color.background })
         view.fontFamily = Qt.binding(function() { return root.fontFamily })
         view.revision = Qt.binding(function() { return root.layoutSerial })
+        if (view.cameFrom !== undefined) view.cameFrom = Qt.binding(function() { return root.cameFrom })
         view.live = Qt.binding(function() { return root.opened })
+        if (typeof view.wired === "function") view.wired()
         view.selectRequested.connect(function(index) {
           root.cursorActive = true
           root.selectedIndex = index

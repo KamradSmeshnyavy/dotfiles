@@ -18,7 +18,8 @@ your own palette. This page is the map: which key, which file, where the state i
 | Super+Alt+M | player (ncmpcpp) |
 | Super+` | workspace overview (tmux `choose-tree`) |
 | Super+Alt+I | settings (`menuconfig`), palette editor |
-| Super+Space | launcher (fzf) |
+| Super+Space | the centre (clock, search, mixer, system), common to all rices; `>` or `?` in it opens the launcher |
+| Super+Alt+Space | launcher (fzf) |
 
 The keys are common to all rices (`apps/hyprland/bindings.lua`), the rice only changes what they open. The command line and
 the x-ray work with any rice.

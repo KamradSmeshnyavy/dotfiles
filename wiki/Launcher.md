@@ -27,7 +27,8 @@ echo '{"skin": "constellation"}' > ~/.config/omarchy/extensions/menu-skin.json
 | `list` | the stock card |
 
 Pick in Customizer → Pickers → Launcher. The file is watched — skins switch even while the menu is open. Open it as
-usual: Super+Space (menu), Super+Alt+Space (apps).
+usual: Super+Ctrl+Alt+Space (menu), Super+Alt+Space (apps). Super+Space opens the centre in every rice; typing `>`, `?`, `!`
+or `/` there hands the text over to the launcher.
 
 Keys: ↑↓ / Ctrl+J/K along the list or the ring, ←→ / PgUp/PgDn pages, Alt+1…9 quick-launch, Enter / Backspace / Esc.
 

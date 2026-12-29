@@ -171,7 +171,7 @@ o.bind("SUPER + SHIFT + V", "Clipboard", "omarchy menu clipboard")
 
 -- Power Menu
 -- Меню выключения из правого края / рамки (kamradsmeshnyavy.widgets) вместо стокового System-меню;
--- оно по-прежнему в лаунчере (Super+Space → System). Вернуть: удалить эти две строки.
+-- оно по-прежнему в меню Omarchy (Super+Ctrl+Alt+Space → System). Вернуть: удалить эти две строки.
 hl.unbind("SUPER + ESCAPE")
 o.bind("SUPER + ESCAPE", "Power menu", "omarchy-shell widgets togglePower")
 
@@ -192,8 +192,15 @@ o.bind("SUPER + ALT + D", "Dashboard", "omarchy-shell widgets toggleDashboard")
 o.rebind("SUPER + M", "Settings", "omarchy-shell widgets toggleSettings")
 -- Уведомления: история, а у райса Caelestia — её боковая панель (уведомления, запись экрана, выключатели)
 o.bind("SUPER + N", "Notifications", "omarchy-shell widgets toggleNotifications")
--- Super+Space: у райса AngelOS — его «Пуск» (в нём есть пункт «Omarchy»), у остальных — меню Omarchy, как в стоке
-o.rebind("SUPER + SPACE", "Omarchy menu / AngelOS Start", "omarchy-angelos space")
+-- Super+Space: центр Nodes (kamradsmeshnyavy.widgets, NdCross.qml) в цветах текущей темы — у всех райсов. Часы, от них
+-- стрелками — микшер, уведомления, музыка и система; начать печатать — поиск программ, «/» — меню Omarchy
+o.rebind("SUPER + SPACE", "Centre", hl.dsp.event("nd cross toggle"))
+-- Прежнее Super+Space: у райса AngelOS — его «Пуск» (в нём есть пункт «Omarchy»), у остальных — меню Omarchy
+o.rebind("SUPER + CTRL + ALT + SPACE", "Omarchy menu / AngelOS Start", "omarchy-angelos space")
+-- Масштаб экрана стоковые Super+/ и Super+Alt+/ меняли от случайного нажатия. Он — в панели настроек (экран) или
+-- командой omarchy-hyprland-monitor-scaling 2
+hl.unbind("SUPER + SLASH")
+hl.unbind("SUPER + ALT + SLASH")
 
 -- Командная строка стола, как «:» в vim (kamradsmeshnyavy.widgets, HxCmd.qml)
 o.bind("SUPER + SHIFT + semicolon", "Command line", "omarchy-shell widgets cmd")

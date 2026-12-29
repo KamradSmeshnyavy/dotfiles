@@ -23,10 +23,44 @@ SkinBase {
   readonly property bool cmd: query.charAt(0) === ">"
 
   // размытие под меню: мост включает и сам возвращает прежнее
-  function veil(on) { Quickshell.execDetached(["hyprctl", "eval", "if NodesBridge then NodesBridge.veil(" + on + ", 'menu') end"]) }
-  onLiveChanged: { veil(live); if (!live) out = 0 }
-  Component.onCompleted: if (live) veil(true)
-  Component.onDestruction: if (live) veil(false)
+  property bool veiled: false
+  function veil(on) { if (on === veiled) return; veiled = on; Quickshell.execDetached(["hyprctl", "eval", "if NodesBridge then NodesBridge.veil(" + on + ", 'menu') end"]) }
+  Component.onDestruction: veil(false)
+
+  // ── появление ──
+  // Поле и притемнение трогаются с первым показанным кадром: окно меню встаёт на экран через несколько кадров после
+  // открытия, и анимация по часам к этому времени наполовину проходила. Из центра Nodes (cameFrom) поле уже стоит на
+  // этом же месте — тогда движутся только строки, а притемнение плавно переходит от его силы к своей.
+  property var cameFrom: ({ from: "", wash: 0 })
+  readonly property bool placed: cameFrom.from === "centre"
+  readonly property real full: Math.max(0.3, Math.min(1, backdrop))
+  property real rise: 0
+  property real wash: 0
+  property bool moving: false            // первый кадр показан
+  readonly property bool holding: !live && rise > 0.004      // Menu.qml держит окно, пока меню гаснет
+  property bool tied: false              // живость привязана (SkinBase создаётся с live = true)
+  function wired() { tied = true; turn() }
+  onLiveChanged: if (tied) turn()
+  function turn() {
+    lift.stop(); fade.stop(); moving = false
+    if (live) { rise = placed ? 1 : 0; wash = placed ? cameFrom.wash : full; veil(true) }
+    else { out = 0; fade.start() }
+  }
+  Connections {
+    target: root.Window.window
+    enabled: root.tied && root.live && !root.moving
+    function onFrameSwapped() { root.moving = true; lift.start() }
+  }
+  ParallelAnimation {
+    id: lift
+    NumberAnimation { target: root; property: "rise"; to: 1; duration: 160; easing.type: Easing.OutCubic }
+    NumberAnimation { target: root; property: "wash"; to: root.full; duration: 260; easing.type: Easing.OutCubic }
+  }
+  SequentialAnimation {
+    id: fade
+    NumberAnimation { target: root; property: "rise"; to: 0; duration: 110; easing.type: Easing.OutQuad }
+    ScriptAction { script: root.veil(false) }
+  }
 
   // ── прокрутка: окно в восемь строк вокруг выбранной ──
   property int lead: 0
@@ -36,17 +70,22 @@ SkinBase {
   onQueryChanged: { caret.on = true; blink.restart() }
 
   property int out: 0
-  property real rise: live ? 1 : 0
-  Behavior on rise { enabled: root.live; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
   onWoke: out = 0
-  Timer { interval: root.out === 0 ? 90 : 33; repeat: true; running: root.live && root.out < root.most; onTriggered: root.out++ }
+  Timer { interval: root.out > 0 ? 33 : root.placed ? 16 : 90; repeat: true; running: root.live && root.moving && root.out < root.most; onTriggered: root.out++ }
   property real phase: 0
   Timer { interval: 33; repeat: true; running: root.live; onTriggered: root.phase = (root.phase + 0.0399) % 6.28318 }
   function sway(s) { return s < 0 ? 0 : Math.sin(phase - s * 0.78) * 5 }
   function rowY(s) { return 134 + pitch * s }
   readonly property color wire: pal.mix(pal.dim, pal.ink, 0.62)
 
-  Rectangle { anchors.fill: parent; color: pal.alpha(pal.dim, Math.max(0.3, Math.min(1, root.backdrop))); opacity: root.rise }
+  // цвет подобран так, чтобы ровный фон стола стал ровно pal.dim, — как в центре
+  Rectangle {
+    anchors.fill: parent
+    readonly property real a: Math.max(0.05, root.wash)
+    function ch(d, b) { return Math.max(0, Math.min(1, (d - b * (1 - a)) / a)) }
+    color: Qt.rgba(ch(pal.dim.r, pal.bg.r), ch(pal.dim.g, pal.bg.g), ch(pal.dim.b, pal.bg.b), a)
+    opacity: root.rise
+  }
   Canvas {
     anchors.fill: parent
     opacity: root.rise
@@ -66,7 +105,9 @@ SkinBase {
 
   Item {
     id: tree
-    x: Math.round(root.width / 2 - root.u(218)); y: Math.round(root.height / 2 - root.u(286))
+    // место поля — как у лаунчера в центре (NdCross: середина экрана, дальше по полпикселя)
+    x: Math.round(root.width / 2) - root.u(218); y: Math.round(root.height / 2) - root.u(286)
+    opacity: root.live ? 1 : root.rise
     NdBox {
       pal: root.palette_
       y: root.u(44) * (1 - root.rise); width: root.u(436); height: root.u(82)

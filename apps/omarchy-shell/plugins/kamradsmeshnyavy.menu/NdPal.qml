@@ -30,12 +30,14 @@ QtObject {
   function c(key, fallback) { return ok && t.roles[key] ? t.roles[key] : fallback }
   function mix(a, b, k) { return Qt.rgba(a.r + (b.r - a.r) * k, a.g + (b.g - a.g) * k, a.b + (b.b - a.b) * k, 1) }
   function alpha(col, a) { return Qt.rgba(col.r, col.g, col.b, a) }
+  readonly property color black: "#000000"
+  readonly property color white: "#ffffff"
   readonly property color back: Commons.Color.background
   readonly property color fore: Commons.Color.foreground
 
   readonly property color bg: c("bg", back)                    // стол
-  readonly property color dim: c("dim", mix(back, "#000000", 0.2))   // стол под панелями
-  readonly property color box: c("box", mix(back, "#000000", 0.45))  // плашка
+  readonly property color dim: c("dim", mix(back, black, light ? 0.06 : 0.2))   // стол под панелями
+  readonly property color box: c("box", light ? mix(back, white, 0.6) : mix(back, black, 0.45))  // плашка
   readonly property color ink: c("ink", fore)                  // текст, уголки, горящая точка
   readonly property color sub: c("sub", mix(back, fore, 0.5))
   readonly property color faint: c("faint", mix(back, fore, 0.3))

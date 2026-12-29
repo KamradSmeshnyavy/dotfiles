@@ -115,7 +115,7 @@ omarchy-desktop-widgets (виджеты, дашборд, меню выключе
 `HxDecode.qml` (расшифровка надписей) — одинаковый в bar/modules и widgets; шейдер окон `hxdecode.frag` — `just shaders-widgets`.
 Настройка одного райса в `settings.json` Customizer — с полями `rice`, `group`, `short`, затем `python3 …widgets/sheet/rice-schema.py` (страница Rice в Super+Alt+I;
 `--check` проверяет). Клавиши райса — `keys.lua` темы, его загружает `hypr/customizer.lua`. Райс Nodes (`rices/nodes`, id `nodes`): `NdPal.qml` одинаковый
-в bar/modules, widgets, notifications, menu, `NdBox.qml` — в widgets, notifications и menu, `NdT.qml` — в widgets и menu. Центр (Super+Space) — `NdCross.qml` в widgets: панели вокруг часов отдают ему список
+в bar/modules, widgets, notifications, menu, `NdBox.qml` — в widgets, notifications и menu, `NdT.qml` — в widgets и menu. Центр (Super+Space, во всех райсах; вне Nodes цвета берёт из темы, размытие — `nodes/veil.lua`) — `NdCross.qml` в widgets: панели вокруг часов отдают ему список
 `cells`, фокус, мышь и рамку ведёт он сам; события — `nd cross …` и `nd pull …`. Страницы вместо часов — `NdApps` (лаунчер), `NdClip`
 (буфер обмена, `nodes/clips.py`), `NdOver` (обзор столов); меню Omarchy в том же виде — `NdView.qml` в menu.
 Системное у Nodes: `Nodes.qml` в lock/designs (выход доигрывает `Service.qml` — `exitMs`, `leaving`), `NdOsd.qml` в osd, `NdPass.qml` в widgets — окно пароля sudo

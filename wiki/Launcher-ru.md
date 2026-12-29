@@ -27,7 +27,8 @@ echo '{"skin": "constellation"}' > ~/.config/omarchy/extensions/menu-skin.json
 | `list` | стоковая карточка |
 
 Выбор — Customizer → Пикеры → Лаунчер. Файл отслеживается — скин меняется даже при открытом меню. Открывать как обычно:
-Super+Space (меню), Super+Alt+Space (приложения).
+Super+Ctrl+Alt+Space (меню), Super+Alt+Space (приложения). Super+Space в любом райсе открывает центр; `>`, `?`, `!` или `/`
+в нём передаёт набранное лаунчеру.
 
 Клавиши: ↑↓ / Ctrl+J/K по списку или кольцу, ←→ / PgUp/PgDn — страницы, Alt+1…9 — быстрый запуск, Enter / Backspace /
 Esc.

@@ -169,7 +169,7 @@ any rice.
 
 ## Keys
 
-`Super+M` — quick panel, `Super+N` — sidebar, `Super+Alt+D` — dashboard, `Super+Alt+I` — settings, `Super+Space` — launcher.
+`Super+M` — quick panel, `Super+N` — sidebar, `Super+Alt+D` — dashboard, `Super+Alt+I` — settings, `Super+Alt+Space` — launcher, `Super+Space` — the centre.
 More about them: [widgets](omarchy-shell-widgets.md).
 
 ## Under the hood
