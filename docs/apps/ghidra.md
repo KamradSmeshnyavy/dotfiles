@@ -16,4 +16,7 @@ A theme for the Ghidra reverse-engineering framework that follows the Omarchy th
 - FlatLaf system colours on a dark base (`Flat Dark`, `useDarkDefaults = true`).
 - Listing, decompiler (variable highlight, search, paths, source/sink nodes), bookmarks, overview, ByteViewer and Code
   Compare colours, the current line, P-code graph colours.
+- Library calls (`puts`, `printf`) in the theme's function colour: `color.fg.decompiler.external.function` in the decompiler
+  (pink by default), `color.fg.listing.ext.ref.*` in the listing.
+- Ghidra's palette (`color.palette.*`): the other keys refer to it, so no default colours are left.
 - `font.standard` / `font.monospaced` from the font profile.

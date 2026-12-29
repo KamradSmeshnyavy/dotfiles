@@ -51,6 +51,10 @@ def theme(p, f):
         "[laf.color]Label.foreground": p.fg,
         "[laf.color]Component.focusedBorderColor": p.accent,
         "[laf.color]TabbedPane.underlineColor": p.accent,
+        "[laf.color]TabbedPane.inactiveUnderlineColor": p.muted,
+        # поля только для чтения (консоль, строка состояния) FlatLaf красит своим серо-синим
+        **{f"[laf.color]{w}.{k}": p.bg for w in ("TextPane", "EditorPane", "TextArea") for k in ("background", "inactiveBackground", "disabledBackground")},
+        **{f"[laf.color]{w}.{k}": p.bg_dark for w in ("TextField", "FormattedTextField") for k in ("inactiveBackground", "disabledBackground")},
         "[laf.color]ProgressBar.foreground": p.accent,
         "[laf.color]Button.default.background": p.accent,
         "[laf.color]Button.default.foreground": p.on_accent,
@@ -89,7 +93,8 @@ def theme(p, f):
         "color.fg.listing.xref.write": p.orange,
         "color.fg.listing.ext.entrypoint": p.magenta,
         "color.fg.listing.ext.ref.resolved": p.cyan,
-        "color.fg.listing.ext.ref.unresolved": p.red,
+        # «не разрешена» — обычный вызов библиотеки, которой нет в проекте, а не ошибка: цвет как у функций
+        "color.fg.listing.ext.ref.unresolved": p.blue,
         "color.fg.listing.flow.arrow.active": p.accent,
         "color.fg.listing.flow.arrow.inactive": p.muted,
         "color.fg.listing.flow.arrow.selected": p.fg_bright,
@@ -99,6 +104,13 @@ def theme(p, f):
         "color.bg.decompiler.highlights.default": p.tint(p.yellow, 0.3),
         "color.fg.decompiler.keyword": p.accent,
         "color.fg.decompiler.function.name": p.blue,
+        "color.fg.decompiler.external.function": p.blue,   # вызовы библиотек (puts, printf): по умолчанию розовые
+        "color.fg.decompiler.special": p.orange,
+        "color.fg.decompiler.error": p.red,
+        "color.bg.decompiler.highlights.find": p.tint(p.accent, 0.3),
+        "color.bg.decompiler.highlights.find.active": p.tint(p.accent, 0.55),
+        "color.cursor.focused": p.accent,
+        "color.cursor.unfocused": p.muted,
         "color.fg.decompiler.type": p.cyan,
         "color.fg.decompiler.variable": p.fg,
         "color.fg.decompiler.parameter": p.magenta,
@@ -115,12 +127,27 @@ def theme(p, f):
         "color.bg.plugin.overview.address.data": p.cyan,
         "color.bg.plugin.overview.address.external.ref": p.magenta,
         "color.bg.plugin.overview.address.function": p.accent,
-        "color.bg.plugin.overview.address.instruction": p.blue,
+        "color.bg.plugin.overview.address.instruction": p.tint(p.blue, 0.45),   # полоса во всю высоту: чистый белый резал глаз
+        "color.bg.plugin.overview.entropy.palette.base.high": p.tint(p.blue, 0.45),
         "color.bg.plugin.overview.address.undefined": p.surface,
         "color.bg.plugin.overview.address.uninitialized": p.muted,
     }
     for kind in ("auto", "eol", "plate", "post", "pre", "repeatable", "ref.repeatable"):
         c[f"color.fg.listing.comment.{kind}"] = comment
+
+    # Остальные ~600 ключей Ghidra ссылаются на её палитру (color.palette.*): без неё сквозь тему проступали розовые внешние
+    # вызовы, синие регистры p-code, красный курсор. Имена, которыми Ghidra красит фон, — приглушённые, остальные — цвета темы.
+    tone = [
+        (p.blue, "blue navy dodgerblue steelblue slateblue"), (p.magenta, "blueviolet fuchsia magenta purple indigo"),
+        (p.red, "red crimson maroon darkred pink error"), (p.green, "green darkgreen lime limegreen yellowgreen"),
+        (p.cyan, "cyan darkcyan teal"), (p.orange, "orange darkorange olive saddlebrown darkkhaki"), (p.yellow, "yellow gold khaki"),
+        (p.muted, "gray darkgray hint"), (p.fg, "black"), (p.surface, "silver"), (p.overlay, "lightgray"), (p.selection, "lavender"),
+        (mix(p.surface, p.bg, 0.5), "aliceblue"), (p.tint(p.red, 0.3), "lightcoral lightpink mistyrose"),
+        (p.tint(p.blue, 0.3), "lightskyblue lightcornflowerblue cornflowerblue"), (p.tint(p.blue, 0.2), "lightsteelblue lightcyan"),
+        (p.tint(p.green, 0.25), "lightgreen palegreen greenyellow"), (p.tint(p.yellow, 0.3), "tan lemonchiffon cornsilk"),
+        (p.tint(p.magenta, 0.35), "lightpurple"),
+    ]
+    c = {**{f"color.palette.{n}": v for v, names in tone for n in names.split()}, **c}
 
     laf = "Flat Dark" if p.dark else "Flat Light"
     # без комментариев: файл читает импорт тем Ghidra, первая строка — name
