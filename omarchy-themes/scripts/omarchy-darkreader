@@ -79,6 +79,10 @@ def browser_prefs():
     fonts = load_json(FONTS_JSON, {})
     return {"light": mode == "light", "sans": fonts.get("sans") or "Maple Mono NF CN",
             "mono": fonts.get("mono") or "Maple Mono NF CN"}
+# Сайты, на которых Dark Reader работает, даже если в настройках темы они в списке исключений: стиль Stylus там отстал от
+# вёрстки и оставлял белые блоки со светлым текстом. Для Gmail он не отдаётся совсем (OUTDATED в omarchy-stylus), на
+# Stack Overflow Dark Reader докрашивает то, что стиль пропустил.
+DARK_READER_SITES = {"mail.google.com", "stackoverflow.com"}
 # Служебные данные установки расширения не переносим.
 SKIP_KEYS = {"installation", GENERATED_MARK}
 
@@ -217,6 +221,8 @@ def resolve():
     full = "schemeVersion" in doc or len(doc) > 1
     settings = {k: v for k, v in doc.items() if k not in SKIP_KEYS}
     settings["theme"] = {**settings["theme"], **FONT}
+    if isinstance(settings.get("disabledFor"), list):
+        settings["disabledFor"] = [s for s in settings["disabledFor"] if s not in DARK_READER_SITES]
     prefs = browser_prefs()
     digest = hashlib.sha256(json.dumps([settings, prefs], sort_keys=True).encode()).hexdigest()[:16]
     pending = {"theme_name": name, "source": source, "full": full, "digest": digest, "settings": settings,

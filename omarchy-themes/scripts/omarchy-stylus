@@ -344,6 +344,24 @@ def set_update_url(code, url):
     return code[:m.start()] + meta + code[m.end():]
 
 
+# Акцент стиля. Переопределить его в самом коде нельзя: значения @var Stylus передаёт в Less как modifyVars, и они важнее
+# всего, что написано в стиле, — акцентом оставался mauve (в серых темах это цвет текста: белые кнопки, сплошная доска).
+# Поэтому меняется значение по умолчанию (звёздочка в списке); выбранное в Stylus вручную по-прежнему важнее.
+RX_ACCENT = re.compile(r"^@var select accentColor .*$", re.M)
+
+
+def default_accent(name, code, role="lavender"):
+    m = RX_ACCENT.search(code)
+    if not m:
+        return code
+    line = m.group(0).replace('*"', '"')
+    new = re.sub(rf'"({role}:[^"*]+)"', r'"\1*"', line, count=1)
+    if new == line:
+        log(f"{name}: в списке акцентов нет {role}, акцент остался прежним")
+        return code
+    return code[:m.start()] + new + code[m.end():]
+
+
 def override_block(pal, flt):
     colors = " ".join(f"@{r}: {pal[r]};" for r in ROLES)
     filt = " ".join(f"@{r}: {flt[r]};" for r in ROLES)
@@ -351,7 +369,7 @@ def override_block(pal, flt):
     lines += [f"  @{fl}: {{ {colors} }};" for fl in FLAVORS]
     lines += ["};", "@catppuccin-filters: {"]
     lines += [f"  @{fl}: {{ {filt} }};" for fl in FLAVORS]
-    lines += ["};", "@accentColor: lavender;", ""]
+    lines += ["};", ""]
     return "\n".join(lines)
 
 
@@ -379,19 +397,107 @@ def board_gray(pal, light):
     return mix(pal["base"], pal["text"], 0.3)
 
 
+def gray_theme(pal):
+    """Серая тема с ярким акцентом (Nodes: серый и оранжевый): доска целиком из акцента была бы самым ярким на экране."""
+    return max(chroma(pal[r]) for r in ("base", "surface1", "text")) < 0.05
+
+
+# Клетки доски должны различаться и по светлоте: светлый акцент рядом со светлым text почти не виден.
+CELL_CONTRAST = 1.9
+
+
+def apart(cell, other, pal):
+    """Клетка того же оттенка, но отведённая к фону темы, пока контраст с соседней не станет достаточным."""
+    for k in range(0, 21):
+        c = mix(cell, pal["base"], k / 20)
+        if contrast_ratio(c, other) >= CELL_CONTRAST:
+            return c
+    return pal["base"]
+
+
+def on_accent(pal):
+    """Цвет надписи на кнопке цвета акцента: crust, а если он на акценте не читается — самый контрастный."""
+    a = pal["lavender"]
+    if contrast_ratio(pal["crust"], a) >= 4.5:
+        return pal["crust"]
+    return max((pal["crust"], pal["text"], "#ffffff", "#000000"), key=lambda c: contrast_ratio(c, a))
+
+
+def gray_cells(pal):
+    """Светлая и тёмная клетки серой доски; у тем с тусклым text тёмную приходится брать темнее."""
+    dark, light = sorted((pal["base"], pal["text"]), key=lambda c: contrast_ratio(c, "#000000"))
+    pale = mix(dark, light, 0.62)
+    return pale, next((c for c in (mix(dark, light, k / 100) for k in range(36, 11, -4)) if contrast_ratio(pale, c) >= CELL_CONTRAST),
+                      mix(dark, light, 0.12))
+
+
+# chess.com: доски, которых нет в списке стиля (анализ, разбор партии, игра), и кнопки новой вёрстки — у них к имени
+# класса дописан хэш, а цвет текста задан прямо белым.
+CHESS_BOARDS = "      #board-play-computer,\n"
+CHESS_EXTRA = """    [class*="cc-button-primary"],
+    [class*="cc-button-monetization"],
+    .cc-bg-primary {
+      color: ON_ACCENT !important;
+      text-shadow: none !important;
+
+      svg, span, [class*="icon"] {
+        color: ON_ACCENT !important;
+        text-shadow: none !important;
+      }
+    }
+
+    /* Board */
+"""
+
+
+def chess_gray(code, pal):
+    """Серая доска: клетки — два средних серых, белые фигуры светлее обеих, чёрные темнее. На светлой теме порядок
+    цветов палитры обратный, поэтому берём их по светлоте."""
+    dark, light = sorted((pal["base"], pal["text"]), key=lambda c: contrast_ratio(c, "#000000"))
+    g = lambda k: mix(dark, light, k)
+    white = {"darkest": g(0.70), "darker": g(0.82), "main": g(0.97), "lighter": mix(light, "#ffffff", 0.5), "lightest": "#ffffff"}
+    black = {"darkest": mix(dark, "#000000", 0.55), "darker": mix(dark, "#000000", 0.3), "main": g(0.03), "lighter": g(0.2),
+             "lightest": g(0.32)}
+    n = 0
+    for shade in white:
+        code, k = re.subn(rf"@{shade}: if\(\s*@type = black,\s*@catppuccin\[@mocha\]\[@\w+\],\s*@catppuccin\[@mocha\]\[@\w+\]\s*\);",
+                          f"@{shade}: if(@type = black, {black[shade]}, {white[shade]});", code)
+        n += k
+    if n != len(white):
+        log(f"chess-com: фигуры не перекрашены ({n} из {len(white)}; стиль изменился?)")
+    # оценки ходов (лучший, ошибка, зевок) различаются цветом, а зелёный и синий серой темы — серые: остаются цвета сайта
+    code = re.sub(r"^\s*--color-classification-[\w-]+:[^\n]*\n", "", code, flags=re.M)
+    code = code.replace("@border: @catppuccin[@mocha][@base];", f"@border: {mix(dark, '#000000', 0.6)};")
+    return code, *gray_cells(pal)
+
+
 def fix_board(name, code, pal):
     if name == "chess-com-catppuccin":
+        for old, new in ((CHESS_BOARDS, "      wc-chess-board.board,\n" + CHESS_BOARDS), ("    /* Board */\n", CHESS_EXTRA.replace("ON_ACCENT", on_accent(pal)))):
+            if old in code:
+                code = code.replace(old, new, 1)
+            else:
+                log(f"{name}: не найдено {old.strip()!r} (стиль изменился?)")
         # светлые клетки — text, тёмные — акцент (lavender = accent темы)
-        if not board_blends(pal["text"], pal["lavender"]):
-            return code
-        old = "@dark-cell: @catppuccin[@mocha][@@accentColor];"
-        new = f"@dark-cell: {board_gray(pal, pal['text'])};"
+        old = "@light-cell: @catppuccin[@mocha][@text];\n    @dark-cell: @catppuccin[@mocha][@@accentColor];"
+        if gray_theme(pal):
+            code, light, dark = chess_gray(code, pal)
+            new = f"@light-cell: {light};\n    @dark-cell: {dark};"
+        elif board_blends(pal["text"], pal["lavender"]):
+            new = f"@light-cell: @catppuccin[@mocha][@text];\n    @dark-cell: {board_gray(pal, pal['text'])};"
+        else:
+            new = f"@light-cell: @catppuccin[@mocha][@text];\n    @dark-cell: {apart(pal['lavender'], pal['text'], pal)};"
     elif name == "lichess-catppuccin":
-        # клетки — accent и surface0; при тёмном акценте светлые клетки берут text
-        if not board_blends(pal["lavender"], pal["surface0"]):
-            return code
+        # клетки — accent и surface0; при тёмном акценте светлые клетки берут text, у серых тем обе — средние серые
         old = "@light-cell: if(@flavor = latte, @surface0, @accent);\n    @dark-cell: if(@flavor = latte, @accent, @surface0);"
-        new = "@light-cell: if(@flavor = latte, @surface0, @text);\n    @dark-cell: if(@flavor = latte, @text, @surface0);"
+        if gray_theme(pal):
+            light, dark = gray_cells(pal)
+            new = f"@light-cell: {light};\n    @dark-cell: {dark};"
+        elif board_blends(pal["lavender"], pal["surface0"]) or contrast_ratio(pal["lavender"], pal["surface0"]) < CELL_CONTRAST:
+            soft = mix(pal["surface0"], pal["text"], 0.45)   # на светлой теме сам text дал бы почти чёрную доску
+            new = f"@light-cell: if(@flavor = latte, @surface0, @text);\n    @dark-cell: if(@flavor = latte, {soft}, @surface0);"
+        else:
+            return code
     else:
         return code
     if old not in code:
@@ -514,6 +620,11 @@ def theme_overrides(pal, theme_dir):
     return pal
 
 
+# Сайты, где стиль Catppuccin отстал от вёрстки и красит страницу наполовину (Gmail: светлый текст на белом). Их стиль
+# не отдаётся (в браузерах — пустая заглушка), а сайт красит Dark Reader: см. DARK_READER_SITES в omarchy-darkreader.
+OUTDATED = {"gmail-catppuccin"}
+
+
 def build():
     pal = theme_overrides(palette(THEME_DIR / "colors.toml"), THEME_DIR)
     block = override_block(pal, filters(pal))
@@ -531,6 +642,8 @@ def build():
             skipped.append(item.get("name"))
             continue
         name = slug(item.get("name", ""))
+        if name in OUTDATED:
+            continue
         while name in used:
             name += "-1"
         url = style_url(name)
@@ -538,6 +651,7 @@ def build():
         # В Google Drive и pronouns.cc у нескольких вызовов нет [] для
         # извлечения значения из ruleset. Less отвергает такой CSS целиком.
         code = re.sub(r"(#lib\.rgbify\(@\w+\));", r"\1[];", code)
+        code = default_accent(name, code)
         code = fix_board(name, code, pal)
         code = set_update_url(code, url)
         write_atomic(WWW / f"{name}.user.css", code)

@@ -52,10 +52,19 @@ The browsers themselves follow the theme too, so pages look the same in both:
 - The **DOT-MATRIX fonts** userstyle gets a new `@version` whenever its rules change; Stylus skips updates that
   are not newer. In the `stock` profile it stays installed with no font rules instead of becoming a
   stub, because a stub's `0.0.0` version would never replace it.
-- **Chess boards.** The chess.com and lichess styles paint squares from `text`/`accent`/`surface0`. In
-  monochrome themes these can be the same grey (Nothing Steel White: `text` = `accent`), so `fix_board()` swaps
-  in the theme's `muted` grey when both cells are near-grey and their WCAG contrast is below 1.8. Tinted pairs
-  (Catppuccin lavender) are left alone.
+- **Accent.** Stylus passes the values of a style's `@var` lines to Less as `modifyVars`, and those win over anything
+  written in the code, so the accent cannot be set in the override block: it stayed `mauve`, which in grey themes is the
+  text colour (white buttons with white text). `default_accent()` moves the default in the `accentColor` list to
+  `lavender` (the theme accent). An accent picked by hand in Stylus still wins.
+- **Chess boards.** Grey themes with or without a bright accent (Nodes) get a neutral board: two mid greys, white pieces
+  lighter than both and black ones darker (`chess_gray()`, `gray_cells()`). Other themes keep `text` and the accent, but
+  the dark square is moved towards `base` until its WCAG contrast with the light one is at least 1.9 (`apart()`). Move
+  ratings on chess.com keep the site's own colours. Button text is `crust` or, if that is unreadable on the accent, the
+  most contrasting colour (`on_accent()`).
+- **Gmail and Stack Overflow.** The Catppuccin Gmail style lags behind Gmail's markup and left white blocks with light
+  text, so it is not served (`OUTDATED` in `omarchy-stylus`, browsers get an empty stub) and Dark Reader colours Gmail.
+  On Stack Overflow Dark Reader works on top of the style. `DARK_READER_SITES` in `omarchy-darkreader` removes both sites
+  from `disabledFor`, including in themes with their own full Dark Reader config.
 
 ## Firefox
 

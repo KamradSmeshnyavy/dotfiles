@@ -186,9 +186,7 @@
         "roadmap.sh",
         "labs.google",
         "vluv.space",
-        "github.com",
-        "mail.google.com",
-        "stackoverflow.com"
+        "github.com"
     ],
     "changeBrowserTheme": false,
     "syncSettings": true,
