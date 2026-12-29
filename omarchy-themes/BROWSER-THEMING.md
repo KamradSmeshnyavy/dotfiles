@@ -8,8 +8,9 @@ Dark Reader, Stylus and Surfingkeys in Helium, Firefox and Zen follow the curren
 |---|---|
 | `hooks/theme-set` | Omarchy `theme-set` hook (→ `~/.config/omarchy/hooks/theme-set`); runs the sync scripts |
 | `hooks/post-boot.d/darkreader-sync` | applies Dark Reader / Surfingkeys themes left pending at logout |
-| `scripts/omarchy-darkreader` | picks the theme's `dark-reader.json` or generates one from `browser-templates/efterklang/Dark-Reader-Settings.json` (colors only), forces the page font from the font profile (`~/.config/omarchy/fonts.json`), writes it into Dark Reader's storage while the browser is closed; also sets the browsers' own page fonts and light/dark sites (see below) |
+| `scripts/omarchy-darkreader` | picks the theme's `dark-reader.json` or generates one from `browser-templates/efterklang/Dark-Reader-Settings.json` (colors only), turns itself off on sites that a checked Stylus style already colours, writes it into Dark Reader's storage while the browser is closed; also sets the browsers' own page fonts and light/dark sites (see below) |
 | `scripts/omarchy-stylus` | recolors the official Catppuccin userstyles (`browser-templates/catppuccin/stylus-import.json`, lib inlined from `lib-std-v1.less`) to the theme palette and makes them active at the next browser start (Firefox: written into Stylus' database; Helium: `helium-launch`) |
+| `scripts/web_look.py` | shared by both: the page font, which extension owns which site, parsing of a theme's `web.css` |
 | `scripts/firefox_idb.py`, `scripts/stylus-compile.cjs` | read and write Firefox extension IndexedDB (structured clone + snappy); compile usercss with Stylus' own `worker.js` / `less.js` under node |
 | `scripts/omarchy-firefox-chrome` | Firefox interface (userChrome / userContent) in theme colors: `stock` view for the stock font profile, `dotmatrix` view for the others |
 | `scripts/omarchy-zen-theme` | Zen interface (userChrome / userContent, accent, window scheme, transparency, mods) in theme colors and the Customizer style, see [Zen](#zen) |
@@ -46,12 +47,22 @@ The browsers themselves follow the theme too, so pages look the same in both:
   Firefox gets `layout.css.prefers-color-scheme.content-override` in `prefs.js` (0 dark, 1 light, from
   `omarchy-theme-color mode`). It must not be set in `user.js`. A forced dark value there made sites
   serve their dark markup on light themes, which Dark Reader then recolored badly.
-- **Page fonts.** These are the sans and mono of the font profile. Helium: `webkit.webprefs.fonts` in
+- **Page fonts.** These are the sans and mono of the font profile (`WEB_TEXT` in `web_look.py` overrides the sans: IBM Plex Sans in `nodes`). Helium: `webkit.webprefs.fonts` in
   `Preferences` (standard, sans-serif and serif get sans; fixed gets mono). Firefox: `font.name.*` for
   `x-western` and `x-cyrillic`.
 - The **DOT-MATRIX fonts** userstyle gets a new `@version` whenever its rules change; Stylus skips updates that
-  are not newer. In the `stock` profile it stays installed with no font rules instead of becoming a
-  stub, because a stub's `0.0.0` version would never replace it.
+  are not newer. It sets the page font on every site and in every profile, leaving icon fonts, code, SVG and formulas
+  alone. Dark Reader's own font option is off: it did nothing on the sites it is disabled for, so the font used to change
+  only on some of them.
+- **One site, one owner.** Two extensions colouring the same page undo each other (links went back to blue). Sites whose
+  style was checked (`VERIFIED` in `web_look.py`) are added to Dark Reader's `disabledFor`; styles that lag behind the
+  site's markup (`OUTDATED`) are not served, and Dark Reader colours those sites. Sites that could not be checked without
+  signing in keep both. `omarchy-stylus` writes the list to `~/.local/state/omarchy/stylus/sites.json`, so it runs before
+  `omarchy-darkreader`.
+- **Theme look for sites.** A theme may ship a `web.css`: `@-moz-document` blocks with `{{name}}` for palette colours
+  (Catppuccin role names, plus `accent` and `on_accent`) and `@styled` for "all sites that have a style". It is appended
+  to the DOT-MATRIX fonts style. Nodes uses it for square corners, thin frames, the selection, scrollbars and touches for
+  Gmail, YouTube, GitHub, Google, Wikipedia, ArchWiki, chess.com and lichess.
 - **Accent.** Stylus passes the values of a style's `@var` lines to Less as `modifyVars`, and those win over anything
   written in the code, so the accent cannot be set in the override block: it stayed `mauve`, which in grey themes is the
   text colour (white buttons with white text). `default_accent()` moves the default in the `accentColor` list to
@@ -62,8 +73,8 @@ The browsers themselves follow the theme too, so pages look the same in both:
   ratings on chess.com keep the site's own colours. Button text is `crust` or, if that is unreadable on the accent, the
   most contrasting colour (`on_accent()`).
 - **Gmail and Stack Overflow.** The Catppuccin Gmail style lags behind Gmail's markup and left white blocks with light
-  text, so it is not served (`OUTDATED` in `omarchy-stylus`, browsers get an empty stub) and Dark Reader colours Gmail.
-  On Stack Overflow Dark Reader works on top of the style. `DARK_READER_SITES` in `omarchy-darkreader` removes both sites
+  text, so it is not served (`OUTDATED` in `web_look.py`, browsers get an empty stub) and Dark Reader colours Gmail.
+  On Stack Overflow Dark Reader works on top of the style. `DARK_READER_SITES` in `omarchy-darkreader` removes Gmail
   from `disabledFor`, including in themes with their own full Dark Reader config.
 
 ## Firefox

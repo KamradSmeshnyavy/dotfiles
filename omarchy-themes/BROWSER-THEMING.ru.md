@@ -28,6 +28,21 @@
 в `~/.local/state/omarchy/stylus/log.txt`. При запуске из терминала используйте
 `~/.local/bin/helium-omarchy`, чтобы не обойти обёртку через системный путь.
 
+## Шрифты, хозяин сайта и облик темы
+
+- **Шрифт страниц** ставит стиль «DOT-MATRIX fonts» на всех сайтах и во всех профилях; шрифты значков, код, SVG и формулы
+  он не трогает. Обычно это sans профиля, а `WEB_TEXT` в `web_look.py` его заменяет: у `nodes` — IBM Plex Sans. Шрифт в
+  самом Dark Reader выключен: на сайтах-исключениях он не работал, поэтому раньше шрифт менялся не везде.
+- **Один сайт — один хозяин.** Два расширения на одной странице перекрашивают друг друга (ссылки снова становились
+  синими). Сайты с проверенным стилем (`VERIFIED` в `web_look.py`) попадают в `disabledFor` Dark Reader. Стили, отставшие
+  от вёрстки (`OUTDATED`), не отдаются, и такие сайты красит Dark Reader. Где без входа проверить не удалось, работают
+  оба. Список пишет `omarchy-stylus` в `~/.local/state/omarchy/stylus/sites.json`, поэтому он запускается раньше
+  `omarchy-darkreader`.
+- **Облик сайтов из темы.** В теме может лежать `web.css`: блоки `@-moz-document`, где `{{имя}}` — цвет палитры (имена
+  ролей Catppuccin, ещё `accent` и `on_accent`), а `@styled` — все сайты, у которых есть стиль. Он дописывается в стиль
+  «DOT-MATRIX fonts». У Nodes это прямые углы, тонкие рамки, выделение, прокрутка и доводка Gmail, YouTube, GitHub, Google,
+  Википедии, ArchWiki, chess.com и lichess.
+
 ## Акцент, доски и Gmail
 
 - **Акцент.** Значения строк `@var` Stylus передаёт в Less как `modifyVars`, и они важнее всего, что написано в коде,
@@ -40,6 +55,6 @@
   ходов на chess.com — цвета самого сайта. Надпись на кнопке — `crust`, а если на акценте он не читается, самый
   контрастный цвет (`on_accent()`).
 - **Gmail и Stack Overflow.** Стиль Catppuccin для Gmail отстал от вёрстки и оставлял белые блоки со светлым текстом,
-  поэтому он не отдаётся (`OUTDATED` в `omarchy-stylus`, в браузерах — пустая заглушка), а Gmail красит Dark Reader. На
-  Stack Overflow Dark Reader работает поверх стиля. `DARK_READER_SITES` в `omarchy-darkreader` убирает оба сайта из
+  поэтому он не отдаётся (`OUTDATED` в `web_look.py`, в браузерах — пустая заглушка), а Gmail красит Dark Reader. На
+  Stack Overflow Dark Reader работает поверх стиля. `DARK_READER_SITES` в `omarchy-darkreader` убирает Gmail из
   `disabledFor`, в том числе у тем со своим полным конфигом Dark Reader.

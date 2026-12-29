@@ -56,17 +56,12 @@ GENERATED_MARK = "omarchyGenerated"
 FONTS_JSON = HOME / ".config/omarchy/fonts.json"
 
 
-def page_font():
-    try:
-        return json.loads(FONTS_JSON.read_text()).get("sans") or "Maple Mono NF CN"
-    except (OSError, ValueError):
-        return "Maple Mono NF CN"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import web_look
 
-
-# Шрифт Dark Reader — только для stock-профилей (Maple): у остальных шрифты страниц ставит стиль Stylus
-# «DOT-MATRIX fonts» (текст, заголовки, элементы и код раздельно). Два расширения с font-family !important
-# на одном тексте спорили, и где-то побеждал Dark Reader — заголовки точками оставались текстом.
-FONT = {"useFont": page_font() == "Maple Mono NF CN", "fontFamily": page_font()}
+# Шрифт страниц ставит только стиль Stylus «DOT-MATRIX fonts»: Dark Reader менял его не везде (на сайтах-исключениях
+# шрифт оставался чужим), а вдвоём с font-family !important они спорили.
+FONT = {"useFont": False}
 
 
 def browser_prefs():
@@ -77,12 +72,15 @@ def browser_prefs():
     except (OSError, subprocess.SubprocessError):
         mode = ""
     fonts = load_json(FONTS_JSON, {})
-    return {"light": mode == "light", "sans": fonts.get("sans") or "Maple Mono NF CN",
+    return {"light": mode == "light", "sans": web_look.page_font(fonts),
             "mono": fonts.get("mono") or "Maple Mono NF CN"}
-# Сайты, на которых Dark Reader работает, даже если в настройках темы они в списке исключений: стиль Stylus там отстал от
-# вёрстки и оставлял белые блоки со светлым текстом. Для Gmail он не отдаётся совсем (OUTDATED в omarchy-stylus), на
-# Stack Overflow Dark Reader докрашивает то, что стиль пропустил.
-DARK_READER_SITES = {"mail.google.com", "stackoverflow.com"}
+
+
+# Сайты, на которых Dark Reader работает, даже если в настройках темы они в списке исключений: стиль Stylus для Gmail
+# отстал от вёрстки и не отдаётся (web_look.OUTDATED).
+DARK_READER_SITES = {"mail.google.com"}
+# Сайты, которые красит только Stylus (список пишет omarchy-stylus при сборке): Dark Reader там выключен.
+STYLED_SITES = HOME / ".local/state/omarchy/stylus/sites.json"
 # Служебные данные установки расширения не переносим.
 SKIP_KEYS = {"installation", GENERATED_MARK}
 
@@ -222,7 +220,8 @@ def resolve():
     settings = {k: v for k, v in doc.items() if k not in SKIP_KEYS}
     settings["theme"] = {**settings["theme"], **FONT}
     if isinstance(settings.get("disabledFor"), list):
-        settings["disabledFor"] = [s for s in settings["disabledFor"] if s not in DARK_READER_SITES]
+        settings["disabledFor"] = list(dict.fromkeys(
+            [s for s in settings["disabledFor"] if s not in DARK_READER_SITES] + load_json(STYLED_SITES, [])))
     prefs = browser_prefs()
     digest = hashlib.sha256(json.dumps([settings, prefs], sort_keys=True).encode()).hexdigest()[:16]
     pending = {"theme_name": name, "source": source, "full": full, "digest": digest, "settings": settings,

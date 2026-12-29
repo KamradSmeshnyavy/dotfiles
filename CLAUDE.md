@@ -67,6 +67,9 @@ dotfiles/
 - `cat` здесь — `bat`, `curl` — `curlie`: в командах использовать `command cat` / `command curl`.
 - Не делать `rm` по путям из переменных.
 
+- Сайты: один сайт — один хозяин (Stylus или Dark Reader), списки — `omarchy-themes/scripts/web_look.py`; шрифт страниц ставит только Stylus;
+  облик сайтов из темы — `web.css` (у Nodes — `rices/nodes/web.css`, затем `build.py`). Подробно — `omarchy-themes/BROWSER-THEMING.md`.
+
 ## Сабмодули
 
 `.dotbot`, `apps/ghostty/shaders`, `apps/ghostty/cursors`, `apps/sketchybar`,
