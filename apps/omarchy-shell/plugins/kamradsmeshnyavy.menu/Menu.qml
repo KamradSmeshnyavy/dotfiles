@@ -32,8 +32,8 @@ Item {
     root.skinOverride = typeof payload.skin === "string" && skinConfig.known.indexOf(payload.skin) !== -1 ? payload.skin : ""
     root.programsFromApps = false
     root.returnTo = typeof payload.returnTo === "string" ? payload.returnTo : ""
-    // from — откуда пришли: «centre» — из центра Nodes, поле поиска уже стоит на экране; wash — его притемнение стола
-    root.cameFrom = { from: String(payload.from || ""), wash: Number(payload.wash) || 0 }
+    // from — откуда пришли: «centre» — из центра Nodes: поле поиска, притемнение и размытие уже на экране (NdView)
+    root.cameFrom = { from: String(payload.from || "") }
 
     if (payload.mode === "select" || payload.mode === "input") {
       root.openDmenu(payload)
@@ -50,7 +50,7 @@ Item {
     }
   }
 
-  property var cameFrom: ({ from: "", wash: 0 })
+  property var cameFrom: ({ from: "" })
 
   function close() {
     root.cancel()

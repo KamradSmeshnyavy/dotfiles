@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 
 // nodes — меню и лаунчер райса Nodes: то же дерево, что в центре (NdTree.qml в widgets): поле поиска, от него ствол со строками,
 // выбранная — белая и выдвинута вправо. Стол размыт и притушен (размытие включает мост Nodes), поверх — сетка крестиков.
@@ -30,48 +31,52 @@ SkinBase {
   // ── появление ──
   // Поле и притемнение трогаются с первым показанным кадром: окно меню встаёт на экран через несколько кадров после
   // открытия, и анимация по часам к этому времени наполовину проходила. Из центра Nodes (cameFrom) поле уже стоит на
-  // этом же месте — тогда движутся только строки, а притемнение плавно переходит от его силы к своей.
-  property var cameFrom: ({ from: "", wash: 0 })
+  // этом же месте, а притемнение и размытие держит сам центр — тогда здесь только дерево, и о своём появлении и уходе
+  // оно говорит центру событиями «nd menu in|out» (NdCross.menuEvent).
+  property var cameFrom: ({ from: "" })
   readonly property bool placed: cameFrom.from === "centre"
   readonly property real full: Math.max(0.3, Math.min(1, backdrop))
   property real rise: 0
-  property real wash: 0
   property bool moving: false            // первый кадр показан
-  readonly property bool holding: !live && rise > 0.004      // Menu.qml держит окно, пока меню гаснет
+  // Menu.qml держит окно, пока меню гаснет. Верно и у открытого: иначе между «закрыто» и «держать» окно успевало пропасть
+  readonly property bool holding: rise > 0.004
+  property bool guest: false             // открыто из центра (запомнено при открытии)
+  function tell(what) { if (guest) Hyprland.dispatch("hl.dsp.event('nd menu " + what + "')") }
   property bool tied: false              // живость привязана (SkinBase создаётся с live = true)
   function wired() { tied = true; turn() }
   onLiveChanged: if (tied) turn()
   function turn() {
-    lift.stop(); fade.stop(); moving = false
-    if (live) { rise = placed ? 1 : 0; wash = placed ? cameFrom.wash : full; veil(true) }
-    else { out = 0; fade.start() }
+    lift.stop(); fade.stop(); moving = false; hold()
+    if (live) { guest = placed; rise = guest ? 1 : 0; if (!guest) veil(true) }
+    else { tell("out"); fade.start() }
   }
   Connections {
     target: root.Window.window
     enabled: root.tied && root.live && !root.moving
-    function onFrameSwapped() { root.moving = true; lift.start() }
+    function onFrameSwapped() { root.moving = true; root.tell("in"); lift.start() }
   }
-  ParallelAnimation {
-    id: lift
-    NumberAnimation { target: root; property: "rise"; to: 1; duration: 160; easing.type: Easing.OutCubic }
-    NumberAnimation { target: root; property: "wash"; to: root.full; duration: 260; easing.type: Easing.OutCubic }
-  }
+  NumberAnimation { id: lift; target: root; property: "rise"; to: 1; duration: 160; easing.type: Easing.OutCubic }
   SequentialAnimation {
     id: fade
     NumberAnimation { target: root; property: "rise"; to: 0; duration: 110; easing.type: Easing.OutQuad }
-    ScriptAction { script: root.veil(false) }
+    ScriptAction { script: { root.veil(false); root.out = 0 } }
   }
 
   // ── прокрутка: окно в восемь строк вокруг выбранной ──
   property int lead: 0
-  function reveal() { lead = Math.max(0, Math.min(Math.max(0, count - most), selectedIndex < lead ? selectedIndex : selectedIndex >= lead + most ? selectedIndex - most + 1 : lead)) }
+  function reveal() { if (live) lead = Math.max(0, Math.min(Math.max(0, count - most), selectedIndex < lead ? selectedIndex : selectedIndex >= lead + most ? selectedIndex - most + 1 : lead)) }
   onSelectedIndexChanged: reveal()
-  onCountChanged: reveal()
-  onQueryChanged: { caret.on = true; blink.restart() }
+  onCountChanged: { reveal(); hold() }
+  onQueryChanged: { hold(); caret.on = true; blink.restart() }
+
+  // закрываясь, меню сбрасывает поиск: на гаснущем экране остаётся то, что было
+  property string said: ""
+  property int many: 0
+  function hold() { if (live) { said = query; many = count } }
 
   property int out: 0
   onWoke: out = 0
-  Timer { interval: root.out > 0 ? 33 : root.placed ? 16 : 90; repeat: true; running: root.live && root.moving && root.out < root.most; onTriggered: root.out++ }
+  Timer { interval: root.out > 0 ? 33 : root.guest ? 16 : 90; repeat: true; running: root.live && root.moving && root.out < root.most; onTriggered: root.out++ }
   property real phase: 0
   Timer { interval: 33; repeat: true; running: root.live; onTriggered: root.phase = (root.phase + 0.0399) % 6.28318 }
   function sway(s) { return s < 0 ? 0 : Math.sin(phase - s * 0.78) * 5 }
@@ -81,13 +86,15 @@ SkinBase {
   // цвет подобран так, чтобы ровный фон стола стал ровно pal.dim, — как в центре
   Rectangle {
     anchors.fill: parent
-    readonly property real a: Math.max(0.05, root.wash)
+    visible: !root.guest
+    readonly property real a: Math.max(0.05, root.full)
     function ch(d, b) { return Math.max(0, Math.min(1, (d - b * (1 - a)) / a)) }
     color: Qt.rgba(ch(pal.dim.r, pal.bg.r), ch(pal.dim.g, pal.bg.g), ch(pal.dim.b, pal.bg.b), a)
     opacity: root.rise
   }
   Canvas {
     anchors.fill: parent
+    visible: !root.guest
     opacity: root.rise
     readonly property color ink: pal.faint
     onInkChanged: requestPaint()
@@ -110,7 +117,7 @@ SkinBase {
     opacity: root.live ? 1 : root.rise
     NdBox {
       pal: root.palette_
-      y: root.u(44) * (1 - root.rise); width: root.u(436); height: root.u(82)
+      y: root.live ? root.u(44) * (1 - root.rise) : 0; width: root.u(436); height: root.u(82)
       opacity: Math.min(1, root.rise * 1.3)
       arm: root.u(14); thick: 1; border.color: pal.mix(pal.box, pal.ink, 0.55)
       MouseArea { anchors.fill: parent }
@@ -118,20 +125,20 @@ SkinBase {
         id: ask
         cross: own; px: 24; cy: 41; size: 27; w: 286; elide: Text.ElideLeft; font.weight: Font.Light
         readonly property bool home: ["", "Go", "Omarchy"].indexOf(root.title) !== -1
-        text: root.query !== "" ? root.query : home ? pal.tr("Search", "Найти") : root.title
-        color: root.query === "" ? pal.faint : pal.ink
+        text: root.said !== "" ? root.said : home ? pal.tr("Search", "Найти") : root.title
+        color: root.said === "" ? pal.faint : pal.ink
       }
       Rectangle {
         id: caret
         property bool on: true
-        x: Math.round(root.query === "" ? root.u(24) : ask.x + ask.width + root.u(/\s$/.test(root.query) ? 9 : 2)); y: root.u(26); width: 2; height: root.u(31)
+        x: Math.round(root.said === "" ? root.u(24) : ask.x + ask.width + root.u(/\s$/.test(root.said) ? 9 : 2)); y: root.u(26); width: 2; height: root.u(31)
         color: pal.ink; opacity: on ? 1 : 0
         Timer { id: blink; interval: 530; repeat: true; running: root.live; onTriggered: caret.on = !caret.on }
       }
-      NdT { cross: own; edge: 419; cy: 41; size: 12.5; color: pal.sub; text: root.count === 0 ? pal.tr("nothing", "ничего") : pal.count(root.count, ["item", "items"], ["строка", "строки", "строк"]) }
+      NdT { cross: own; edge: 419; cy: 41; size: 12.5; color: pal.sub; text: root.many === 0 ? pal.tr("nothing", "ничего") : pal.count(root.many, ["item", "items"], ["строка", "строки", "строк"]) }
     }
 
-    readonly property int shown: Math.min(root.out, root.count - root.lead, root.most)
+    readonly property int shown: Math.min(root.out, root.many - root.lead, root.most)
     Rectangle { x: root.u(-24); y: root.u(41) - 1; width: root.u(24); height: 2; color: root.wire; opacity: root.rise }
     Rectangle {
       x: root.u(-24); y: root.u(41) - 1; width: 2; color: root.wire
@@ -144,12 +151,15 @@ SkinBase {
         required property int index
         readonly property int at: root.lead + index
         readonly property var now: { root.revision; root.count; return root.live && index < root.out ? root.rowAt(at) : null }
+        readonly property bool stay: root.live ? now !== null : index < root.out && was !== null   // гаснет меню — строки гаснут с ним, а не уезжают
         property var was: null
         // строка модели живая: после перестройки списка она пропадёт, поэтому запоминаем копию
         onNowChanged: if (now) was = { label: String(now.label || ""), detail: String(now.detail || ""), icon: String(now.icon || ""), iconFont: String(now.iconFont || ""), appIcon: String(now.appIcon || ""), kind: String(now.kind || "") }
         readonly property var d: was || ({ label: "", detail: "", icon: "", iconFont: "", appIcon: "", kind: "" })
-        readonly property bool on: now !== null && root.cursorActive && at === root.selectedIndex
-        property real r: now ? 1 : 0
+        readonly property bool here: now !== null && root.cursorActive && at === root.selectedIndex
+        property bool on: false
+        onHereChanged: if (root.live) on = here
+        property real r: stay ? 1 : 0
         Behavior on r { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         property real pick: on ? 1 : 0
         Behavior on pick { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
